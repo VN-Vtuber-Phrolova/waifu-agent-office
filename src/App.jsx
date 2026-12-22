@@ -2,6 +2,7 @@ import React, { useMemo, useEffect } from 'react'
 import PixelOffice from './components/PixelOffice'
 import ControlPanel from './components/ControlPanel'
 import ActivityFeed from './components/ActivityFeed'
+import RunningAgents from './components/RunningAgents'
 import ErrorBoundary from './components/ErrorBoundary'
 import { detectPlatform, getPlatformConfig } from './systems/platformDetect'
 import { useOfficeStore } from './systems/store'
@@ -55,7 +56,7 @@ export default function App() {
   if (mode === 'panel') {
     return (
       <ErrorBoundary>
-        <div className="w-full h-full bg-[#F5F2EB] dark:bg-[#1a1814] flex flex-col overflow-hidden">
+        <div className="sky-page w-full h-full flex flex-col overflow-hidden">
           <PixelOffice animationQuality={config.animationQuality} mode="panel" />
           <ControlPanel platform={platform} mode="panel" />
         </div>
@@ -65,7 +66,13 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div className="w-screen h-screen bg-[#F5F2EB] dark:bg-[#1a1814] flex flex-col items-center justify-center overflow-hidden">
+      <div className="sky-page w-screen h-screen flex flex-col items-center justify-center overflow-hidden">
+        <header className="sky-header">
+          <h1>Vivina Flodiva · Agent Office</h1>
+          <span className="pill pill-blue">Claude Code</span>
+          <span className="pill pill-lilac">Codex</span>
+        </header>
+        <RunningAgents />
         <PixelOffice animationQuality={config.animationQuality} />
         {config.showControlPanel && <ControlPanel platform={platform} />}
         <ActivityFeed mode={mode} />

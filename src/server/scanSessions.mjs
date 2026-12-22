@@ -16,6 +16,7 @@
  *   Multi-session  → one representative (most urgent) agent per session.
  */
 
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { OBSERVED_ACTIVITY_TTL_MS } from '../utils/statusContract.mjs'
@@ -128,6 +129,10 @@ export function resolveProjectRoot(env = process.env, cwd = process.cwd()) {
   return typeof override === 'string' && override.trim() !== ''
     ? path.resolve(override)
     : cwd
+}
+
+function vendorOf(data) {
+  return data?.source === 'codex-cli' ? 'codex' : 'claude'
 }
 
 function hasValidBaseRole(role) {
@@ -320,9 +325,12 @@ export function scanAndMerge(dir, projectRoot) {
   const observedActivity = deriveObservedActivity(sessions, matchesProject, fromFallback, now)
 
   let merged
-  if (sessions.length === 1) {
+  if (sessions.length === 1 && !/-cli$/.test(sessions[0].data.source || '')) {
     merged = { ...sessions[0].data }
     delete merged._cwd
+    if (Array.isArray(merged.agents)) {
+      merged.agents = merged.agents.map(a => (a && typeof a === 'object' ? { ...a, vendor: vendorOf(sessions[0].data) } : a))
+    }
   } else {
     const LIVE_STATUSES = new Set(['blocked', 'awaiting-approval', 'working', 'planning'])
     const PRI = { blocked: 0, 'awaiting-approval': 1, working: 2, planning: 3, done: 4 }
@@ -342,6 +350,14 @@ export function scanAndMerge(dir, projectRoot) {
           const pd = (PRI[a.status] ?? 9) - (PRI[b.status] ?? 9)
           return pd !== 0 ? pd : (a.role < b.role ? -1 : a.role > b.role ? 1 : 0)
         })[0]
+      for (const h of Array.isArray(data.helpers) ? data.helpers : []) {
+        if (!h || typeof h.id !== 'string' || !hasValidBaseRole(h.parentRole)) continue
+        const tag = createHash('md5').update(h.id).digest('hex').slice(0, 6)
+        const subSlug = `${slug}.${tag}`
+        if (allAgents.some(a => a.session === subSlug)) continue
+        allAgents.push({ role: `${subSlug}~${h.parentRole}`, session: subSlug, status: 'working', task: 'subagent',
+          label: typeof h.label === 'string' ? h.label : null, vendor: vendorOf(data), duty: h.parentRole, isSub: true })
+      }
       if (pick && typeof pick.role === 'string') {
         // Terminal 'done' representatives render only for DONE_RENDER_MS (a brief "just
         // finished" beat), then drop — so a finished session's sprite doesn't loiter for
@@ -350,7 +366,7 @@ export function scanAndMerge(dir, projectRoot) {
         // Only adopt workflow from a LIVE session. Done terminal sessions still render (for
         // the window above) but must not become a phantom active banner.
         if (!workflow && LIVE_STATUSES.has(pick.status) && data.workflow) workflow = data.workflow
-        allAgents.push({ ...pick, role: `${slug}~${pick.role}`, session: slug })
+        allAgents.push({ ...pick, role: `${slug}~dev`, session: slug, vendor: vendorOf(data), duty: pick.role.split('~').pop() })
       }
     }
     // C2: _seq is the max child _seq so the client's lastAppliedSeq stale-drop guard
@@ -428,7 +444,7 @@ export function scanAndMerge(dir, projectRoot) {
     // passes helpers through via spread, including absence) is intentional: the multi-
     // session path is the only place that aggregates across subagents and must own the
     // cleared signal.
-    merged.helpers = allHelpers
+    merged.helpers = []   // subagents are already listed as agents above
   }
 
   // Zero-config signal: all data comes from file-watcher, meaning hooks aren't installed yet.

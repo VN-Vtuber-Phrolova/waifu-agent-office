@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useOfficeStore, STATUS_COLORS } from '../systems/store'
 import { charName, behaviorLabel, t, useLocale, eventName } from '../i18n'
+import { isRunningAgentId } from '../config/roleInfo.js'
 import { CharacterPixelSprite } from './AgentCharacter'
 import { CharacterBody, useOfficeAppearance } from './CharacterBody.jsx'
 import { agentLineLabel, taskChipLabel, formatTokens } from './ControlPanel'
@@ -174,6 +175,7 @@ export default function NarrowRoster() {
   // array element-wise, so it short-circuits unless a salience-relevant field actually changed.
   const presenceSig = useOfficeStore(useShallow((s) =>
     Object.values(s.agents)
+      .filter((a) => isRunningAgentId(a.id))
       .map((a) => {
         const ext = s.externalStatus[a.id]
         return `${a.id}|${a.session || ''}|${ext?.status || a.status || 'idle'}|${a.behavior || ''}|${a.bubble || ''}|${ext?.task || ''}|${ext?.expiresAt || 0}|${ext?.changedAt || 0}`
@@ -212,6 +214,7 @@ export default function NarrowRoster() {
     // AVO-212: worktree/session agents ('slug~role') are included — a blocked or awaiting-approval
     // worktree agent must stay visible in the list view, exactly as it is in the office.
     return Object.values(s.agents)
+      .filter((a) => isRunningAgentId(a.id))
       .map((a) => {
         const ext = s.externalStatus[a.id]
         const status = ext?.status || a.status || 'idle'

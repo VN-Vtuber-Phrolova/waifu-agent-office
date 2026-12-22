@@ -1,3 +1,8 @@
+> **Vivina Flodiva fork (private).** Based on [KbWen/agent-virtual-office](https://github.com/KbWen/agent-virtual-office) (MIT), from commit `e6b05b82`.
+> Changes: sky theme, chibi characters (`public/skins/`), only real sessions and subagents are drawn, Vietnamese role labels, upstream CI workflows removed.
+> Run it from this checkout: `npm ci --ignore-scripts && npm run build`, set `OFFICE_PROJECT_ROOT`, then `node bin/cli.js serve`.
+> Do not use the `npx github:KbWen/...` commands below: they fetch upstream, without these changes.
+
 <div align="center">
 
 # Agent Virtual Office

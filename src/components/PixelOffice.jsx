@@ -21,6 +21,8 @@ import OfficePet from './OfficePet'
 import NarrowRoster from './NarrowRoster'
 import AgentInspector from './AgentInspector'
 import OneShotSmil from './OneShotSmil.jsx'
+import SkyDecor from './SkyDecor.jsx'
+import { isRunningAgentId } from '../config/roleInfo.js'
 import ScenePaperStar from './ScenePaperStar.jsx'
 import ScenePostcard from './ScenePostcard.jsx'
 import CozyCardPreview from './CozyCardPreview.jsx'
@@ -54,7 +56,7 @@ const SprintKanban = React.memo(function SprintKanban({ x, y, doneCount = 0 }) {
     <g>
       <rect x={x} y={y} width={W} height={H} rx={2} fill="#F8F4E8" stroke="#C8C0A8" strokeWidth="0.8" />
       {/* Header bar */}
-      <rect x={x} y={y} width={W} height={10} rx={2} fill="#7070A0" opacity="0.9" />
+      <rect x={x} y={y} width={W} height={10} rx={2} fill="#6B55A8" opacity="0.9" />
       <text x={x + 28} y={y + 7.5} textAnchor="middle" fontSize="6" fill="white" fontFamily="monospace" fontWeight="bold">SPRINT</text>
       <text x={x + W - 4} y={y + 7.5} textAnchor="end" fontSize="6" fill="#FFE08A" fontFamily="monospace" fontWeight="bold">{doneCount}</text>
       {/* Column dividers */}
@@ -502,10 +504,10 @@ const PersonalDesk = React.memo(function PersonalDesk({ x, y, label, color, vari
       <rect x={x - 10} y={y + H / 2 + 2} width={20} height={14} rx={7} fill="#444" opacity="0.6" />
 
       {/* Desk surface */}
-      <rect x={x - W / 2} y={y - H / 2} width={W} height={H} rx={2} fill="#B8864E" />
-      <rect x={x - W / 2 + 2} y={y - H / 2 + 2} width={W - 4} height={H - 4} rx={1} fill="#C89860" />
+      <rect x={x - W / 2} y={y - H / 2} width={W} height={H} rx={2} fill="#A9D3F5" />
+      <rect x={x - W / 2 + 2} y={y - H / 2 + 2} width={W - 4} height={H - 4} rx={1} fill="#FFFFFF" />
       {/* Front edge */}
-      <rect x={x - W / 2} y={y + H / 2 - 3} width={W} height={3} rx={1} fill="#A07040" />
+      <rect x={x - W / 2} y={y + H / 2 - 3} width={W} height={3} rx={1} fill="#8CC0EA" />
 
       {/* Monitor */}
       <rect x={x - 13} y={y - H / 2 + 2} width={26} height={16} rx={2} fill="#1a2a3a" />
@@ -879,9 +881,13 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
   // had just joined in; that split allocated a throwaway array per agent every time the
   // signature changed. `agentOrderSignature` stays in the dep array (it is the precise
   // change trigger); the body just no longer parses it.
+  const runningKey = useOfficeStore((s) => Object.keys(s.externalStatus).filter(isRunningAgentId).sort().join('|'))
   const agentList = useMemo(
-    () => sortByY(Object.values(useOfficeStore.getState().agents)),
-    [agentOrderSignature]
+    () => {
+      const running = new Set(runningKey.split('|'))
+      return sortByY(Object.values(useOfficeStore.getState().agents).filter((a) => running.has(a.id)))
+    },
+    [agentOrderSignature, runningKey]
   )
   // Event-visitor depth: index into agentList where the visitor is painted. Updated only when
   // the visitor's feet cross an employee's feet line, so it re-renders a handful of times.
@@ -1161,6 +1167,8 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
         {GRID_LINES}
       </g>
 
+      <SkyDecor />
+
       {/* Outer walls */}
       <rect x="0" y="0" width="800" height="10" fill={SCENE.outerFrame} />
       <rect x="0" y="550" width="800" height="10" fill={SCENE.outerFrame} />
@@ -1174,8 +1182,8 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
       <WallWindow x={158} y={14} w={40} h={28} hour={hour} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
       <GateBooth x={100} y={90} />
       <Plant x={170} y={50} />
-      <rect x={65} y={120} width={70} height={12} rx={2} fill="#9B8B6B" opacity="0.7" />
-      <text x={100} y={129} textAnchor="middle" fontSize="6.5" fill="#C8A878" fontFamily="monospace" opacity="0.85">WELCOME</text>
+      <rect x={65} y={120} width={70} height={12} rx={2} fill="#8CC0EA" opacity="0.7" />
+      <text x={100} y={129} textAnchor="middle" fontSize="6.5" fill="#1F3A5F" fontFamily="monospace" opacity="0.85">WELCOME</text>
 
       {/* ═══ HALLWAY (connecting entrance to meeting room) ═══ */}
       <WallWindow x={250} y={14} w={44} h={28} hour={hour} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
@@ -1252,8 +1260,8 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
       <Plant x={22} y={290} />
 
       {/* ═══ MEETING ROOM ═══ */}
-      <ScaledText x={705} y={26} scale={labelTextScale} textAnchor="middle" fontSize="8" fill="#7070A0" fontFamily="monospace" opacity="0.7">MEETING</ScaledText>
-      <Rug x={634} y={70} w={150} h={120} color="#7070A0" />
+      <ScaledText x={705} y={26} scale={labelTextScale} textAnchor="middle" fontSize="8" fill="#6B55A8" fontFamily="monospace" opacity="0.7">MEETING</ScaledText>
+      <Rug x={634} y={70} w={150} h={120} color="#6B55A8" />
       <MeetingTable x={705} y={162} w={100} h={60} />
       <Plant x={630} y={55} />
       <WallWindow x={632} y={14} w={44} h={26} hour={hour} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
@@ -1266,14 +1274,14 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
           informal corner: rug + couch + coffee table + plants. Pure decor (zero status signal →
           honesty-safe). The lower meeting room is never a pathfinding target (agents enter only for
           MEETING_CHAIRS up top), so no OBSTACLE_RECTS entry is needed (accepted-clipping policy). */}
-      <Rug x={634} y={300} w={150} h={104} color="#8C8398" />
-      <Couch x={646} y={316} width={74} color="#B97A4E" />
+      <Rug x={634} y={300} w={150} h={104} color="#B7A6E8" />
+      <Couch x={646} y={316} width={74} color="#F7B8CF" />
       <RoundTable x={683} y={382} r={17} />
       <Plant x={770} y={306} />
       <Plant x={644} y={390} />
 
       {/* ═══ RESEARCH ═══ */}
-      <ScaledText x={700} y={432} scale={labelTextScale} textAnchor="middle" fontSize="7" fill="#6060A0" fontFamily="monospace" opacity="0.7">RESEARCH</ScaledText>
+      <ScaledText x={700} y={432} scale={labelTextScale} textAnchor="middle" fontSize="7" fill="#A8447A" fontFamily="monospace" opacity="0.7">RESEARCH</ScaledText>
       {/* Bookshelves along south outer wall, away from door */}
       <Bookshelf x={470} y={440} width={65} rows={2} />
       <Bookshelf x={625} y={440} width={65} rows={2} />
@@ -1282,9 +1290,9 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
       <Plant x={788} y={540} />
 
       {/* ═══ LOUNGE ═══ */}
-      <ScaledText x={120} y={432} scale={labelTextScale} textAnchor="middle" fontSize="7" fill="#507050" fontFamily="monospace" opacity="0.7">LOUNGE</ScaledText>
-      <Rug x={50} y={440} w={180} h={95} color="#507050" />
-      <Couch x={55} y={450} width={90} color="#B97A4E" />
+      <ScaledText x={120} y={432} scale={labelTextScale} textAnchor="middle" fontSize="7" fill="#1E7A68" fontFamily="monospace" opacity="0.7">LOUNGE</ScaledText>
+      <Rug x={50} y={440} w={180} h={95} color="#1E7A68" />
+      <Couch x={55} y={450} width={90} color="#F7B8CF" />
       <RoundTable x={175} y={490} r={22} />
       {!isPanel && <ScenePaperStar x={175} y={487} reducedMotion={reducedMotion} sceneScale={sceneScale} />}
       <CoffeeCorner />
@@ -1432,8 +1440,7 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
           employees above and below its feet (depth order) without remounting anyone. */}
       {(() => {
         const items = agentList.map((agent) => <AgentCharacter key={agent.id} agent={agent} />)
-        const visitor = activeEvent?.id === 'boss-visit' ? <WalkingBoss key="visitor-boss" onFeetY={reportVisitorFeet} />
-          : activeEvent?.id === 'dog-visit' ? <OfficeDog key="visitor-dog" onFeetY={reportVisitorFeet} />
+        const visitor = activeEvent?.id === 'dog-visit' ? <OfficeDog key="visitor-dog" onFeetY={reportVisitorFeet} />
           : null
         if (visitor) items.splice(Math.min(visitorDepth, items.length), 0, visitor)
         return items

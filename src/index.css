@@ -183,3 +183,67 @@ html, body, #root {
 }
 .avo-pixel-walk-bob { animation: avo-pixel-walk-bob 0.5s steps(1, end) infinite; }
 @media (prefers-reduced-motion: reduce) { .avo-pixel-walk-bob { animation: none; } }
+
+/* Sky theme. Tailwind's grey ramp is re-tinted so every panel follows without per-component edits. */
+@theme {
+  --color-gray-50: #f6fbff;
+  --color-gray-100: #eaf6ff;
+  --color-gray-200: #cfe8fb;
+  --color-gray-300: #b0d6f3;
+  --color-gray-400: #7fa6c6;
+  --color-gray-500: #5a7694;
+  --color-gray-600: #3f5a78;
+  --color-gray-700: #2c4766;
+  --color-gray-800: #1f3a5f;
+  --color-gray-900: #132a49;
+}
+.sky-page {
+  background:
+    radial-gradient(ellipse 22% 14% at 8% 88%, #fff 60%, transparent 62%),
+    radial-gradient(ellipse 18% 18% at 20% 96%, #fff 60%, transparent 62%),
+    radial-gradient(ellipse 26% 16% at 92% 90%, #fff 60%, transparent 62%),
+    radial-gradient(ellipse 16% 12% at 80% 98%, #fff 60%, transparent 62%),
+    linear-gradient(180deg, #169bf4 0%, #7cc9fb 45%, #e8f6ff 100%);
+}
+.sky-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 4px 18px;
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 999px;
+}
+.sky-header h1 {
+  margin: 0 6px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0b5ea8;
+}
+.pill {
+  padding: 1px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #1f3a5f;
+}
+.pill-blue { background: #cbe8ff; }
+.pill-lilac { background: #e4dcff; }
+
+.roster {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  max-height: 68px;
+  overflow-y: auto;
+  margin-bottom: 6px;
+  padding: 4px 14px;
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 16px;
+  font-size: 12px;
+  color: #1f3a5f;
+}
+.pill-orange { background: #ffe1c9; }

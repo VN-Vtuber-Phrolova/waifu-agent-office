@@ -95,7 +95,9 @@ function sanitizeAgent(a) {
   // AVO-146: iterate AGENT_CARRY_FIELDS via sanitizeCarryFields — semantics identical to the
   // prior inline logic (capStr for task/label/hint/activeFile; enum-validate for reasonCode).
   const carry = sanitizeCarryFields(a)
-  return { role, status: a.status, session, ...carry }
+  const vendor = a.vendor === 'codex' ? 'codex' : 'claude'
+  const duty = VALID_ROLES.includes(a.duty) ? a.duty : null
+  return { role, status: a.status, session, vendor, duty, isSub: a.isSub === true, ...carry }
 }
 
 // AVO-108: validate a token-usage object from any channel. Returns {ctx,out,model} with
@@ -795,12 +797,12 @@ export function startStatusIntegration(store) {
     if (transportMeta) {
       // Only known filesystem scan representations have snapshot ownership semantics.
       // Other API payloads (including POST-backed manual integrations) may be incremental.
-      const isMultiSnapshot = msg.source === 'multi-session' && Number.isInteger(msg.sessionCount) && msg.sessionCount > 1
+      const isMultiSnapshot = msg.source === 'multi-session' && Number.isInteger(msg.sessionCount)
       const isSingleFileSnapshot = ['codex-cli', 'claude-cli', 'file-watcher'].includes(msg.source)
       const nextRepresentation = isMultiSnapshot ? 'multi' : isSingleFileSnapshot ? `single:${msg.source}` : null
       if (nextRepresentation) {
         const representationChanged = apiRepresentation !== null && apiRepresentation !== nextRepresentation
-        if (representationChanged) {
+        if (representationChanged || isMultiSnapshot) {
           // Bare roles and worktree~role IDs are different store identities. Retire the
           // prior file-snapshot identities only at this representation boundary, never on
           // each poll/SSE delivery. API/manual sources outside this allowlist are incremental.

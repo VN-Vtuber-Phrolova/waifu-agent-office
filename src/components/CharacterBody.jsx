@@ -1,6 +1,42 @@
 import React, { useSyncExternalStore } from 'react'
 import { getAppearanceSnapshot, pixelActionView, pixelAssetUrl, pixelBodyPlacement, pixelWalkView, resolvePixelRole, subscribeAppearance } from '../systems/characterAppearance'
 import { SEAT_CLIP_Y, SEAT_SHIFT, isWorkingStatus } from '../systems/seating.js'
+import { useOfficeStore } from '../systems/store'
+import characters from '../config/characters.json'
+import Chibi from './Chibi.jsx'
+
+const ROLE_COLORS = Object.fromEntries(Object.values(characters).flat().map((c) => [c.id, c.color]))
+
+// Drop your own images at public/skins/claude.png and codex.png (then rebuild) to replace the drawings.
+const skinReady = {}
+function useSkin(vendor) {
+  const url = `/skins/${vendor}.png`
+  const [ok, setOk] = React.useState(skinReady[vendor] === true)
+  React.useEffect(() => {
+    setOk(skinReady[vendor] === true)
+    if (skinReady[vendor] !== undefined || typeof Image === 'undefined') return undefined
+    let live = true
+    const img = new Image()
+    img.onload = () => { skinReady[vendor] = true; if (live) setOk(true) }
+    img.onerror = () => { skinReady[vendor] = false }
+    img.src = url
+    return () => { live = false }
+  }, [vendor, url])
+  return ok ? url : null
+}
+
+function AgentBody({ charId, status, bob }) {
+  const vendor = useOfficeStore((s) => s.externalStatus[charId]?.vendor) === 'codex' ? 'codex' : 'claude'
+  const skin = useSkin(vendor)
+  return (
+    <g>
+      <rect x={-16} y={-40} width={32} height={40} fill="transparent" data-body-hit="1" />
+      {skin
+        ? <image href={skin} x={-20} y={-40} width={40} height={42} preserveAspectRatio="xMidYMax meet" style={{ pointerEvents: 'none' }} />
+        : <Chibi vendor={vendor} status={status} bob={bob} accent={ROLE_COLORS[charId.split('~').pop()]} />}
+    </g>
+  )
+}
 
 // { requested, active, status, error } — `active` is what renders (only flips after a full preload).
 export function useOfficeAppearance() {
@@ -33,14 +69,8 @@ export function isWalkView(view) {
 }
 
 export function CharacterBody({ appearance, charId, isMoving = false, reducedMotion = false, classic, seated = false, seatClipId = 'seat-clip', behavior = null, status = 'idle', facing = 'down', sideFacing = 'right', walkStep = 0 }) {
-  if (appearance !== 'pixel') return <SeatedFrame seated={seated} clipId={seatClipId}>{classic}</SeatedFrame>
-  const view = pixelViewFor({ charId, isMoving, seated, behavior, status, walkStep, reducedMotion })
-  // Walk frames face right; facing left mirrors them around the foot anchor (local x = 0). Walking
-  // up/down has no front/back frames, so it keeps the last horizontal side (`sideFacing`).
-  const side = facing === 'left' || facing === 'right' ? facing : sideFacing
-  const mirrored = isWalkView(view) && side === 'left'
-  // A standing action pose at the desk is drawn standing (unclipped); only the back view sits.
-  return <SeatedFrame seated={seated && view === 'back'} clipId={seatClipId} pixel><PixelBody charId={charId} isMoving={isMoving} reducedMotion={reducedMotion} view={view} mirrored={mirrored} /></SeatedFrame>
+  // Both appearances now draw the chibi body.
+  return <SeatedFrame seated={seated} clipId={seatClipId}><AgentBody charId={charId} status={status} bob={isMoving && !reducedMotion} /></SeatedFrame>
 }
 
 // Seated at desk (R1 option C): the body is drawn SEAT_SHIFT lower (hips on the seat) and clipped

@@ -3,6 +3,7 @@ import { SETTINGS_POPOVER_STYLE, isOutsideSettings, focusFirstItem, handleSettin
 import { useShallow } from 'zustand/react/shallow'
 import { useOfficeStore, STATUS_COLORS } from '../systems/store'
 import { behaviorLabel, charName, t, setLocale, availableLocales, useLocale, eventName } from '../i18n'
+import { isRunningAgentId } from '../config/roleInfo.js'
 import { requestNotificationPermission, getNotificationState } from '../inference/desktopNotifier'
 import { PET_TYPES } from '../systems/petState.js'
 import { THEMES } from '../systems/theme.js'
@@ -99,7 +100,7 @@ export default function ControlPanel({ platform = 'browser', mode = 'full' }) {
   // new projected objects {id,color,behavior,status} on every call means the inner
   // objects are never Object.is-equal, which breaks React 19's useSyncExternalStore
   // consistency check and causes an infinite update loop.
-  const agentList = useOfficeStore(useShallow((s) => Object.values(s.agents)))
+  const agentList = useOfficeStore(useShallow((s) => Object.values(s.agents).filter((a) => isRunningAgentId(a.id))))
   const isPaused = useOfficeStore((s) => s.isPaused)
   const togglePause = useOfficeStore((s) => s.togglePause)
   const rosterMode = useOfficeStore((s) => s.rosterMode)

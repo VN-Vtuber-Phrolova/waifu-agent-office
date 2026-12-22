@@ -18,6 +18,7 @@ import { isSeatedAtDesk } from '../systems/seating.js'
 import { pixelHasBackView, resolvePixelRole } from '../systems/characterAppearance.js'
 import { useCozyInteractions } from './useCozyInteractions.js'
 import { CharacterBody, useOfficeAppearance } from './CharacterBody.jsx'
+import { describeAgent } from '../config/roleInfo.js'
 
 // Character sprite scale. The root <g> scales by this; the name-tag/bubble group undoes it with
 // 1/CHAR_SCALE. Keep both in sync via this one constant.
@@ -1624,7 +1625,7 @@ function AgentCharacter({ agent }) {
   // sits once that role has a REVIEWED back-view asset; otherwise it keeps the front master.
   const seated = isSeatedAtDesk({ id, position: pos, isWalking, isMoving: state.isMoving, inGroupEvent: state.inGroupEvent, status: state.status || 'idle' })
     && (appearance !== 'pixel' || pixelHasBackView(resolvePixelRole(id)))
-  const session = state.session || null
+  const who = describeAgent(id, useOfficeStore((st) => st.externalStatus[id]))
 
   // Name tag dimensions — memoized on `name`. estimateTextWidth runs a per-codepoint
   // loop; AgentCharacter re-renders ~30fps while walking (setRenderPos) and `name`
@@ -1786,28 +1787,10 @@ function AgentCharacter({ agent }) {
           labelScale 1 (office ≥ native) this is byte-identical to the prior `scale(1/1.35)`. */}
       <g transform={`scale(${1 / CHAR_SCALE})`}>
         <g transform={`translate(0, -48) scale(${labelScale})`}>
-          {/* Session branch badge — shown above name tag for worktree agents */}
-          {session && (
-            <g transform="translate(0, -16)">
-              <rect x={-tagHalfW} y={-7} width={tagW} height={13} rx={6}
-                fill={color} opacity="0.7" />
-              <text x={0} y={1} textAnchor="middle" dominantBaseline="middle"
-                fontSize="8" fontFamily="monospace" fill="white" opacity="0.95">
-                {session.slice(0, 16)}
-              </text>
-            </g>
-          )}
-          {/* AVO-128: name tag only when active or hovered; hidden at idle rest. */}
-          {showName && (
-            <>
-              <rect x={-tagHalfW} y={-11} width={tagW} height={20} rx={10}
-                fill={tagFill} opacity="0.92" />
-              <text x={0} y={1} textAnchor="middle" dominantBaseline="middle"
-                fontSize="12" fontFamily="monospace" fontWeight="bold" fill="white">
-                {name}
-              </text>
-            </>
-          )}
+          {/* Always-on two-line tag: tool + role, then what that role does. */}
+          <rect x={-42} y={-14} width={84} height={22} rx={7} fill="#fff" opacity="0.95" stroke={tagFill} strokeWidth="1.5" />
+          <text x={0} y={-5} textAnchor="middle" fontSize="8" fontWeight="700" fill="#1F3A5F" fontFamily="'Segoe UI', sans-serif">{who.title}</text>
+          <text x={0} y={4} textAnchor="middle" fontSize="7" fill="#52677F" fontFamily="'Segoe UI', sans-serif">{who.duty}</text>
           {/* Declutter: the corner status glyph (⚡/✓/✕/◷) was a 3rd redundant status channel — the
               name-pill FILL color (tagFill) and the glow RING already encode status. Removed to de-noise
               every active sprite; status now rides on color + ring (visual) + the group aria-label (a11y). */}

@@ -463,6 +463,9 @@ function buildExtEntry(prevExt, u, now, isInferred = false) {
   }
   const entry = {
     status: u.status,
+    vendor: u.vendor || null,
+    duty: u.duty || null,
+    isSub: u.isSub === true,
     ...carryFields,
     activeFile: nextActiveFile,
     activeFileAt,

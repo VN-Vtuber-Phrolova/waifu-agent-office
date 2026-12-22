@@ -36,20 +36,20 @@ export const RULES = Object.freeze({
 
 // ── Room shell (PixelOffice.jsx). Coordinates live in the component; only colours live here. ──
 export const SCENE = Object.freeze({
-  background: '#3a3028',   // behind everything, visible only at the seams
-  outerFrame: '#2a2018',   // the building's outer walls
+  background: '#CDE8FB',   // behind everything, visible only at the seams
+  outerFrame: '#3D8FD6',   // the building's outer walls
   floors: Object.freeze({
-    hallway: '#D0C0A0',    // entrance + hallway
-    mainOffice: '#D6C29C', // "warm oak": light enough that every status ring gains contrast
-    meeting: '#9898B0',
-    lounge: '#A8B898',
-    research: '#9898B0',
+    hallway: '#EAF6FF',    // entrance + hallway
+    mainOffice: '#F6FBFF', // "warm oak": light enough that every status ring gains contrast
+    meeting: '#ECE6FF',
+    lounge: '#E0F7F1',
+    research: '#FFE6F0',
   }),
-  wallFace: '#806E5A',     // interior thick walls
-  wallEdge: '#4a3a2a',     // the narrow darker edge on the room side of a wall
+  wallFace: '#7FB8E8',     // interior thick walls
+  wallEdge: '#3D7FBF',     // the narrow darker edge on the room side of a wall
   wallEdgeOpacity: 0.5,
-  doorPost: '#7a6a5a',
-  corridorTint: '#8a7a5a', // faint walking-lane hint on the main floor
+  doorPost: '#4A93D4',
+  corridorTint: '#4A93D4', // faint walking-lane hint on the main floor
   corridorOpacity: 0.05,
   floorGridOpacity: 0.02,  // floor texture: reduce to calm it, keep > 0 so the floor is not flat
 })
@@ -57,8 +57,8 @@ export const SCENE = Object.freeze({
 // Team area labels on the main floor. ENGINEERING is the one readable signature (+ a short accent
 // rule); PLANNING and REVIEW stay faint because they sit on the sprint board / beside a name tag.
 export const SIGNS = Object.freeze({
-  ink: '#303C37',
-  accent: '#345D50',
+  ink: '#1F3A5F',
+  accent: '#0B63B0',
   font: "'Segoe UI', system-ui, sans-serif",
   signatureOpacity: 0.75,
   faintOpacity: 0.4,
@@ -67,12 +67,12 @@ export const SIGNS = Object.freeze({
 // ── Agent inspector card (AgentInspector.jsx) ──
 // Type sizes are SCENE units: the card counter-scales to a net 1.6× on screen, so 10 ≈ 16px.
 export const CARD = Object.freeze({
-  paper: '#F5F2E9',
-  ink: '#303C37',
-  mutedInk: '#626D65',
-  line: '#B9B7A8',
+  paper: '#FFFFFF',
+  ink: '#1F3A5F',
+  mutedInk: '#52677F',
+  line: '#BBDDF5',
   font: "'Segoe UI', system-ui, sans-serif",
-  cornerCssPx: 6,          // on-screen radius, independent of zoom
+  cornerCssPx: 12,          // on-screen radius, independent of zoom
   headerHeight: 28,
   headerTintOpacity: 0.16, // role colour wash behind the name
   type: Object.freeze({ name: 10, close: 10, status: 9, body: 9, row: 8.75, history: 7.5 }),

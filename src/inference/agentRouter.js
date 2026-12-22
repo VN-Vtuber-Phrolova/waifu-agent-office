@@ -130,6 +130,9 @@ export function routeExternalAgents(agents) {
         agentId,
         status: VALID_STATUSES.includes(entry.status) ? entry.status : 'working',
         session: entry.session || null,
+        vendor: entry.vendor || null,
+        duty: entry.duty || null,
+        isSub: entry.isSub === true,
         ...carry,
       })
     }
