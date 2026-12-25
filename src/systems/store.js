@@ -463,6 +463,7 @@ function buildExtEntry(prevExt, u, now, isInferred = false) {
   }
   const entry = {
     status: u.status,
+    ...(u.displayName && { displayName: u.displayName }),
     vendor: u.vendor || null,
     duty: u.duty || null,
     isSub: u.isSub === true,

@@ -777,7 +777,8 @@ export function computeLabelScale(sceneScale, max = LABEL_SCALE_MAX) {
 function AgentCharacter({ agent }) {
   const { id, color } = agent
   useLocale() // re-render on language change
-  const name = charName(id)
+  const displayName = useOfficeStore((s) => s.externalStatus[id]?.displayName)
+  const name = displayName || charName(id)
   const agentState = useOfficeStore((s) => s.agents[id])
   const reducedMotion = useOfficeStore((s) => s.reducedMotion)
   const appearance = useOfficeAppearance().active
