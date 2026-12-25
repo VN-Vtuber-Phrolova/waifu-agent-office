@@ -1731,7 +1731,7 @@ function AgentCharacter({ agent }) {
       {/* Phase-1 Pixel appearance swaps ONLY this decorative body; everything else in this
           actor group (rings, labels, badges, bubbles, input) is shared by both appearances. */}
       <CharacterBody appearance={appearance} charId={id} isMoving={isWalking} reducedMotion={reducedMotion}
-        seated={seated} seatClipId={`seat-clip-${id}`} behavior={state.behavior} status={state.status || 'idle'}
+        seated={seated} seatClipId={`seat-clip-${id}`} behavior={state.behavior === 'nap' && (pos.y < 424 || pos.x > 451) ? null : state.behavior} status={state.status || 'idle'}
         facing={state.facing || 'down'} sideFacing={rememberSideFacing(sideFacingRef, state.facing)} walkStep={walkFrame}
         classic={(
           <CharacterPixelSprite

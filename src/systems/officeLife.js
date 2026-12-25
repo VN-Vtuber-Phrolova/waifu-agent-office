@@ -967,7 +967,7 @@ export function startOfficeLife(store) {
 
     const agentIds = Object.keys(state.agents)
 
-    // 12:00-13:00 — Lunch nap: half the agents nap at desk.
+    // 12:00-13:00 — Lunch nap: available nappers walk to the lounge.
     // Participates in the event mutex via setActiveEvent so a concurrent scheduled
     // event cannot re-lock the same agents while the nap is active. Without this,
     // the daily/rare schedulers could fire between the nap's setMultipleAgentGroupEvents
@@ -998,12 +998,12 @@ export function startOfficeLife(store) {
         const napEpoch = beginEventEpoch()
         store.getState().setActiveEvent(lunchNapEvent)
         store.getState().setMultipleAgentGroupEvents(
-          nappers.map((id) => ({
+          nappers.map((id, i) => ({
             id,
             behavior: 'nap',
             expression: 'sleepy',
             bubble: eventBubble('lunch-nap'),
-            groupTarget: null,
+            groupTarget: { x: 232 + (i % 2) * 57, y: 480 + Math.floor(i / 2) % 2 * 55 },
           }))
         )
         setTimeout(() => {
