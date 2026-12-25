@@ -12,6 +12,10 @@ export const ROLE_INFO = {
 
 export function describeAgent(id, ext) {
   const role = ROLE_INFO[ext?.duty] || ROLE_INFO[id.split('~').pop()] || ROLE_INFO.dev
+  if (ext?.displayName) {
+    const vendor = ext.vendor === 'codex' ? 'Codex' : ext.vendor === 'claude' ? 'Claude' : ext.vendor
+    return { title: `${ext.displayName} · ${vendor}`, duty: role.name }
+  }
   const tool = ext?.vendor === 'codex' ? 'Codex' : 'Claude'
   return { title: `${tool}${ext?.isSub ? ' · sub' : ''} · ${role.name}`, duty: role.duty }
 }

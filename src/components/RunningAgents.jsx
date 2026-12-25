@@ -10,7 +10,7 @@ export default function RunningAgents() {
     .map((id) => {
       const ext = s.externalStatus[id]
       const { title, duty } = describeAgent(id, ext)
-      return [ext.vendor || 'claude', title, duty, ext.label || ext.status, id.split('~')[0]].join('\u0001')
+      return [ext.vendor || 'claude', title, duty, ext.displayName ? ext.status : ext.label || ext.status, id.split('~')[0]].join('\u0001')
     })))
   return (
     <section className="roster" aria-label="Agent đang chạy">
