@@ -2,7 +2,7 @@ name: Desktop preview
 on:
   pull_request:
     branches: [dev]
-    paths: ['src-tauri/**', '.github/workflows/desktop.yml', 'scripts/build-desktop.mjs']
+    paths: ['scripts/desktop-smoke.mjs', 'src/**', 'public/**', 'package*.json', 'index.html', 'vite.config.mjs', 'src-tauri/**', '.github/workflows/desktop.yml', 'scripts/build-desktop.mjs']
 permissions:
   contents: read
 jobs:
@@ -31,3 +31,10 @@ jobs:
           } finally {
             if (!$app.HasExited) { $app.Kill() }
           }
+      - name: Save the tested Windows preview
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: waifu-agent-office-windows-x64-preview
+          path: src-tauri/target/debug/waifu-agent-office.exe
+          if-no-files-found: error
+          retention-days: 7
