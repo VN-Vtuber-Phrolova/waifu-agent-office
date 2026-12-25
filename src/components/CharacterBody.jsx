@@ -1,3 +1,5 @@
+import { sceneFor } from './ChibiScenes'
+import ChibiMotion from './ChibiMotion'
 import React, { useSyncExternalStore } from 'react'
 import { getAppearanceSnapshot, pixelActionView, pixelAssetUrl, pixelBodyPlacement, pixelWalkView, resolvePixelRole, subscribeAppearance } from '../systems/characterAppearance'
 import { SEAT_CLIP_Y, SEAT_SHIFT, isWorkingStatus } from '../systems/seating.js'
@@ -25,14 +27,14 @@ function useSkin(vendor) {
   return ok ? url : null
 }
 
-function AgentBody({ charId, status, bob }) {
+function AgentBody({ charId, status, bob, still, left, scene }) {
   const vendor = useOfficeStore((s) => s.externalStatus[charId]?.vendor) === 'codex' ? 'codex' : 'claude'
   const skin = useSkin(vendor)
   return (
     <g>
       <rect x={-16} y={-40} width={32} height={40} fill="transparent" data-body-hit="1" />
       {skin
-        ? <image href={skin} x={-20} y={-40} width={40} height={42} preserveAspectRatio="xMidYMax meet" style={{ pointerEvents: 'none' }} />
+        ? <g transform={scene === 'code' ? 'translate(0 0)' : 'translate(0 2)'}><ChibiMotion vendor={vendor} size={40} walking={bob} left={left} scene={scene} still={still} /></g>
         : <Chibi vendor={vendor} status={status} bob={bob} accent={ROLE_COLORS[charId.split('~').pop()]} />}
     </g>
   )
@@ -70,7 +72,8 @@ export function isWalkView(view) {
 
 export function CharacterBody({ appearance, charId, isMoving = false, reducedMotion = false, classic, seated = false, seatClipId = 'seat-clip', behavior = null, status = 'idle', facing = 'down', sideFacing = 'right', walkStep = 0 }) {
   // Both appearances now draw the chibi body.
-  return <SeatedFrame seated={seated} clipId={seatClipId}><AgentBody charId={charId} status={status} bob={isMoving && !reducedMotion} /></SeatedFrame>
+  const scene = isMoving ? 'idle' : sceneFor(behavior, status, seated)
+  return <SeatedFrame seated={seated && scene !== 'code'} clipId={seatClipId}><AgentBody left={sideFacing === 'left'} scene={scene} still={reducedMotion} charId={charId} status={status} bob={isMoving && !reducedMotion} /></SeatedFrame>
 }
 
 // Seated at desk (R1 option C): the body is drawn SEAT_SHIFT lower (hips on the seat) and clipped

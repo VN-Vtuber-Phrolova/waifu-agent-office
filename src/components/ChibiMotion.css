@@ -1,0 +1,49 @@
+.chibi-lids, .chibi-emote { opacity: 0 }
+.chibi-live .chibi-claude { animation: chibi-sway 4.6s ease-in-out infinite }
+.chibi-live .chibi-codex { animation: chibi-hop 3.8s ease-in-out infinite }
+.chibi-live .chibi-focus { animation: chibi-breathe 2.8s ease-in-out infinite }
+.chibi-live .chibi-step { animation: chibi-step .44s ease-in-out infinite }
+.chibi-live .chibi-lids { animation: chibi-blink var(--blink) steps(1) infinite }
+.chibi-live .chibi-emote { animation: chibi-heart 4.6s ease-out infinite }
+.chibi-live .chibi-codex + g .chibi-emote { animation: chibi-star 3.8s ease-in-out infinite }
+.chibi-live :is(.chibi-pose, .chibi-lids, .chibi-emote) {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation-play-state: var(--play-chibi);
+}
+@keyframes chibi-blink {
+  0%, 43%, 100% { opacity: 0 }
+  40% { opacity: 1 }
+}
+@keyframes chibi-sway {
+  0%, 100% { transform: rotate(-2deg) }
+  25%, 75% { transform: scale(1.012, .972) }
+  50% { transform: rotate(3deg) translateY(-18px) }
+}
+@keyframes chibi-hop {
+  0%, 60%, 93%, 100% { transform: none }
+  30% { transform: rotate(-2deg) translateY(-22px) }
+  67%, 84% { transform: scale(1.035, .94) }
+  75% { transform: translateY(-112px) rotate(4deg) }
+  89% { transform: translateY(-26px) }
+}
+@keyframes chibi-breathe { 50% { transform: scale(1.01, .966) rotate(1deg) } }
+@keyframes chibi-step {
+  0%, 100% { transform: rotate(-4deg) }
+  25%, 75% { transform: translateY(-60px) }
+  50% { transform: rotate(4deg) }
+}
+@keyframes chibi-heart {
+  0%, 38%, 75%, 100% { opacity: 0; transform: scale(.2) }
+  46% { opacity: 1; transform: translateY(-85px) scale(1.2) }
+  56% { opacity: 1; transform: translateY(-140px) }
+  74% { opacity: 0; transform: translateY(-260px) scale(.7) }
+}
+@keyframes chibi-star {
+  0%, 67%, 95%, 100% { opacity: 0; transform: scale(.1) }
+  75%, 87% { opacity: 1; transform: translateY(-110px) rotate(20deg) scale(1.2) }
+  81% { opacity: .7; transform: translateY(-95px) scale(.65) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chibi-live :is(.chibi-pose, .chibi-lids, .chibi-emote) { animation: none }
+}
