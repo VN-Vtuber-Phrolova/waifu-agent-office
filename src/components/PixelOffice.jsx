@@ -1452,7 +1452,7 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
         const visitor = activeEvent?.id === 'dog-visit' ? <OfficeDog key="visitor-dog" onFeetY={reportVisitorFeet} />
           : null
         if (visitor) items.splice(Math.min(visitorDepth, items.length), 0, visitor)
-        if (['1', 'chat', 'meeting'].includes(new URLSearchParams(window.location.search).get('motion'))) {
+        if (['1', 'chat', 'meeting'].includes(new URLSearchParams(globalThis.window?.location?.search).get('motion'))) {
           items.push(<ChibiLobby key="preview" />)
         }
         return items

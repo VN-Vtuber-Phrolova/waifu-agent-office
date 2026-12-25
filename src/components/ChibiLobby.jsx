@@ -10,7 +10,7 @@ const scenes = [
 ]
 
 function Stage({ scene, duration, advance }) {
-  const reduced = useOfficeStore(s => s.reducedMotion) || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const reduced = useOfficeStore(s => s.reducedMotion) || !!globalThis.window?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
   const paused = useOfficeStore(s => s.isPaused)
   const moving = scene === 'walk' || scene === 'nap'
   const ms = useClock(paused || reduced, moving ? 32 : 200)
@@ -51,7 +51,7 @@ function Stage({ scene, duration, advance }) {
 
 export function ChibiLobby() {
   const [index, setIndex] = useState(() => {
-    const requested = new URLSearchParams(window.location.search).get('motion')
+    const requested = new URLSearchParams(globalThis.window?.location?.search).get('motion')
     return Math.max(0, scenes.findIndex(([key]) => key === requested))
   })
   const [scene,label,duration] = scenes[index]
