@@ -1,0 +1,23 @@
+name: Branch policy
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+permissions: {}
+jobs:
+  source:
+    name: Release from dev only
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      BASE: ${{ github.base_ref }}
+      HEAD_BRANCH: ${{ github.head_ref }}
+      SOURCE_ID: ${{ github.event.pull_request.head.repo.id }}
+      TARGET_ID: ${{ github.event.repository.id }}
+    steps:
+      - name: Validate release source
+        shell: bash
+        run: |
+          if [[ "$BASE" == main && ( "$HEAD_BRANCH" != dev || "$SOURCE_ID" != "$TARGET_ID" ) ]]; then
+            echo "::error::Only this repository's dev branch can release to main."
+            exit 1
+          fi
