@@ -23,7 +23,13 @@ jobs:
       - name: Verify the bundled app opens without a server
         shell: pwsh
         run: |
-          $app = Start-Process src-tauri/target/debug/waifu-agent-office.exe -PassThru -WindowStyle Hidden
+          $exe = (Resolve-Path src-tauri/target/debug/waifu-agent-office.exe).Path
+          # PE signature + COFF header + 68 bytes into either optional header.
+          $bytes = [IO.File]::ReadAllBytes($exe)
+          $pe = [BitConverter]::ToInt32($bytes, 0x3c)
+          $subsystem = [BitConverter]::ToUInt16($bytes, $pe + 24 + 68)
+          if ($subsystem -ne 2) { throw "Expected Windows GUI subsystem (2), got $subsystem" }
+          $app = Start-Process -FilePath $exe -PassThru -WindowStyle Hidden
           try {
             Start-Sleep -Seconds 12
             $app.Refresh()
