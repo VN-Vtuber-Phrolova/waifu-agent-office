@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "build:desktop": "node scripts/build-desktop.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "start": "node server.mjs",
