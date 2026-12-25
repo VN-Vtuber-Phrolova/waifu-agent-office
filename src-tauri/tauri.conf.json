@@ -1,0 +1,15 @@
+{
+  "productName": "Waifu Agent Office",
+  "identifier": "com.vnvtuberphrolova.waifuagentoffice",
+  "build": { "frontendDist": "dist" },
+  "app": {
+    "windows": [
+      { "title": "Waifu Agent Office - Desktop Preview", "width": 1200, "height": 800, "minWidth": 720, "minHeight": 480 }
+    ],
+    "security": {
+      "capabilities": [],
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'"
+    }
+  },
+  "bundle": { "active": false }
+}

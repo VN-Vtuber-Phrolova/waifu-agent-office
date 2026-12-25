@@ -836,6 +836,8 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
   }, [])
 
   useEffect(() => {
+    // Desktop preview has no native session provider yet.
+    if (import.meta.env.MODE === 'desktop') return
     const cleanup = startStatusIntegration(useOfficeStore)
     return cleanup
   }, [])
