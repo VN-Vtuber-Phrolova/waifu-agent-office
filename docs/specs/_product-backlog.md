@@ -81,7 +81,7 @@ last_updated: 2026-12-22
 
 ## Recently Delivered
 
-> The latest wave only. Earlier waves are in [_shipped-log.md](_shipped-log.md) (rotated 2026-12-22).
+> The latest wave only. Earlier waves are in `_shipped-log.md`, removed from this fork (see [docs/README.md](../README.md)) (rotated 2026-12-22).
 
 | # | Feature | Kind | Labels | Priority | Spec File | Tier | Status | Dependencies |
 |---|---------|------|--------|----------|-----------|------|--------|--------------|

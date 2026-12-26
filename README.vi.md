@@ -1,59 +1,143 @@
-# Waifu Agent Office
+<div align="center">
 
-[English](README.md) · **Tiếng Việt**
+<img src="public/skins/claude.png" width="120" alt="Nhân vật chibi Claude">
+<img src="public/skins/codex.png" width="120" alt="Nhân vật chibi Codex">
 
-Bạn có thể xem agent nào đang làm việc mà không cần chuyển qua lại giữa các terminal. Trong Office Live, mỗi phiên đang hoạt động có một nhân vật và tên riêng. Nhấp vào nhân vật để xem thông tin. Khi phiên cuối cùng hoàn tất, căn phòng sẽ trống.
+# 🏢 Waifu Agent Office
 
-![Office Live hiển thị Casey dùng Claude, Blair và Drew dùng Codex](docs/design/office-live.png)
+**Nhìn một cái là biết agent nào đang làm việc.**
 
-*Ảnh chụp trên Windows với ba phiên mô phỏng. Hai phiên Codex có tên khác nhau để bạn dễ nhận ra từng nhân vật khi họ di chuyển.*
+Mỗi agent đang chạy là một nhân vật chibi trong văn phòng nhỏ. Làm xong việc, nhân vật rời phòng.
 
-## Mở Office Live trên Windows
+[![Giấy phép: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)](LICENSE)
+[![Nền tảng: Windows](https://img.shields.io/badge/Windows-desktop-0078D4?style=for-the-badge)](#-bắt-đầu-nhanh)
+[![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Tauri 2](https://img.shields.io/badge/Tauri-2-FFC131?style=for-the-badge&logo=tauri&logoColor=black)](https://v2.tauri.app/)
 
-Cài [Node.js](https://nodejs.org/) từ phiên bản 22 trở lên, npm và Microsoft Edge. Mở PowerShell tại thư mục gốc của dự án rồi chạy các lệnh sau.
+[🇬🇧 English](README.md) · **🇻🇳 Tiếng Việt**
+
+[Bắt đầu nhanh](#-bắt-đầu-nhanh) · [Cách hoạt động](#-cách-hoạt-động) · [Kết nối agent](#-kết-nối-agent) · [Xử lý sự cố](#-xử-lý-sự-cố) · [Đóng góp](#-đóng-góp)
+
+<img src="docs/design/office-live.png" width="860" alt="Office Live với Casey dùng Claude, Blair và Drew dùng Codex">
+
+<sub>Office Live trên Windows, với ba phiên mô phỏng.</sub>
+
+</div>
+
+---
+
+## 💡 Dự án này là gì?
+
+Bạn mở nhiều agent viết code ở nhiều terminal rồi không nhớ agent nào còn đang chạy. Waifu Agent Office gom tất cả vào một cửa sổ.
+
+| | |
+|---|---|
+| 👀 **Mỗi phiên một nhân vật** | Mỗi phiên đang làm việc có nhân vật, tên và chỗ đứng riêng trong phòng. |
+| 🟢 **Chỉ hiện việc có thật** | Nhân vật lấy từ trạng thái thật của agent. Phiên đang chờ, nghỉ hoặc đã xong sẽ rời phòng. |
+| 🔍 **Nhấp để xem** | Chọn một nhân vật để xem thông tin. |
+| 🏷️ **Tự đặt tên** | Thay Alex, Blair, Casey và Drew bằng tên bạn thích. |
+| 🔒 **Chỉ chạy trên máy bạn** | Bản desktop không mở máy chủ HTTP và không hiển thị nội dung hội thoại. |
+
+## 🚀 Bắt đầu nhanh
+
+### Bước 1. Cài những thứ cần có
+
+| Công cụ | Để làm gì |
+|---|---|
+| [Node.js từ bản 22](https://nodejs.org/) (đã kèm npm) | Đóng gói và chạy văn phòng |
+| Microsoft Edge | Hiển thị cửa sổ văn phòng |
+| Orca *(nên có)* | Báo mọi agent mà nó đang chạy, không cần cấu hình thêm |
+
+### Bước 2. Tải mã nguồn
+
+```powershell
+git clone https://github.com/VN-Vtuber-Phrolova/waifu-agent-office.git
+cd waifu-agent-office
+```
+
+### Bước 3. Cài đặt và đóng gói
 
 ```powershell
 npm.cmd ci
 npm.cmd run build:desktop
+```
+
+### Bước 4. Mở văn phòng
+
+```powershell
 .\Office-Live.cmd
 ```
 
-Office mở trong cửa sổ Edge riêng và dùng giao diện đã đóng gói sẵn. Bạn không cần khởi động máy chủ HTTP. Những lần sau, chỉ cần nhấp đúp **Office-Live.cmd**. Đóng cửa sổ để dừng theo dõi.
+Những lần sau chỉ cần nhấp đúp **Office-Live.cmd**. Đóng cửa sổ để dừng.
 
-**Thử ngay.** Giao một việc cho agent trong Orca rồi nhìn số lượng agent phía trên căn phòng. Nếu thấy bảng hướng dẫn, chọn **Got it!**. Nhấp vào nhân vật vừa xuất hiện để xem thông tin. Nhấn **Space** để tạm dừng hoặc tiếp tục hoạt ảnh. Agent vẫn làm việc khi bạn tạm dừng hoạt ảnh.
+### Bước 5. Thử ngay
 
-## Office đếm agent như thế nào?
+1. Giao một việc cho agent trong Orca.
+2. Chờ vài giây. Một nhân vật bước vào và số đếm phía trên tăng lên.
+3. Nhấp vào nhân vật để xem thông tin.
+4. Nhấn <kbd>Space</kbd> để tạm dừng hoạt ảnh. Agent của bạn vẫn làm việc.
 
-Sau mỗi lần cập nhật, Office chờ ba giây rồi kiểm tra lại. Office tính các phiên có trạng thái `working`, `planning`, `running` hoặc `testing`. Nhân vật rời phòng khi phiên chuyển sang chờ, nghỉ hoặc hoàn tất, kể cả khi terminal vẫn mở.
+> [!TIP]
+> Không dùng Orca? Xem phần [Kết nối agent](#-kết-nối-agent).
 
-| Tiêu đề cửa sổ | Ý nghĩa và cách kiểm tra |
-| --- | --- |
-| `Orca + hooks` | Orca trả về danh sách đầy đủ. Chạy `orca agent list --json` để đối chiếu các phiên đang hoạt động. |
-| `Hooks only` | Office chỉ đọc được dữ liệu từ hook vì không kết nối được với Orca hoặc danh sách bị thiếu. Kiểm tra Orca đang chạy và tệp `%LOCALAPPDATA%\Programs\orca\resources\bin\orca.exe` có tồn tại. |
-| `Unavailable` | Office không đọc được trạng thái. Chạy `node scripts/office-window.mjs` trong PowerShell để kiểm tra lỗi khởi động. |
+## 🧭 Cách hoạt động
 
-**Thấy thiếu agent?** Để tránh đếm trùng, khi Orca đã liệt kê một loại agent, Office bỏ qua các phiên chính cùng loại do hook báo về. Ví dụ, nếu Orca liệt kê một phiên Codex, bạn có thể không thấy phiên Codex khác chạy độc lập. Các agent phụ có ID riêng vẫn được tính riêng.
+<p align="center">
+  <a href="docs/architecture/overview.md">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/diagrams/office-architecture-dark.png">
+      <img src="docs/architecture/diagrams/office-architecture-light.png" alt="Kiến trúc: agent vào văn phòng qua danh sách của Orca hoặc file trạng thái, theo đường desktop và đường web, cùng dùng một store" width="820">
+    </picture>
+  </a>
+</p>
 
-## Kết nối công cụ điều phối khác
+1. **Agent báo trạng thái**, qua Orca hoặc bằng cách ghi một tệp JSON nhỏ.
+2. **Bộ đọc** ([`scripts/live-office.mjs`](scripts/live-office.mjs)) gộp hai nguồn và bỏ phần trùng.
+3. **Văn phòng** hỏi lại bộ đọc ba giây sau mỗi lần cập nhật, rồi thêm hoặc bớt nhân vật.
 
-Cấu hình công cụ ghi một tệp JSON cho mỗi phiên tại `%USERPROFILE%\.claude\office-status-<id>.json`. Giữ nguyên ID trong suốt phiên và cập nhật `_seq` bằng thời gian Unix hiện tại tính theo mili giây mỗi lần ghi. Đoạn JavaScript sau tạo dữ liệu mẫu.
+Bốn trạng thái được tính là đang làm việc: `working`, `planning`, `running` và `testing`.
+
+📐 Chi tiết hơn: [tổng quan kiến trúc](docs/architecture/overview.md) (tiếng Anh)
+
+## 🔌 Kết nối agent
+
+| Agent của bạn | Cần làm gì |
+|---|---|
+| **Chạy trong Orca** | Không cần làm gì. Office Live hiện mọi agent mà `orca agent list --json` báo đang làm việc. |
+| **Chạy ở nơi khác** (Muse, DeepSeek, Cline, script của bạn...) | Cho agent ghi một tệp trạng thái theo mẫu bên dưới. |
+
+> [!NOTE]
+> Codex có nhân vật riêng. Các agent khác hiện dùng chung nhân vật Claude, nhưng nhãn vẫn ghi đúng tên. Việc hỗ trợ đầy đủ nhiều harness hơn đã có [bản đặc tả](docs/specs/any-harness-support.md) nhưng chưa được làm.
+
+<details>
+<summary><b>📄 Mẫu tệp trạng thái</b></summary>
+
+<br>
+
+Ghi một tệp JSON cho mỗi phiên tại `%USERPROFILE%\.claude\office-status-<id>.json`:
 
 ```js
 const status = {
-  source: "my-harness",
-  sessionId: "worker-01",
-  _seq: Date.now(),
+  source: "my-harness",             // tên hiện trên nhãn
+  sessionId: "worker-01",           // giữ nguyên trong suốt phiên
+  _seq: Date.now(),                 // thời gian hiện tại (ms), cập nhật mỗi lần ghi
   agents: [{ status: "working" }]
 }
 ```
 
-Trong lúc agent làm việc, nên ghi lại tệp ít nhất mỗi phút một lần. Khi xong, đổi trạng thái thành `idle` và cập nhật thời gian. Office bỏ qua tệp sau năm phút không có cập nhật. Mỗi tệp đại diện cho một phiên chính. Xem [mã đọc trạng thái](scripts/live-office.mjs) để biết cách khai báo agent phụ.
+- Khi đang làm việc, ghi lại tệp ít nhất mỗi phút một lần. Office bỏ qua tệp cũ hơn năm phút.
+- Khi xong việc, ghi `idle` kèm `_seq` mới.
+- Mỗi tệp là một phiên chính. Cách khai báo agent phụ nằm trong [bộ đọc](scripts/live-office.mjs).
 
-## Đặt tên nhân vật
+</details>
 
-Office chọn tên ngẫu nhiên và giữ tên qua các lần cập nhật trong cùng cửa sổ. Khi hết tên, Office thêm số thứ tự, chẳng hạn **Alex 2**. Tên này chỉ dùng trong Office.
+## 🎨 Tuỳ chỉnh
 
-Tạo danh sách riêng từ [tệp mẫu](src/config/agentNames.example.json), sửa các tên trong mảng JSON rồi lưu lại và đóng gói lại giao diện.
+<details>
+<summary><b>🏷️ Đặt tên nhân vật</b></summary>
+
+<br>
 
 ```powershell
 if (!(Test-Path src/config/agentNames.local.json)) {
@@ -64,13 +148,50 @@ npm.cmd run build:desktop
 .\Office-Live.cmd
 ```
 
-**Trước khi chia sẻ bản build**, hãy dùng bản mã nguồn sạch. Git bỏ qua danh sách cá nhân nhưng quá trình đóng gói sẽ đưa các tên đó vào ứng dụng.
+Sửa danh sách rồi lưu lại, sau đó hai lệnh cuối sẽ đóng gói và mở văn phòng. Nếu số agent nhiều hơn số tên, Office thêm số thứ tự, chẳng hạn **Alex 2**.
 
-## Phát triển
+</details>
 
-- **Giao diện web** — Chạy `npm.cmd run dev` rồi mở địa chỉ Vite hiển thị. Để theo dõi Orca, dùng trình khởi chạy Windows ở trên.
-- **Ứng dụng Windows dùng Tauri** — Sau khi cài Rust và các công cụ Tauri yêu cầu trên Windows, chạy `npm.cmd run build:desktop` rồi `cargo build --locked --manifest-path src-tauri/Cargo.toml`. Ứng dụng tìm Node tại `%ProgramFiles%\nodejs\node.exe`.
-- **Trước khi mở pull request** — Đóng gói giao diện desktop rồi chạy các lệnh bên dưới. Bài kiểm thử Edge đối chiếu các nhân vật với danh sách phiên và kiểm tra căn phòng có trống khi danh sách về 0 hay không.
+> [!WARNING]
+> Git bỏ qua danh sách tên của bạn, nhưng **bản build có chứa nó**. Hãy đóng gói từ một bản mã nguồn sạch trước khi chia sẻ.
+
+## 🩺 Xử lý sự cố
+
+Tiêu đề cửa sổ cho biết dữ liệu đến từ đâu:
+
+| Tiêu đề | Ý nghĩa | Cần làm gì |
+|---|---|---|
+| 🟢 `Orca + hooks` | Mọi thứ đã kết nối. | Đối chiếu với `orca agent list --json`. |
+| 🟡 `Hooks only` | Orca không trả lời trong năm giây, hoặc danh sách bị thiếu. | Kiểm tra Orca đang chạy và tệp `%LOCALAPPDATA%\Programs\orca\resources\bin\orca.exe` có tồn tại. |
+| 🔴 `Unavailable` | Office không đọc được trạng thái nào. | Chạy `node scripts/office-window.mjs` và đọc lỗi. |
+
+<details>
+<summary><b>Thiếu một agent</b></summary>
+
+<br>
+
+Khi Orca đã liệt kê một nhà cung cấp, Office bỏ qua tệp trạng thái của cùng nhà cung cấp để không đếm trùng. Nếu Orca có một phiên Codex, phiên Codex khác chạy ngoài Orca có thể không hiện.
+
+</details>
+
+<details>
+<summary><b>Mọi nhân vật biến mất trong chốc lát</b></summary>
+
+<br>
+
+Điều này có thể xảy ra khi Orca trả lời chậm hơn năm giây, ví dụ lúc máy đang tải nặng. Nhân vật quay lại ở lần đọc thành công tiếp theo.
+
+</details>
+
+## 🛠️ Phát triển
+
+| Tôi muốn... | Lệnh |
+|---|---|
+| Sửa giao diện web | `npm.cmd run dev`, rồi mở địa chỉ được in ra |
+| Đóng gói bản desktop | `npm.cmd run build:desktop` |
+| Tạo ứng dụng Windows (cần Rust và [các công cụ của Tauri](https://v2.tauri.app/start/prerequisites/)) | `cargo build --locked --manifest-path src-tauri/Cargo.toml` |
+
+Trước khi mở pull request, đóng gói bản desktop rồi chạy:
 
 ```powershell
 node scripts/live-office.test.mjs
@@ -78,6 +199,35 @@ node scripts/desktop-smoke.mjs
 node scripts/office-window.mjs --test
 ```
 
-[Thiết kế và giới hạn](docs/specs/live-office.md) · [Hướng dẫn đóng góp](AGENTS.md) · [Lịch sử thay đổi](CHANGELOG.md)
+<details>
+<summary><b>📁 Cấu trúc dự án</b></summary>
 
-Dự án phát triển từ [KbWen/agent-virtual-office](https://github.com/KbWen/agent-virtual-office/tree/e6b05b82), bổ sung giao diện nền trời, nhân vật chibi, tên vai trò bằng tiếng Việt và danh sách agent theo thời gian thực trên desktop. [Giấy phép MIT](LICENSE).
+<br>
+
+```text
+Office-Live.cmd      Mở văn phòng trên desktop
+scripts/             Bộ đọc trạng thái, trình mở cửa sổ, đóng gói và kiểm thử
+src/                 Giao diện văn phòng (React + SVG)
+src-tauri/           Ứng dụng Windows (Tauri)
+public/              Nhân vật, hình ảnh và hook cho agent
+server.mjs           Bản web, kế thừa từ dự án gốc
+docs/                Đặc tả, kế hoạch, quyết định và kiến trúc
+```
+
+</details>
+
+## 🤝 Đóng góp
+
+Mỗi thay đổi về code phải đi kèm tài liệu: **spec**, **plan**, và **ADR** khi có quyết định đáng ghi lại. Quy tắc này áp dụng cho cả người và agent.
+
+1. Đọc [AGENTS.md](AGENTS.md#documentation-rule-every-code-change). Agent nào cũng làm theo được.
+2. Tra cứu tài liệu tại [mục lục](docs/README.md).
+3. Mở pull request vào nhánh `dev`.
+
+Các thay đổi qua từng phiên bản: [CHANGELOG.md](CHANGELOG.md)
+
+## 💖 Ghi công
+
+Dự án phát triển từ [KbWen/agent-virtual-office](https://github.com/KbWen/agent-virtual-office/tree/e6b05b82), bổ sung giao diện nền trời, nhân vật chibi, tên vai trò bằng tiếng Việt và danh sách agent theo thời gian thực trên desktop.
+
+Phát hành theo [giấy phép MIT](LICENSE).

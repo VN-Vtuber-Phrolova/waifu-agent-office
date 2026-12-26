@@ -1,7 +1,7 @@
 # Changelog
 
-All notable user-facing changes to Agent Virtual Office. Engineering details
-live in `docs/specs/_shipped-log.md`; this file is the high-level story.
+All notable user-facing changes to Agent Virtual Office. Entries up to
+v1.7.5 come from the upstream project; `docs/README.md` says how to read its removed engineering logs.
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com).
 

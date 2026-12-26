@@ -1,59 +1,143 @@
-# Waifu Agent Office
+<div align="center">
 
-**English** · [Tiếng Việt](README.vi.md)
+<img src="public/skins/claude.png" width="120" alt="Claude chibi character">
+<img src="public/skins/codex.png" width="120" alt="Codex chibi character">
 
-See which coding agents are working without switching between terminals. Office Live gives each active session a character, a name and a spot in the room. Click a character to inspect it. When the last session finishes, the room clears.
+# 🏢 Waifu Agent Office
 
-![Office Live showing Casey on Claude and Blair and Drew on Codex](docs/design/office-live.png)
+**See which of your coding agents are working, at a glance.**
 
-*Windows desktop view with three simulated sessions. The two Codex sessions have different names so you can follow them as they move.*
+Every running agent becomes a chibi character in a small office. When it finishes, it leaves the room.
 
-## Open Office Live on Windows
+[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)](LICENSE)
+[![Platform: Windows](https://img.shields.io/badge/Windows-desktop-0078D4?style=for-the-badge)](#-quick-start)
+[![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Tauri 2](https://img.shields.io/badge/Tauri-2-FFC131?style=for-the-badge&logo=tauri&logoColor=black)](https://v2.tauri.app/)
 
-You need [Node.js](https://nodejs.org/) 22 or newer, npm and Microsoft Edge. Open PowerShell in the root of this checkout. Use this fork’s launcher to get the desktop roster.
+**🇬🇧 English** · [🇻🇳 Tiếng Việt](README.vi.md)
+
+[Quick start](#-quick-start) · [How it works](#-how-it-works) · [Connect an agent](#-connect-an-agent) · [Troubleshooting](#-troubleshooting) · [Contributing](#-contributing)
+
+<img src="docs/design/office-live.png" width="860" alt="Office Live with Casey on Claude, and Blair and Drew on Codex">
+
+<sub>Office Live on Windows, with three simulated sessions.</sub>
+
+</div>
+
+---
+
+## 💡 What is this?
+
+You start several coding agents in different terminals, then lose track of which ones are still busy. Waifu Agent Office shows them all in one window.
+
+| | |
+|---|---|
+| 👀 **One character per session** | Each working session gets a character, a name and a spot in the room. |
+| 🟢 **Only real work** | Characters come from live agent status. Waiting, idle and finished sessions leave. |
+| 🔍 **Click to inspect** | Select a character to see its details. |
+| 🏷️ **Your own names** | Replace Alex, Blair, Casey and Drew with any names you like. |
+| 🔒 **Stays on your PC** | The desktop view opens no HTTP server and never displays transcripts. |
+
+## 🚀 Quick start
+
+### Step 1. Install what you need
+
+| Tool | Why |
+|---|---|
+| [Node.js 22 or newer](https://nodejs.org/) (includes npm) | Builds and runs the office |
+| Microsoft Edge | Displays the office window |
+| Orca *(recommended)* | Reports every agent it runs, with no extra setup |
+
+### Step 2. Get the code
+
+```powershell
+git clone https://github.com/VN-Vtuber-Phrolova/waifu-agent-office.git
+cd waifu-agent-office
+```
+
+### Step 3. Install and build
 
 ```powershell
 npm.cmd ci
 npm.cmd run build:desktop
+```
+
+### Step 4. Open the office
+
+```powershell
 .\Office-Live.cmd
 ```
 
-The launcher opens a separate Edge window. It uses the bundled interface and needs no local HTTP server. On later runs, double-click **Office-Live.cmd**. Close the window to stop monitoring.
+Next time, just double-click **Office-Live.cmd**. Close the window to stop.
 
-**Try it.** Start a task in Orca, then watch the count above the room. If the welcome card appears, select **Got it!**. Click the new character to open its inspector. Press **Space** to pause or resume the animation. Your agent keeps working.
+### Step 5. Try it
 
-## How to read the count
+1. Give an agent in Orca a task.
+2. Wait a few seconds. A character walks in and the count at the top goes up.
+3. Click the character to inspect it.
+4. Press <kbd>Space</kbd> to pause the animation. Your agent keeps working.
 
-Office checks again three seconds after each update. It counts sessions marked `working`, `planning`, `running` or `testing`. Waiting, idle and finished sessions leave the room. A terminal can stay open after its character disappears.
+> [!TIP]
+> Not using Orca? See [Connect an agent](#-connect-an-agent).
 
-| Window title | What to check |
-| --- | --- |
-| `Orca + hooks` | Orca returned a complete list. Compare the active sessions with `orca agent list --json`. |
-| `Hooks only` | Orca was unavailable or its list was incomplete. Check that Orca is running and that the CLI exists at `%LOCALAPPDATA%\Programs\orca\resources\bin\orca.exe`. |
-| `Unavailable` | Office could not read the snapshot. Run `node scripts/office-window.mjs` from PowerShell to check for launch errors. |
+## 🧭 How it works
 
-**Missing a session?** When Orca reports a provider, Office skips top-level hook sessions from that provider to avoid duplicates. For example, an independent Codex session can be hidden while Orca lists another Codex session. Helpers with distinct IDs are counted separately.
+<p align="center">
+  <a href="docs/architecture/overview.md">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/diagrams/office-architecture-dark.png">
+      <img src="docs/architecture/diagrams/office-architecture-light.png" alt="Architecture: agents reach the office through the Orca agent list or status files, on a desktop path and a web path that share one store" width="820">
+    </picture>
+  </a>
+</p>
 
-## Connect another harness
+1. **Agents report status**, either through Orca or by writing a small JSON file.
+2. **The reader** ([`scripts/live-office.mjs`](scripts/live-office.mjs)) merges both sources and removes duplicates.
+3. **The office** asks the reader again three seconds after each update, then adds or removes characters.
 
-Have the harness write one JSON file per session to `%USERPROFILE%\.claude\office-status-<id>.json`. Use a stable ID and set `_seq` to the current Unix time in milliseconds on every write. This JavaScript example builds the payload.
+Four statuses count as working: `working`, `planning`, `running` and `testing`.
+
+📐 More detail: [architecture overview](docs/architecture/overview.md)
+
+## 🔌 Connect an agent
+
+| Your agent | What to do |
+|---|---|
+| **Runs in Orca** | Nothing. Office Live shows every agent that `orca agent list --json` reports as working. |
+| **Runs elsewhere** (Muse, DeepSeek, Cline, your own script...) | Have it write a status file, as shown below. |
+
+> [!NOTE]
+> Codex has its own character. Every other agent currently shares the Claude character, with its own name on the label. First-class support for more harnesses is specified in [any-harness support](docs/specs/any-harness-support.md) and is not built yet.
+
+<details>
+<summary><b>📄 Status file format</b></summary>
+
+<br>
+
+Write one JSON file per session to `%USERPROFILE%\.claude\office-status-<id>.json`:
 
 ```js
 const status = {
-  source: "my-harness",
-  sessionId: "worker-01",
-  _seq: Date.now(),
+  source: "my-harness",             // name shown on the label
+  sessionId: "worker-01",           // keep it the same for the whole session
+  _seq: Date.now(),                 // current time in ms, on every write
   agents: [{ status: "working" }]
 }
 ```
 
-Refresh the file at least once a minute while working. Write `idle` with a fresh timestamp when the task ends. Office ignores files after five minutes without an update. Each file represents one main session. See the [reader](scripts/live-office.mjs) for helper handling.
+- While working, rewrite the file at least once a minute. Office ignores files older than five minutes.
+- When the task ends, write `idle` with a fresh `_seq`.
+- Each file is one main session. See the [reader](scripts/live-office.mjs) for helper agents.
 
-## Choose your own names
+</details>
 
-Office picks names at random and keeps them stable across updates in the same window. If all names are in use, it adds numbers such as **Alex 2**. These names only appear in Office.
+## 🎨 Make it yours
 
-Copy the [example list](src/config/agentNames.example.json) once, then edit the local JSON array and rebuild.
+<details>
+<summary><b>🏷️ Choose your own names</b></summary>
+
+<br>
 
 ```powershell
 if (!(Test-Path src/config/agentNames.local.json)) {
@@ -64,13 +148,50 @@ npm.cmd run build:desktop
 .\Office-Live.cmd
 ```
 
-**Before sharing a build**, use a clean checkout. Git ignores the local list, but the desktop build embeds its contents.
+Edit the list, save it, then let the last two commands rebuild and open the office. If there are more agents than names, Office adds a number, such as **Alex 2**.
 
-## Development
+</details>
 
-- **Web interface** — Run `npm.cmd run dev` and open the URL printed by Vite. For the Orca roster, use the Windows launcher above.
-- **Native Windows build** — With Rust and the Tauri Windows prerequisites installed, run `npm.cmd run build:desktop`, then `cargo build --locked --manifest-path src-tauri/Cargo.toml`. The native reader expects Node at `%ProgramFiles%\nodejs\node.exe`.
-- **Before a pull request** — Build the desktop interface, then run the checks below. The Edge test compares the displayed characters with the snapshot and checks that an empty update clears the room.
+> [!WARNING]
+> Your name list is ignored by Git but is **included in the build**. Build from a clean checkout before sharing it.
+
+## 🩺 Troubleshooting
+
+The window title tells you where the data comes from:
+
+| Title | Meaning | What to do |
+|---|---|---|
+| 🟢 `Orca + hooks` | Everything is connected. | Compare with `orca agent list --json`. |
+| 🟡 `Hooks only` | Orca did not answer within five seconds, or its list was incomplete. | Check that Orca is running and that `%LOCALAPPDATA%\Programs\orca\resources\bin\orca.exe` exists. |
+| 🔴 `Unavailable` | Office could not read any status. | Run `node scripts/office-window.mjs` and read the error. |
+
+<details>
+<summary><b>An agent is missing</b></summary>
+
+<br>
+
+When Orca lists a provider, Office skips status files from the same provider to avoid counting an agent twice. If Orca lists one Codex session, a separate Codex session outside Orca can stay hidden.
+
+</details>
+
+<details>
+<summary><b>Every character disappeared for a moment</b></summary>
+
+<br>
+
+This can happen when Orca takes longer than five seconds to answer, for example on a busy PC. They return on the next successful read.
+
+</details>
+
+## 🛠️ Development
+
+| I want to... | Command |
+|---|---|
+| Work on the web interface | `npm.cmd run dev`, then open the URL it prints |
+| Build the desktop view | `npm.cmd run build:desktop` |
+| Build the native app (needs Rust and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)) | `cargo build --locked --manifest-path src-tauri/Cargo.toml` |
+
+Before opening a pull request, build the desktop view and run:
 
 ```powershell
 node scripts/live-office.test.mjs
@@ -78,6 +199,35 @@ node scripts/desktop-smoke.mjs
 node scripts/office-window.mjs --test
 ```
 
-[Desktop design and limitations](docs/specs/live-office.md) · [Contributor instructions](AGENTS.md) · [Changelog](CHANGELOG.md)
+<details>
+<summary><b>📁 Project layout</b></summary>
 
-Based on [KbWen/agent-virtual-office](https://github.com/KbWen/agent-virtual-office/tree/e6b05b82). This fork adds the sky theme, chibi characters, Vietnamese role labels and the live desktop roster. [MIT license](LICENSE).
+<br>
+
+```text
+Office-Live.cmd      Opens the desktop office
+scripts/             Status reader, window launcher, build and checks
+src/                 The office itself (React + SVG)
+src-tauri/           Native Windows app (Tauri)
+public/              Characters, artwork and agent hooks
+server.mjs           Web version, inherited from upstream
+docs/                Specs, plans, decisions and architecture
+```
+
+</details>
+
+## 🤝 Contributing
+
+Every code change comes with its documentation: a **spec**, a **plan**, and an **ADR** when there is a decision worth recording. This applies to people and to AI agents.
+
+1. Read [AGENTS.md](AGENTS.md#documentation-rule-every-code-change), which any agent can follow.
+2. Find your way around with the [documentation index](docs/README.md).
+3. Open a pull request against `dev`.
+
+What changed and when: [CHANGELOG.md](CHANGELOG.md)
+
+## 💖 Credits
+
+Built on [KbWen/agent-virtual-office](https://github.com/KbWen/agent-virtual-office/tree/e6b05b82). This fork adds the sky theme, chibi characters, Vietnamese role labels and the live desktop roster.
+
+Released under the [MIT license](LICENSE).

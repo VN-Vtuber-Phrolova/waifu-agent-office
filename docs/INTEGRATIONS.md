@@ -297,7 +297,7 @@ Run the following from the project you want to observe, then launch Gemini CLI a
 npx github:KbWen/agent-virtual-office setup --platform gemini
 ```
 
-Gemini must trust the project and have hooks enabled. The six project-local registrations report turn, tool, permission and session events. See the [adapter requirements and uninstall command](../README.md#antigravity-and-gemini-cli-adapters).
+Gemini must trust the project and have hooks enabled. The six project-local registrations report turn, tool, permission and session events. See the [adapter requirements and uninstall command](#antigravity-and-gemini-cli-adapters).
 
 For an explicit status update from a wrapper script:
 
@@ -323,6 +323,48 @@ This watches for file changes and automatically updates the office.
 
 ---
 
+## Antigravity and Gemini CLI adapters
+
+Both adapters require Node.js ≥ 22 and feed the existing project-scoped status path. They use generic
+action labels and do not publish prompts, responses, command text, search text, or file contents.
+Neither adapter reports successful completion; idle means only that no activity is currently observed.
+
+**Antigravity desktop:** both `serve` and the Vite dev server observe the compatible local
+`~/.gemini/antigravity/brain/<session>/.system_generated/logs/transcript.jsonl` layout in read-only mode.
+Set `OFFICE_ANTIGRAVITY_MODE=off` to disable it, or `OFFICE_ANTIGRAVITY_ROOT` to select an explicitly
+available data root. No hooks are installed into Antigravity. Opening the office establishes an EOF
+boundary, so work already in progress can initially be invisible. Only fresh, project-bound tool
+records count; 15 seconds without another accepted record produces one neutral idle update. Silent
+long-running work can therefore appear idle. Missing/incompatible sources degrade to no observation.
+File tools accept absolute `TargetFile`, `AbsolutePath`, `Path`, or `path` (including one JSON string
+layer). File evidence applies only to that record; a command without `Cwd` needs a prior exact-root
+command binding and otherwise remains unobserved.
+The transcript format is private and version-dependent; no general supported-version range is claimed.
+Docker/remote use needs an explicitly mounted compatible root; the observer never discovers remote data.
+
+**Gemini CLI:** from your project's exact root, run:
+
+```bash
+npx github:KbWen/agent-virtual-office setup --platform gemini
+# Remove only the owned project registrations and unchanged owned script:
+npx github:KbWen/agent-virtual-office uninstall --platform gemini
+```
+
+Setup merges six uniquely named lifecycle/tool hooks into `.gemini/settings.json` and copies the
+standalone script into `.gemini/hooks/`. Review the local pre-install backup before restoring settings.
+The project must be trusted and hooks enabled in Gemini CLI; disabled project hooks are a supported
+no-observation state. Launch Gemini and the office from the same root; ambiguous subdirectory launches
+are intentionally not mapped to a guessed parent project. See the official
+[hook reference](https://geminicli.com/docs/hooks/reference/) and
+[trusted-folder guidance](https://geminicli.com/docs/cli/trusted-folders/).
+
+The hook bounds its processing and emits an empty JSON result on recoverable failures. A missing Node
+executable, external termination, or platform hook latency can still prevent observation. Missed exit
+callbacks rely on the existing five-minute session TTL. Both adapters honor `OFFICE_STATUS_DIR`; set
+the same override for the office and Gemini process. Bare `setup`/`uninstall` retain Claude behavior;
+the manual API/Gemini bridge remains available.
+Authenticated Gemini CLI sessions and native Linux execution have not been live-verified for this release.
+
 ## Multi-Worktree Support
 
 Sessions running in different git worktrees of the same repository all appear in one office,
@@ -346,7 +388,7 @@ There is nothing to configure per worktree: no extra port and no URL parameter.
 |----------|-----------------|
 | **Claude Code** | Install the hook (above) — automatic per-tool routing |
 | **Gemini CLI** | [Project-local Gemini hooks](#gemini-cli) or an explicit Status API update |
-| **Antigravity desktop** | [Passive observation of compatible local transcripts](../README.md#antigravity-and-gemini-cli-adapters) |
+| **Antigravity desktop** | [Passive observation of compatible local transcripts](#antigravity-and-gemini-cli-adapters) |
 | **Codex CLI** | [Native project hooks](#native-codex-lifecycle-hooks), the normalized status helper, or the Status API |
 | **Any CI/CD** | `curl POST /api/event` for one-shot events |
 | **Codex App** | [Native hooks](#native-codex-lifecycle-hooks) when available and approved, or the [host bridge](#codex-app-bridge) |

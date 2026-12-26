@@ -381,22 +381,5 @@ An attacker only needs to embed instructions anywhere the AI agent will read —
 
 ---
 
-## 中文摘要（Chinese Summary）
-
-> 供中文使用者快速掃描各 pitfall 的一行摘要。
-
-| # | 名稱 | 一行摘要 |
-|---|------|---------|
-| 1 | Context Window Decay | AI 長 session 後「忘記」前面的決策，重複犯錯、前後矛盾 |
-| 2 | Architecture Drift | 每個新 session AI 都不知道架構決策，每次寫出不一樣風格的程式碼 |
-| 3 | Silent Failures | AI 的 error handling 吞掉所有例外，production 無聲失敗，log 完全沒有記錄 |
-| 4 | Fake Tests | AI 測試只鏡像了 implementation，沒有真正測行為規格，覆蓋率假高 |
-| 5 | Style Violations | AI 寫出不符合 lint rule 和 style guide 的程式碼，且每個 session 重複犯相同錯誤 |
-| 6 | Spec Drift | AI 在實作過程中默默改掉了需求，不通知使用者就縮減或擴大 scope |
-| 7 | Over-Engineering | AI 自動加了沒人需要的抽象層、interface、factory，增加不必要的維護成本 |
-| 8 | Prompt Injection | AI agent 讀了惡意資料後被操控執行未授權指令，可導致資料外洩或 RCE |
-
----
-
 *Last updated: 2026-03-23 | Source: Agentic OS Research Module*
-*Version: v1.1 — English rewrite, names anonymised, Chinese summary added*
+*Version: v1.1 — English rewrite, names anonymised*

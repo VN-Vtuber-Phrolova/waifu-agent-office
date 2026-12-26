@@ -12,7 +12,8 @@ signal_tier: T1
 
 # Character Roster Lore & Interconnected Storylines
 
-> Design authority: this document + `docs/CHARACTER_LORE.md` + **ADR-007**.
+> Design authority: this document + **ADR-007**. The lore book `docs/CHARACTER_LORE.md` was in Chinese and
+> was removed from this fork on 2026-12-26; read it with `git show 7549e44:docs/CHARACTER_LORE.md`.
 > Complements `docs/specs/dialogue-interaction-layer.md`.
 
 ## Goal

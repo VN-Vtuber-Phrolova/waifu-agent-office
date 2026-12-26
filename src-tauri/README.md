@@ -1,4 +1,4 @@
-﻿# Windows desktop preview
+# Windows desktop preview
 
 This prototype opens the React office in a Tauri window using the installed WebView2 runtime. It shows the local lobby and scene controls. The window title identifies the preview. It does not read live sessions, send language updates to hooks or need a Node server. Continue using the web build for live monitoring.
 

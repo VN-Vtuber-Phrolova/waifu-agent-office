@@ -71,7 +71,7 @@ Research.
    against every bordering floor; R3 card text ≥ 4.5:1, including the name over every role's header
    tint, and the close ✕ icon ≥ 3:1 over it; R4 `STATUS_COLORS` only on the status dot; and R5 no
    repeated palette literals and no literal fill on any room-shell rect. Each rule is also asserted to fail on a real past bad value. Contributor guide:
-   `docs/ARCHITECTURE.md` §Office palette.
+   `docs/architecture/web-ui.md` §Office palette.
 
 ## Acceptance Criteria
 

@@ -1,4 +1,4 @@
-﻿# Desktop office v1 — proposed specification
+# Desktop office v1 — proposed specification
 
 Target Windows 11 x64 first. An operator installs the office, opens it from Start and monitors local agents without launching a browser, terminal or Node server. Keep the existing web distribution available during migration. No Electron, cloud service, account or telemetry.
 

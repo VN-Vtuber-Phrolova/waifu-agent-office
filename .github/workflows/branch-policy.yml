@@ -1,6 +1,8 @@
 name: Branch policy
+# Only release pull requests need this check, so other pull requests start no run.
 on:
   pull_request:
+    branches: [main]
     types: [opened, reopened, synchronize, edited, ready_for_review]
 permissions: {}
 jobs:
