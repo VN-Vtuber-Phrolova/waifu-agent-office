@@ -1,6 +1,6 @@
 # Windows desktop preview
 
-This prototype opens the React office in a Tauri window using the installed WebView2 runtime. It shows the local lobby and scene controls. The window title identifies the preview. It does not read live sessions, send language updates to hooks or need a Node server. Continue using the web build for live monitoring.
+This prototype opens the React office in a Tauri window using the installed WebView2 runtime. It shows the local lobby and scene controls. The window title identifies the preview. It reads live sessions from Orca and local hook files in Rust (src/office.rs), so running it needs no Node. Node is only a build tool. It does not send language updates to hooks.
 
 ## Try a trusted CI build
 
@@ -24,4 +24,4 @@ Repeat the desktop asset build before compiling frontend changes. The regular np
 
 ## Dependency record
 
-The host pins [tauri 2.13.1](https://crates.io/crates/tauri/2.13.1) and [tauri-build 2.8.1](https://crates.io/crates/tauri-build/2.8.1), both MIT OR Apache-2.0. The Rust lockfile fixes transitive versions. Review third-party notices and WebView2 distribution terms before shipping an installer. No WebView2 runtime is redistributed by this preview.
+The host pins [tauri 2.13.1](https://crates.io/crates/tauri/2.13.1) and [tauri-build 2.8.1](https://crates.io/crates/tauri-build/2.8.1), both MIT OR Apache-2.0. The live session reader pins serde_json 1.0.157 and sha2 0.11.3, also MIT OR Apache-2.0 and already in the Tauri dependency tree. The Rust lockfile fixes transitive versions. Review third-party notices and WebView2 distribution terms before shipping an installer. No WebView2 runtime is redistributed by this preview.
