@@ -2,11 +2,12 @@ import React, { useState, useEffect } from 'react'
 import { SETTINGS_POPOVER_STYLE, isOutsideSettings, focusFirstItem, handleSettingsKey } from './settingsPopover'
 import { useShallow } from 'zustand/react/shallow'
 import { useOfficeStore, STATUS_COLORS } from '../systems/store'
-import { behaviorLabel, charName, t, setLocale, availableLocales, useLocale, eventName } from '../i18n'
+import { charName, t, setLocale, availableLocales, useLocale, eventName } from '../i18n'
 import { isRunningAgentId } from '../config/roleInfo.js'
 import { requestNotificationPermission, getNotificationState } from '../inference/desktopNotifier'
 import { PET_TYPES } from '../systems/petState.js'
 import { THEMES } from '../systems/theme.js'
+import RunningAgents from './RunningAgents'
 import { useCozyInteractions } from './useCozyInteractions.js'
 import { setCozyInteractionsEnabled } from '../systems/cozyPreferences.js'
 
@@ -17,11 +18,11 @@ const statusOptions = ['idle', 'working', 'blocked', 'done']
 // existing importers (NarrowRoster, tests). NOTE: `export { x } from './m'` alone re-exports without
 // binding x into THIS module's scope — the component's internal calls would then crash with
 // "x is not defined" (regression caught only by actually loading the page).
-import { taskChipLabel, blockedReasonLabel, blockedReasonGlyph, formatTokens, agentLineLabel, attentionStripState, controlPanelPresenceRows, shouldShowWatchdogDiag, isRafDebugEnabled, healthDotState, healthDotDetail } from './controlPanelLabels.js'
+import { taskChipLabel, blockedReasonLabel, blockedReasonGlyph, formatTokens, agentLineLabel, attentionStripState, shouldShowWatchdogDiag, isRafDebugEnabled, healthDotState, healthDotDetail } from './controlPanelLabels.js'
 import { requestAppearance } from '../systems/characterAppearance'
 import { safeGet, safeSet } from '../utils/safeStorage.js'
 import { useOfficeAppearance } from './CharacterBody.jsx'
-export { taskChipLabel, blockedReasonLabel, blockedReasonGlyph, formatTokens, agentLineLabel, attentionStripState, controlPanelPresenceRows, shouldShowWatchdogDiag, isRafDebugEnabled, healthDotState, healthDotDetail }
+export { taskChipLabel, blockedReasonLabel, blockedReasonGlyph, formatTokens, agentLineLabel, attentionStripState, shouldShowWatchdogDiag, isRafDebugEnabled, healthDotState, healthDotDetail }
 
 // #39 types: emoji shown on the "change pet" button per current skin.
 const PET_TYPE_EMOJI = { cat: '🐈', vacuum: '🤖', dog: '🐕', rabbit: '🐇', bird: '🐦', hamster: '🐹' }
@@ -68,7 +69,8 @@ function AppearanceSwitch() {
   )
 }
 
-function HealthDot({ dot, reducedMotion, calm }) {
+// `showDetail` keeps the text visible: inside the scrolling popover a tooltip would be clipped.
+function HealthDot({ dot, reducedMotion, calm, showDetail = false }) {
   const tone = HEALTH_TONE[dot.tone] || HEALTH_TONE.gray
   const detail = healthDotDetail(dot, t, calm)
   const summary = `${t('aria.health', 'Connection status')}: ${detail}`
@@ -81,9 +83,9 @@ function HealthDot({ dot, reducedMotion, calm }) {
         title={detail}
       >
         <span className={`inline-block w-1.5 h-1.5 rounded-full ${tone.bg} ${dot.pulse && !reducedMotion ? 'animate-pulse' : ''}`} aria-hidden="true" />
-        {dot.trouble && <span className={`text-[10px] font-medium ${tone.text}`}>{detail}</span>}
+        {(dot.trouble || showDetail) && <span data-health-detail className={`text-[10px] font-medium ${tone.text}`}>{detail}</span>}
       </button>
-      {!dot.trouble && (
+      {!dot.trouble && !showDetail && (
         <span
           role="tooltip"
           className="pointer-events-none absolute bottom-full right-0 mb-1 whitespace-nowrap rounded bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-900 px-1.5 py-0.5 text-[10px] opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
@@ -148,8 +150,7 @@ export default function ControlPanel({ platform = 'browser', mode = 'full' }) {
   const dotState = healthDotState({ statusSource, integrationHealth, externalCount: Object.keys(externalStatus).length })
 
   const [showTest, setShowTest] = useState(false)
-  // #39 consolidation: a ⚙ settings popover holds the cosmetic toggles + notify + dev test, so the
-  // bottom bar stays lean (pause · view · lang · run · ⚙).
+  // Full mode has no bar: every control lives in this popover, opened from the floating gear.
   const [showSettings, setShowSettings] = useState(false)
   const cozyEnabled = useCozyInteractions()
   const settingsRef = React.useRef(null)
@@ -177,14 +178,19 @@ export default function ControlPanel({ platform = 'browser', mode = 'full' }) {
   }
   const lang = useLocale()
   const attention = React.useMemo(
-    () => attentionStripState({ agents: agentList, externalStatus, nameForId: charName }),
-    [agentList, externalStatus, lang]
-  )
-  const presence = React.useMemo(
-    () => controlPanelPresenceRows({ agents: agentList, externalStatus }),
-    [agentList, externalStatus]
+    () => attentionStripState({ agents: agentList, externalStatus, nameForId: (id) => (mode !== 'panel' && externalStatus[id]?.displayName) || charName(id) }),
+    [agentList, externalStatus, lang, mode]
   )
   const isPanel = mode === 'panel'
+  const calm = { mode: calmMode, enabled: calmEnabled }
+  const attentionText = attention.count > 0 ? `${t('chat.teamBlocked', 'Waiting on you')}: ${attention.names.join(', ')}` : ''
+  const gearLabel = [
+    t('aria.settings', 'Settings'),
+    attentionText,
+    dotState.trouble && `${t('aria.health', 'Connection status')}: ${healthDotDetail(dotState, t, calm)}`,
+  ].filter(Boolean).join(' · ')
+  // For rows that close the popover themselves: the focused row unmounts, so hand focus to the gear.
+  const closeSettings = () => { setShowSettings(false); gearRef.current?.focus() }
 
   const setStatus = (id, status) => {
     useOfficeStore.setState((s) => {
@@ -263,12 +269,13 @@ export default function ControlPanel({ platform = 'browser', mode = 'full' }) {
     )
   }
 
-  // ─── Full mode: standard control panel ───
+  // ─── Full mode: one floating gear button; everything else opens from it ───
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-gray-900/90 backdrop-blur border-t border-gray-200 dark:border-gray-700 px-3 py-1.5 text-xs select-none z-50">
+    <div className="fixed bottom-3 right-3 text-xs select-none z-50">
       {/* Onboarding popover */}
-      {showInfo && (
-        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-72 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg p-3 text-xs z-50">
+      {showInfo && !showSettings && (
+        <div className="absolute bottom-full right-0 mb-2 w-72 max-w-[calc(100vw-1.5rem)] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg text-xs z-50">
+        <div className="p-3" style={SETTINGS_POPOVER_STYLE}>
           <p className="text-gray-700 dark:text-gray-200 mb-2">
             {t('onboarding.description')}
           </p>
@@ -299,48 +306,72 @@ export default function ControlPanel({ platform = 'browser', mode = 'full' }) {
           >
             {t('onboarding.gotIt')}
           </button>
+        </div>
           {/* Triangle pointer */}
-          <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-[6px] border-r-[6px] border-t-[6px] border-l-transparent border-r-transparent border-t-white dark:border-t-gray-800" />
+          <div className="absolute top-full right-3.5 w-0 h-0 border-l-[6px] border-r-[6px] border-t-[6px] border-l-transparent border-r-transparent border-t-white dark:border-t-gray-800" />
         </div>
       )}
 
-      {/* #39 consolidation: ⚙ settings popover — cosmetic toggles + notifications + dev test, grouped
-          off the bar. Esc / click-outside close (see effect). */}
+      {/* Settings popover: live status, running agents and every control. Esc / click-outside close. */}
       {showSettings && (
-        <div ref={settingsRef} className="absolute bottom-full right-2 mb-2 w-60 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg text-xs z-[60]">
+        <div ref={settingsRef} className="absolute bottom-full right-0 mb-2 w-72 max-w-[calc(100vw-1.5rem)] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg text-xs z-[60]">
         {/* AVO-209: the scroll box is an inner element so the triangle pointer (outside its box) is not clipped.
             settingsRef sits on this outer wrapper so a mousedown on the pointer still counts as inside. */}
         <div
-          role="menu"
+          role="dialog"
           aria-label={t('aria.settings', 'Settings')}
           style={SETTINGS_POPOVER_STYLE}
           className="p-2 rounded-lg"
         >
-          {/* AVO-130: controls demoted off the resting bar. Actions (language/view/run/help)
-              up top, separated from the cosmetic toggles below by a divider. */}
-          {/* Language — same cycle as the old bar button; the (L) shortcut still works globally. */}
+          <div className="flex items-center gap-2 px-2 py-1.5">
+            <span className="text-gray-500 dark:text-gray-400 font-mono">{String(hour).padStart(2, '0')}:{String(minute).padStart(2, '0')}</span>
+            {activeEvent && (
+              <span className={`truncate text-yellow-600 dark:text-yellow-400${reducedMotion ? '' : ' animate-pulse'}`}>
+                {activeEvent.id ? eventName(activeEvent.id) : activeEvent.name}
+              </span>
+            )}
+            <div className="ml-auto"><HealthDot dot={dotState} reducedMotion={reducedMotion} calm={calm} showDetail /></div>
+          </div>
+          {attentionText && (
+            <div data-attention-strip="1" className="mx-2 mb-1 rounded border border-red-200/70 bg-red-50/90 px-2 py-1 text-[11px] font-medium text-red-700 dark:border-red-800/70 dark:bg-red-900/25 dark:text-red-300">
+              <span aria-hidden="true">⚠</span> {attentionText}
+            </div>
+          )}
+          <RunningAgents />
+          <div className="border-t border-gray-100 dark:border-gray-700 my-1" />
+          <button onClick={togglePause}
+            className="w-full flex items-center justify-between px-2 py-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200"
+            title={`${isPaused ? t('aria.resume', 'Resume') : t('aria.pause', 'Pause')} (Space)`}>
+            <span>{isPaused ? t('aria.resume', 'Resume') : t('aria.pause', 'Pause')}</span>
+            <span aria-hidden="true">{isPaused ? '▶' : '⏸'}</span>
+          </button>
+          <div className="px-2 py-1.5 flex items-center justify-between">
+            <span className="text-gray-700 dark:text-gray-200">{t('settings.appearance', 'Character style')}</span>
+            <AppearanceSwitch />
+          </div>
+          {/* Language — the (L) shortcut still works globally. */}
           <button onClick={cycleLang}
             className="w-full flex items-center justify-between px-2 py-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200"
             aria-label={t('aria.switchLang', 'Switch language')} title={`${t('aria.switchLang', 'Switch language')} (L)`}>
             <span>{t('settings.language', 'Language')}</span>
             <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-300">{nextLangLabel}</span>
           </button>
-          {/* View mode — Office / List (was the ☰ bar button). */}
-          <button onClick={() => { toggleRosterMode(); setShowSettings(false) }} aria-pressed={rosterMode}
+          {/* View mode — Office / List. */}
+          <button onClick={() => { toggleRosterMode(); closeSettings() }} aria-pressed={rosterMode}
             className="w-full flex items-center justify-between px-2 py-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200"
             aria-label={rosterMode ? t('aria.showOffice', 'Show office') : t('aria.showList', 'Show list view')}>
             <span>{t('settings.view', 'View')}</span>
             <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${rosterMode ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300' : 'bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-300'}`}>{rosterMode ? '☰' : '🏢'}</span>
           </button>
-          {/* Run workflow animation (was the blue Run bar button). */}
-          <button onClick={() => { triggerWorkflow(); setShowSettings(false) }}
+          {/* Run workflow animation. */}
+          <button onClick={() => { triggerWorkflow(); closeSettings() }}
             className="w-full flex items-center justify-between px-2 py-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200"
             title={t('aria.runWorkflow', 'Run workflow animation')}>
             <span>{t('settings.run', 'Run workflow')}</span>
             <span aria-hidden="true">▶</span>
           </button>
           {/* Help & shortcuts — opens the info popover (which carries metrics + platform). */}
-          <button onClick={() => { setShowInfo(true); setShowSettings(false) }}
+          <button onClick={() => { setShowInfo(true); closeSettings() }}
             className="w-full flex items-center justify-between px-2 py-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200"
             title={t('aria.info', 'Info')}>
             <span>{t('settings.help', 'Help & shortcuts')}</span>
@@ -425,89 +456,34 @@ export default function ControlPanel({ platform = 'browser', mode = 'full' }) {
           </button>
         </div>
           {/* Triangle pointer (right-anchored) */}
-          <div className="absolute top-full right-3 w-0 h-0 border-l-[6px] border-r-[6px] border-t-[6px] border-l-transparent border-r-transparent border-t-white dark:border-t-gray-800" />
+          <div className="absolute top-full right-3.5 w-0 h-0 border-l-[6px] border-r-[6px] border-t-[6px] border-l-transparent border-r-transparent border-t-white dark:border-t-gray-800" />
         </div>
       )}
 
-      {attention.count > 0 && !rosterMode && (
-        <div
-          className="mb-1 mx-auto flex max-w-[min(720px,100%)] items-center justify-center gap-1.5 rounded border border-red-200/70 bg-red-50/90 px-2 py-1 text-[11px] font-medium text-red-700 shadow-sm dark:border-red-800/70 dark:bg-red-900/25 dark:text-red-300"
-          data-attention-strip="1"
-          aria-live="polite"
-          title={`${t('chat.teamBlocked', 'Waiting on you')}: ${attention.names.join(', ')}`}
-        >
-          <span aria-hidden="true">⚠</span>
-          <span className="truncate">{t('chat.teamBlocked', 'Waiting on you')}: {attention.names.join(', ')}</span>
-        </div>
-      )}
+      {/* Always mounted so assistive tech announces a new blocked/waiting agent while the popover is closed. */}
+      <span className="sr-only" aria-live="polite">{attentionText}</span>
 
-      <div className="flex items-center gap-3">
-        <div className="text-gray-500 dark:text-gray-400 font-mono min-w-[42px]">
-          {String(hour).padStart(2, '0')}:{String(minute).padStart(2, '0')}
-        </div>
-
-        <div className="flex items-center gap-3 flex-1 overflow-x-auto">
-          {presence.rows.map(({ agent, ext, status }) => {
-            const name = charName(agent.id)
-            const label = ext ? agentLineLabel(ext, t) : behaviorLabel(agent.behavior)
-            return (
-              <div key={agent.id} className="flex items-center gap-1 shrink-0" title={`${name}: ${ext ? (blockedReasonLabel(ext) || taskChipLabel(ext.task) || ext.status) : agent.behavior}`}>
-                <span className="inline-block w-2.5 h-2.5 rounded-full border border-white/50" style={{ backgroundColor: agent.color }} />
-                <span className="text-gray-700 dark:text-gray-200 font-medium">{name}</span>
-                <span className="text-gray-400 dark:text-gray-500">·</span>
-                {ext && blockedReasonGlyph(ext) && (
-                  <span aria-hidden="true" title={blockedReasonLabel(ext) || ''}>{blockedReasonGlyph(ext)}</span>
-                )}
-                <span className={ext ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-gray-500 dark:text-gray-400'}>{label}</span>
-                <span className="inline-block w-1.5 h-1.5 rounded-full ml-0.5" style={{ backgroundColor: STATUS_COLORS[status] || '#888' }} aria-hidden="true" />
-                <span className="sr-only">{status}</span>
-              </div>
-            )
-          })}
-          {presence.quietCount > 0 && (
-            <div className="flex items-center gap-1 shrink-0 text-gray-400 dark:text-gray-500" title={t('ui.quietAgentsTooltip', '{0} agents are quiet').replace('{0}', String(presence.quietCount))}>
-              <span className="inline-block w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-600" aria-hidden="true" />
-              <span>{t('ui.quietAgents', '{0} quiet').replace('{0}', String(presence.quietCount))}</span>
-            </div>
-          )}
-        </div>
-
-        {activeEvent && (
-          <div className={`text-yellow-600 dark:text-yellow-400 shrink-0${reducedMotion ? '' : ' animate-pulse'}`}>
-            {activeEvent.id ? eventName(activeEvent.id) : activeEvent.name}
-          </div>
+      <button
+        ref={gearRef}
+        type="button"
+        onClick={() => setShowSettings((v) => !v)}
+        className="relative w-10 h-10 rounded-full bg-white/90 dark:bg-gray-800/90 backdrop-blur border border-gray-200 dark:border-gray-700 shadow-lg flex items-center justify-center text-base text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+        title={gearLabel}
+        aria-label={gearLabel}
+        aria-haspopup="dialog"
+        aria-expanded={showSettings}
+        data-settings-toggle
+      >
+        <span aria-hidden="true">⚙</span>
+        {attention.count > 0 && (
+          <span aria-hidden="true" data-attention-badge className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-600 text-white text-[9px] flex items-center justify-center font-bold">
+            {attention.count > 9 ? '9+' : attention.count}
+          </span>
         )}
-
-        {/* AVO-130: one health dot replaces the 2–4 connection/integration pills that used to
-            render side-by-side. Trouble auto-shows its inline label; calm states reveal detail
-            on hover/focus. */}
-        <HealthDot dot={dotState} reducedMotion={reducedMotion} calm={{ mode: calmMode, enabled: calmEnabled }} />
-
-        {/* AVO-129 + AVO-127: the ✓/✗ KPI and 🪙 token meter live on-demand in the info popover
-            (opened from the ⚙ menu). AVO-130: language, list-view, run-workflow, help, and the
-            platform label are all demoted off the resting bar into the ⚙ menu / info popover, so
-            the persistent cluster is the health dot + Classic|Pixel switch + pause + gear. */}
-
-        <div className="flex items-center gap-1.5 shrink-0">
-          <AppearanceSwitch />
-          <button onClick={togglePause} className="px-2 py-1 rounded border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors text-gray-600 dark:text-gray-300" title={`${isPaused ? t('aria.resume', 'Resume') : t('aria.pause', 'Pause')} (Space)`} aria-label={isPaused ? t('aria.resume', 'Resume') : t('aria.pause', 'Pause')}>
-            {isPaused ? '▶' : '⏸'}
-          </button>
-          {/* #39 + AVO-130: ⚙ menu now also holds language, view-mode, run-workflow, and help,
-              alongside the cosmetic toggles + notifications + dev test, so the bar stays lean. */}
-          <button
-            ref={gearRef}
-            onClick={() => setShowSettings((v) => !v)}
-            className={`px-2 py-1 rounded border transition-colors ${showSettings ? 'bg-gray-200 border-gray-400 text-gray-700 dark:bg-gray-700 dark:text-gray-200' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'}`}
-            title={t('aria.settings', 'Settings')}
-            aria-label={t('aria.settings', 'Settings')}
-            aria-haspopup="menu"
-            aria-expanded={showSettings}
-          >
-            ⚙
-          </button>
-        </div>
-      </div>
+        {dotState.trouble && (
+          <span aria-hidden="true" className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border border-white ${HEALTH_TONE[dotState.tone].bg}`} />
+        )}
+      </button>
 
       {/* #28: DEV-only, OPT-IN RAF-watchdog diagnostic. Off by default for everyone — it's a
           non-actionable internal signal that was just visual noise — and only appears when a dev
@@ -517,7 +493,7 @@ export default function ControlPanel({ platform = 'browser', mode = 'full' }) {
           always-on `console.warn` in AgentCharacter's watchdog remains the default dev signal. */}
       {import.meta.env.DEV && shouldShowWatchdogDiag(watchdogRestarts) && (
         <div
-          className="mt-1 text-[10px] text-amber-600 dark:text-amber-400"
+          className="fixed top-3 left-3 text-[10px] text-amber-600 dark:text-amber-400"
           data-watchdog-diag={watchdogRestarts}
           title="AgentCharacter RAF walk-loop watchdog restarts — a rising count means dropped frames (tab throttling, HMR, or an exception in animate()). Opt-in DEV diagnostic (?debug=raf)."
         >
@@ -526,7 +502,7 @@ export default function ControlPanel({ platform = 'browser', mode = 'full' }) {
       )}
 
       {showTest && (
-        <div className="mt-1.5 pt-1.5 border-t border-gray-200 dark:border-gray-700">
+        <div className="fixed bottom-3 left-3 right-16 max-h-[40vh] overflow-y-auto rounded-lg border border-gray-200 bg-white/95 p-2 shadow-lg dark:border-gray-700 dark:bg-gray-900/95">
           <div className="flex flex-wrap gap-2">
             {agentList.map((agent) => (
               <div key={agent.id} className="flex items-center gap-1 bg-gray-50 dark:bg-gray-800 rounded px-2 py-1">

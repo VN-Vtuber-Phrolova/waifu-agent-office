@@ -2,7 +2,6 @@ import React, { useMemo, useEffect } from 'react'
 import PixelOffice from './components/PixelOffice'
 import ControlPanel from './components/ControlPanel'
 import ActivityFeed from './components/ActivityFeed'
-import RunningAgents from './components/RunningAgents'
 import ErrorBoundary from './components/ErrorBoundary'
 import { detectPlatform, getPlatformConfig } from './systems/platformDetect'
 import { useOfficeStore } from './systems/store'
@@ -67,12 +66,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <div className="sky-page w-screen h-screen flex flex-col items-center justify-center overflow-hidden">
-        <header className="sky-header">
-          <h1>Vivina Flodiva · Agent Office</h1>
-          <span className="pill pill-blue">Claude Code</span>
-          <span className="pill pill-lilac">Codex</span>
-        </header>
-        <RunningAgents />
+        <h1 className="sr-only">Vivina Flodiva · Agent Office</h1>
         <PixelOffice animationQuality={config.animationQuality} />
         {config.showControlPanel && <ControlPanel platform={platform} />}
         <ActivityFeed mode={mode} />
