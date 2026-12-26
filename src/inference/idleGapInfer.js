@@ -39,6 +39,10 @@ import { AGENT_CARRY_FIELDS } from '../utils/statusFields.js'
 
 const WORKING_GAP_MS = 45_000   // 45s → thinking
 const POLL_INTERVAL_MS = 10_000
+// Control characters, because a task is free text: 'cd app; npm test' split at a printable ';'
+// lost everything after it, so a changed command did not reset the silence clock.
+const FIELD_SEP = '\u0000'
+const ROW_SEP = '\u0001'
 
 // Map of agentId → last meaningful update timestamp. Survives across
 // reactivity because the polling loop keeps a stable reference.
@@ -116,7 +120,7 @@ function computeSig(state) {
   for (const id of Object.keys(agents)) {
     const a = agents[id]
     const task = externalStatus[id]?.task ?? a?.task ?? ''
-    sig += `${id}:${a?.status ?? ''}:${task};`
+    sig += `${id}${FIELD_SEP}${a?.status ?? ''}${FIELD_SEP}${task}${ROW_SEP}`
   }
   return sig
 }
@@ -146,9 +150,9 @@ function subscribeAgentUpdates(store, now = Date.now) {
 function parseSig(sig) {
   const m = new Map()
   if (!sig) return m
-  for (const part of sig.split(';')) {
+  for (const part of sig.split(ROW_SEP)) {
     if (!part) continue
-    const colonIdx = part.indexOf(':')
+    const colonIdx = part.indexOf(FIELD_SEP)
     if (colonIdx <= 0) continue
     m.set(part.slice(0, colonIdx), part.slice(colonIdx + 1))
   }

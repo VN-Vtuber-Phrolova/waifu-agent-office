@@ -201,6 +201,7 @@ const DEBOUNCE_MS = 2000
 const IDLE_TIMEOUT_MS = 15000
 
 let idleTimer = null
+let doneTimer = null
 
 // ─── Core logic ───────────────────────────────────────────────────────────────
 
@@ -225,7 +226,8 @@ function flushWorking(port, source) {
 }
 
 function flushIdleThenDone(port, source) {
-  if (claudeWroteRecently()) return
+  // Forget the finished roles even when suppressed, or they resurface as working on the next edit.
+  if (claudeWroteRecently()) { activeRoles.clear(); return }
 
   // First: mark all tracked agents as idle
   const idleAgents = []
@@ -235,8 +237,9 @@ function flushIdleThenDone(port, source) {
   if (idleAgents.length > 0) postStatus(port, idleAgents, source)
 
   // Then after 2s: mark them done
-  setTimeout(() => {
-    if (claudeWroteRecently()) return
+  doneTimer = setTimeout(() => {
+    doneTimer = null
+    if (claudeWroteRecently()) { activeRoles.clear(); return }
     const doneAgents = []
     for (const role of activeRoles.keys()) {
       doneAgents.push({ role: role, status: 'done', label: doneLabel(), task: null })
@@ -255,6 +258,14 @@ function resetIdleTimer(port, source) {
 
 function onFileChange(filePath, port, source, watchDir) {
   const role = fileToRole(filePath)
+
+  // An edit during the idle -> done beat starts new work. Without this the pending done post
+  // would clear activeRoles before the debounce below runs, and the edit would never show.
+  if (doneTimer) {
+    clearTimeout(doneTimer)
+    doneTimer = null
+    activeRoles.clear()
+  }
 
   // Update tracking
   activeRoles.set(role, { file: filePath, lastSeen: Date.now() })
@@ -354,6 +365,7 @@ function shutdown(port, source, watcher) {
   console.log('\n[bridge] Shutting down — posting final done status...')
 
   if (idleTimer) clearTimeout(idleTimer)
+  if (doneTimer) clearTimeout(doneTimer)
   for (const t of debounceTimers.values()) clearTimeout(t)
 
   watcher.close()
@@ -397,4 +409,4 @@ if (require.main === module) {
   main()
 }
 
-module.exports = { parseArgs, fileToRole, shouldIgnorePath, IGNORE_DIR_RE, IGNORE_FILE_RE }
+module.exports = { parseArgs, fileToRole, shouldIgnorePath, onFileChange, IGNORE_DIR_RE, IGNORE_FILE_RE }
