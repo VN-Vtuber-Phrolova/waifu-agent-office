@@ -31,7 +31,7 @@ This page describes the code at commit `7549e44`. Where another document disagre
 |---|---|
 | Reader, [`scripts/live-office.mjs`](../../scripts/live-office.mjs) | `readOffice()` reads Orca and the status files. `snapshot()` merges them into one list of working sessions. |
 | Edge window, [`scripts/office-window.mjs`](../../scripts/office-window.mjs) | Opens the built page in Edge and answers its `/live` request from the reader. It opens no network port. |
-| Tauri window, [`src-tauri/src/main.rs`](../../src-tauri/src/main.rs) | Runs the same reader through the `office_snapshot` command. |
+| Tauri window, [`src-tauri/src/main.rs`](../../src-tauri/src/main.rs) | Runs the Rust port of the reader, [`office.rs`](../../src-tauri/src/office.rs), through the `office_snapshot` command. No Node process. |
 | Desktop transport, [`src/transport/liveOffice.js`](../../src/transport/liveOffice.js) | Polls the reader, adds display names and sends the full list to the store. |
 | Names, [`src/transport/agentNames.mjs`](../../src/transport/agentNames.mjs) | Gives each session a name that stays the same while the window is open. |
 
@@ -64,7 +64,7 @@ This page describes the code at commit `7549e44`. Where another document disagre
 - Only `working`, `planning`, `running` and `testing` count. Waiting, blocked and finished sessions leave the room (`busy` in [`live-office.mjs`](../../scripts/live-office.mjs)).
 - Orca wins per vendor. If Orca lists any session of a vendor, even an idle one, that vendor's main hook sessions are skipped. Their helper agents still appear.
 - If Orca fails, times out after five seconds or returns a partial list, only status files count.
-- `live-office.mjs` must stay a single file that imports only Node built-ins, because [`main.rs`](../../src-tauri/src/main.rs) embeds its text and runs it with `node --eval`.
+- `live-office.mjs` (Edge window) and [`office.rs`](../../src-tauri/src/office.rs) (Tauri) must follow the same rules and return the same JSON. Change both together. Only the Rust reader reuses the last complete Orca list, for less than 15 seconds, when a read fails ([ADR-013](../adr/ADR-013-rust-desktop-reader.md)).
 - It returns a vendor, a hashed ID and a status. It never returns paths, titles or messages.
 
 **Web path**
@@ -102,7 +102,7 @@ Interactive version: [desktop-session.html](diagrams/desktop-session.html). Sour
 
 | To change | Start in | Check with |
 |---|---|---|
-| Which sessions appear on the desktop | [`scripts/live-office.mjs`](../../scripts/live-office.mjs) | `node scripts/live-office.test.mjs` |
+| Which sessions appear on the desktop | [`scripts/live-office.mjs`](../../scripts/live-office.mjs) and [`office.rs`](../../src-tauri/src/office.rs) | `node scripts/live-office.test.mjs` and `cargo test` |
 | Which sessions appear on the web | [`src/server/scanSessions.mjs`](../../src/server/scanSessions.mjs) | [`tests/scanSessions.test.js`](../../tests/scanSessions.test.js) |
 | A status, role or carried field | [`src/utils/statusContract.mjs`](../../src/utils/statusContract.mjs), then `buildExtEntry` in [`store.js`](../../src/systems/store.js) | [`tests/statusFieldsDriftGuard.test.js`](../../tests/statusFieldsDriftGuard.test.js) |
 | Label text | [`src/config/roleInfo.js`](../../src/config/roleInfo.js) | Open the office |

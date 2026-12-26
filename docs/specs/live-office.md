@@ -1,5 +1,5 @@
 # Desktop live sessions
-Enable desktop-only polling through a read-only Tauri command. Use installed Node and Orca on Windows.
+Enable desktop-only polling through a read-only Tauri command. The command reads Orca directly and needs no Node.
 Use complete Orca snapshots first per vendor, then fresh Office hook files for uncovered vendors.
 Collapse repeated session IDs. Expire hooks after five minutes. Do not expose paths or messages.
 Verify zero, waiting, done, duplicates, fallback, expiry, and removal in the existing UI.
@@ -8,7 +8,10 @@ Keep normal web behavior unchanged. Provide a local app-window launcher for mach
 ## Windows handoff
 Run npm ci and npm run build:desktop once, then open Office-Live.cmd with Edge installed.
 This launcher uses Playwright routing in an isolated browser window without an HTTP listener.
-Close the window to stop. The Tauri command uses Node at Program Files/nodejs/node.exe.
+Close the window to stop. The launcher needs Node; the Tauri command does not.
+The command ports scripts/live-office.mjs to src-tauri/src/office.rs. Keep both in step.
+When an Orca read fails or is truncated, it reuses the last complete read for up to 15 seconds.
+A complete empty list still clears the office at once.
 See scripts/live-office.mjs and src/transport/liveOffice.js. Run node scripts/live-office.test.mjs,
 node scripts/office-window.mjs --test and node scripts/desktop-smoke.mjs after building.
 Orca is authoritative for each reported vendor, including inactive sessions. Standalone sessions
