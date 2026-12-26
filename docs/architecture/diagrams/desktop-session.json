@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "One agent session on the desktop path",
+    "locale": "en",
+    "output": "desktop-session.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/VN-Vtuber-Phrolova/waifu-agent-office.git",
+      "revision": "7549e4462981c69fc545f62c6ba0604f7b6e6f4d"
+    },
+    "legend": {
+      "entries": {
+        "emphasis": {
+          "label": "state change"
+        },
+        "default": {
+          "label": "request"
+        },
+        "return": {
+          "label": "reply"
+        }
+      }
+    }
+  },
+  "participants": [
+    {
+      "id": "agent",
+      "type": "external",
+      "label": "Agent",
+      "sublabel": "one session",
+      "sources": [
+        {
+          "path": "scripts/live-office.mjs",
+          "line": 19,
+          "end_line": 25
+        }
+      ]
+    },
+    {
+      "id": "source",
+      "type": "database",
+      "label": "Status source",
+      "sublabel": "Orca or hook file",
+      "sources": [
+        {
+          "path": "scripts/live-office.mjs",
+          "line": 39,
+          "end_line": 58
+        }
+      ]
+    },
+    {
+      "id": "reader",
+      "type": "backend",
+      "label": "Reader",
+      "sublabel": "live-office.mjs",
+      "sources": [
+        {
+          "path": "scripts/live-office.mjs",
+          "line": 11,
+          "end_line": 61
+        }
+      ]
+    },
+    {
+      "id": "transport",
+      "type": "frontend",
+      "label": "Transport",
+      "sublabel": "liveOffice.js",
+      "sources": [
+        {
+          "path": "src/transport/liveOffice.js",
+          "line": 11,
+          "end_line": 30
+        },
+        {
+          "path": "src/transport/agentNames.mjs",
+          "line": 3,
+          "end_line": 37
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "type": "frontend",
+      "label": "Office",
+      "sublabel": "store and UI",
+      "sources": [
+        {
+          "path": "src/systems/store.js",
+          "line": 1162,
+          "end_line": 1510
+        },
+        {
+          "path": "src/components/PixelOffice.jsx",
+          "line": 888,
+          "end_line": 895
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 148,
+      "to": 356,
+      "label": "Session starts"
+    },
+    {
+      "from": 368,
+      "to": 480,
+      "label": "Still working"
+    },
+    {
+      "from": 492,
+      "to": 636,
+      "label": "Session ends"
+    }
+  ],
+  "messages": [
+    {
+      "id": "start",
+      "from": "agent",
+      "to": "source",
+      "y": 180,
+      "label": "working",
+      "variant": "emphasis"
+    },
+    {
+      "id": "poll-1",
+      "from": "transport",
+      "to": "reader",
+      "y": 212,
+      "label": "every 3 s",
+      "variant": "default"
+    },
+    {
+      "id": "read-1",
+      "from": "reader",
+      "to": "source",
+      "y": 244,
+      "label": "read",
+      "variant": "default"
+    },
+    {
+      "id": "rows-1",
+      "from": "source",
+      "to": "reader",
+      "y": 276,
+      "label": "all sessions",
+      "variant": "return"
+    },
+    {
+      "id": "snap-1",
+      "from": "reader",
+      "to": "transport",
+      "y": 308,
+      "label": "busy ones",
+      "variant": "return"
+    },
+    {
+      "id": "appear",
+      "from": "transport",
+      "to": "office",
+      "y": 340,
+      "label": "add character",
+      "variant": "emphasis"
+    },
+    {
+      "id": "poll-2",
+      "from": "transport",
+      "to": "reader",
+      "y": 400,
+      "label": "every 3 s",
+      "variant": "default"
+    },
+    {
+      "id": "snap-2",
+      "from": "reader",
+      "to": "transport",
+      "y": 432,
+      "label": "same session",
+      "variant": "return"
+    },
+    {
+      "id": "keep",
+      "from": "transport",
+      "to": "office",
+      "y": 464,
+      "label": "keep name",
+      "variant": "default"
+    },
+    {
+      "id": "finish",
+      "from": "agent",
+      "to": "source",
+      "y": 524,
+      "label": "idle or done",
+      "variant": "emphasis"
+    },
+    {
+      "id": "poll-3",
+      "from": "transport",
+      "to": "reader",
+      "y": 556,
+      "label": "every 3 s",
+      "variant": "default"
+    },
+    {
+      "id": "snap-3",
+      "from": "reader",
+      "to": "transport",
+      "y": 588,
+      "label": "empty list",
+      "variant": "return"
+    },
+    {
+      "id": "leave",
+      "from": "transport",
+      "to": "office",
+      "y": 620,
+      "label": "remove it",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Which source counts",
+      "items": [
+        "Orca first. Hook files fill in vendors that Orca does not list.",
+        "A hook file counts for five minutes after its last write.",
+        "If Orca fails or returns a partial list, only hook files count.",
+        "Only the first poll shows the read step. Every poll reads both sources again."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Identity",
+      "items": [
+        "The reader hashes the session ID into the character ID.",
+        "Names are random, unique among active sessions and kept while the window is open."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Leaving",
+      "items": [
+        "Waiting, blocked, idle and done sessions are left out of the list.",
+        "The store removes every session that the new list does not contain.",
+        "If the read fails, the list is empty and the room clears."
+      ]
+    }
+  ]
+}

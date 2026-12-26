@@ -1,12 +1,34 @@
 name: Desktop preview
+# Runs only when a ready pull request changes something the desktop app is built from.
+# Documentation, rules and draft pull requests start no build. A new push cancels the old run.
 on:
   pull_request:
     branches: [dev]
-    paths: ['scripts/desktop-smoke.mjs', 'src/**', 'public/**', 'package*.json', 'index.html', 'vite.config.mjs', 'src-tauri/**', '.github/workflows/desktop.yml', 'scripts/build-desktop.mjs']
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - 'src/**'
+      - 'src-tauri/**'
+      - 'public/assets/**'
+      - 'public/skins/**'
+      - 'public/favicon.svg'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.mjs'
+      - 'scripts/build-desktop.mjs'
+      - 'scripts/desktop-smoke.mjs'
+      - 'scripts/live-office.mjs'
+      - 'scripts/live-office.test.mjs'
+      - '.github/workflows/desktop.yml'
+      - '!**/*.md'
+concurrency:
+  group: desktop-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   windows:
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -17,6 +39,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      - run: node scripts/live-office.test.mjs
       - run: npm run build:desktop
       - run: node scripts/desktop-smoke.mjs
       - run: cargo build --locked --manifest-path src-tauri/Cargo.toml

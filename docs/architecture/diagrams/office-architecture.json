@@ -1,0 +1,448 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "How coding agents reach the office",
+    "locale": "en",
+    "output": "office-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/VN-Vtuber-Phrolova/waifu-agent-office.git",
+      "revision": "7549e4462981c69fc545f62c6ba0604f7b6e6f4d"
+    },
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Agent or tool"
+        },
+        "database": {
+          "label": "Status source"
+        },
+        "backend": {
+          "label": "Runs in Node"
+        },
+        "frontend": {
+          "label": "Runs in the page"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "orca-agents",
+      "type": "external",
+      "label": "Agents in Orca",
+      "sublabel": "Claude, Codex and others",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        176,
+        58
+      ],
+      "sources": [
+        {
+          "path": "scripts/live-office.mjs",
+          "line": 19,
+          "end_line": 25
+        }
+      ]
+    },
+    {
+      "id": "hook-agents",
+      "type": "external",
+      "label": "Agents with hooks",
+      "sublabel": "Claude, Codex, Gemini",
+      "pos": [
+        282,
+        40
+      ],
+      "size": [
+        176,
+        58
+      ],
+      "sources": [
+        {
+          "path": "public/hooks/office-status-gemini.js",
+          "line": 286,
+          "end_line": 287
+        },
+        {
+          "path": "public/hooks/office-status-codex-hook.js",
+          "line": 222,
+          "end_line": 244
+        },
+        {
+          "path": "public/hooks/office-status-hook.js",
+          "line": 1976,
+          "end_line": 1984
+        }
+      ]
+    },
+    {
+      "id": "other-tools",
+      "type": "external",
+      "label": "Other tools",
+      "sublabel": "Antigravity, CI, scripts",
+      "pos": [
+        524,
+        40
+      ],
+      "size": [
+        176,
+        58
+      ],
+      "sources": [
+        {
+          "path": "src/server/antigravityWatcher.mjs",
+          "line": 160,
+          "end_line": 171
+        },
+        {
+          "path": "server.mjs",
+          "line": 391,
+          "end_line": 417
+        },
+        {
+          "path": "server.mjs",
+          "line": 488,
+          "end_line": 540
+        }
+      ]
+    },
+    {
+      "id": "orca",
+      "type": "database",
+      "label": "Orca agent list",
+      "sublabel": "orca agent list --json",
+      "pos": [
+        40,
+        156
+      ],
+      "size": [
+        176,
+        58
+      ],
+      "sources": [
+        {
+          "path": "scripts/live-office.mjs",
+          "line": 54,
+          "end_line": 58
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "type": "database",
+      "label": "Status files",
+      "sublabel": "~/.claude/office-status-*.json",
+      "pos": [
+        282,
+        156
+      ],
+      "size": [
+        176,
+        58
+      ],
+      "sources": [
+        {
+          "path": "scripts/live-office.mjs",
+          "line": 39,
+          "end_line": 52
+        },
+        {
+          "path": "src/server/scanSessions.mjs",
+          "line": 251,
+          "end_line": 289
+        }
+      ]
+    },
+    {
+      "id": "reader",
+      "type": "backend",
+      "label": "Desktop reader",
+      "sublabel": "scripts/live-office.mjs",
+      "pos": [
+        40,
+        290
+      ],
+      "size": [
+        176,
+        58
+      ],
+      "sources": [
+        {
+          "path": "scripts/live-office.mjs",
+          "line": 11,
+          "end_line": 61
+        },
+        {
+          "path": "scripts/office-window.mjs",
+          "line": 17,
+          "end_line": 30
+        },
+        {
+          "path": "src-tauri/src/main.rs",
+          "line": 3,
+          "end_line": 30
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "type": "backend",
+      "label": "Web server",
+      "sublabel": "server.mjs",
+      "pos": [
+        524,
+        290
+      ],
+      "size": [
+        176,
+        58
+      ],
+      "sources": [
+        {
+          "path": "server.mjs",
+          "line": 371,
+          "end_line": 389
+        },
+        {
+          "path": "server.mjs",
+          "line": 742,
+          "end_line": 763
+        },
+        {
+          "path": "src/server/scanSessions.mjs",
+          "line": 251,
+          "end_line": 462
+        }
+      ]
+    },
+    {
+      "id": "live-transport",
+      "type": "frontend",
+      "label": "Desktop transport",
+      "sublabel": "src/transport/liveOffice.js",
+      "pos": [
+        40,
+        408
+      ],
+      "size": [
+        176,
+        58
+      ],
+      "sources": [
+        {
+          "path": "src/transport/liveOffice.js",
+          "line": 6,
+          "end_line": 30
+        }
+      ]
+    },
+    {
+      "id": "web-transport",
+      "type": "frontend",
+      "label": "Web transport",
+      "sublabel": "src/transport/webStatus.js",
+      "pos": [
+        524,
+        408
+      ],
+      "size": [
+        176,
+        58
+      ],
+      "sources": [
+        {
+          "path": "src/transport/webStatus.js",
+          "line": 96,
+          "end_line": 137
+        },
+        {
+          "path": "src/transport/webStatus.js",
+          "line": 149,
+          "end_line": 250
+        },
+        {
+          "path": "src/inference/inferStatus.js",
+          "line": 505,
+          "end_line": 675
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "type": "frontend",
+      "label": "Office store",
+      "sublabel": "src/systems/store.js",
+      "pos": [
+        282,
+        408
+      ],
+      "size": [
+        176,
+        58
+      ],
+      "sources": [
+        {
+          "path": "src/systems/store.js",
+          "line": 1162,
+          "end_line": 1510
+        }
+      ]
+    },
+    {
+      "id": "ui",
+      "type": "frontend",
+      "label": "Office UI",
+      "sublabel": "one character per session",
+      "pos": [
+        282,
+        524
+      ],
+      "size": [
+        176,
+        58
+      ],
+      "sources": [
+        {
+          "path": "src/components/PixelOffice.jsx",
+          "line": 839,
+          "end_line": 844
+        },
+        {
+          "path": "src/components/PixelOffice.jsx",
+          "line": 888,
+          "end_line": 895
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Desktop path",
+      "wraps": [
+        "reader",
+        "live-transport"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Web path",
+      "wraps": [
+        "server",
+        "web-transport"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "orca-tracks",
+      "from": "orca-agents",
+      "to": "orca",
+      "label": "listed by Orca"
+    },
+    {
+      "id": "hooks-write",
+      "from": "hook-agents",
+      "to": "files",
+      "label": "hook writes JSON"
+    },
+    {
+      "id": "tools-post",
+      "from": "other-tools",
+      "to": "server",
+      "label": "POST or transcript"
+    },
+    {
+      "id": "orca-read",
+      "from": "orca",
+      "to": "reader",
+      "label": "agents and state",
+      "variant": "emphasis"
+    },
+    {
+      "id": "files-read-desktop",
+      "from": "files",
+      "to": "reader",
+      "label": "read"
+    },
+    {
+      "id": "files-read-web",
+      "from": "files",
+      "to": "server",
+      "label": "watch"
+    },
+    {
+      "id": "server-writes",
+      "from": "server",
+      "to": "files",
+      "label": "save"
+    },
+    {
+      "id": "snapshot",
+      "from": "reader",
+      "to": "live-transport",
+      "label": "every 3 s",
+      "variant": "emphasis"
+    },
+    {
+      "id": "push",
+      "from": "server",
+      "to": "web-transport",
+      "label": "SSE or polling"
+    },
+    {
+      "id": "apply-live",
+      "from": "live-transport",
+      "to": "store",
+      "label": "sends",
+      "variant": "emphasis"
+    },
+    {
+      "id": "apply-web",
+      "from": "web-transport",
+      "to": "store",
+      "label": "sends"
+    },
+    {
+      "id": "render",
+      "from": "store",
+      "to": "ui",
+      "label": "draw",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Desktop path",
+      "items": [
+        "Office-Live.cmd opens Edge and runs the reader in Node. The Tauri app runs the same reader through its office_snapshot command.",
+        "Orca wins: once Orca lists a vendor, main hook sessions of that vendor are skipped. Their helpers still appear.",
+        "Only working, planning, running and testing sessions get a character."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Web path",
+      "items": [
+        "The server keeps only sessions of the project it was started for.",
+        "inferStatus.js cleans, orders and expires each update before it reaches the store.",
+        "Antigravity is observed only while this server or the Vite dev server runs."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Shared",
+      "items": [
+        "Both paths call applyExternalStatus on the same store.",
+        "A session missing from a full list loses its character. One that is crossing a door finishes first.",
+        "Status files older than five minutes are ignored by both readers."
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-﻿# Desktop migration plan
+# Desktop migration plan
 
 [Acceptance criteria](spec.md) · Proposed architecture for review · No dependencies installed by this PR.
 
