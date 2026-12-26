@@ -21,7 +21,7 @@ Start here before you change code. The rule that says which documents a change n
 | Topic | Spec | Plan | ADR |
 |---|---|---|---|
 | Any-harness support | [spec](specs/any-harness-support.md) | [plan](plans/any-harness-support.md) | [ADR-012](adr/ADR-012-open-harness-identity.md) |
-| Live desktop roster | [spec](specs/live-office.md) | | |
+| Live desktop roster and Rust reader | [spec](specs/live-office.md) | [plan](plans/rust-desktop-and-barless-office.md) | [ADR-013](adr/ADR-013-rust-desktop-reader.md) |
 | Windows desktop app | [spec](specs/desktop/spec.md) | [plan](specs/desktop/plan.md) | |
 
 Specs named `avo-*` and most others in `specs/` describe features inherited from upstream. They still explain live code, so they stay. Shipped specs are history; trust the code where they differ.
