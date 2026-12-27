@@ -1,0 +1,40 @@
+{
+  "exitCode": 0,
+  "stdout": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "ok": true,
+    "result": {
+      "send": {
+        "handle": "term_00000000-0000-4000-8000-000000000002",
+        "accepted": true,
+        "bytesWritten": 37,
+        "prompt": {
+          "requestId": "00000000-0000-4000-8000-000000000003",
+          "stages": [
+            "input_accepted",
+            "turn_started"
+          ],
+          "provider": "claude",
+          "observation": "supported",
+          "processIncarnation": "00000000-0000-4000-8000-000000000004",
+          "generation": 6,
+          "baselineWorkingSequence": 0,
+          "baselineExplicitWorkingStartedAt": null,
+          "baselinePermissionSequence": 4,
+          "submit": {
+            "pastedAt": 1798379229281,
+            "renderWait": "draft",
+            "enteredAt": 1798379229620
+          }
+        }
+      },
+      "mutation": {
+        "requestId": "00000000-0000-4000-8000-000000000003",
+        "replayed": false
+      }
+    },
+    "_meta": {
+      "runtimeId": "00000000-0000-4000-8000-000000000005"
+    }
+  }
+}

@@ -220,3 +220,28 @@ html, body, #root {
   gap: 4px;
   padding: 4px 8px;
 }
+
+/* Dialogue box (docs/design/office-chat.md). A big portrait stands behind the box; below 640 px it
+   shrinks to a small picture beside the name. */
+.chat-backdrop { @apply fixed inset-0 flex items-end justify-center p-3; z-index: 90; }
+.chat-box { @apply relative w-full rounded-xl border-2 border-gray-400 bg-white dark:bg-gray-800 text-sm text-gray-800 dark:text-gray-100 shadow-xl outline-none; max-width: 960px; }
+.chat-face { @apply absolute left-2 bottom-full -mb-3 flex items-end gap-2 pointer-events-none select-none; }
+.chat-face img { @apply h-14 sm:h-52 sm:-mb-2; }
+.chat-face span { @apply px-3 py-1 rounded-lg border-2 border-gray-400 bg-amber-100 dark:bg-amber-900 font-semibold; }
+.chat-body { @apply flex flex-col sm:flex-row gap-3 p-4 pt-5 overflow-y-auto; max-height: 60dvh; }
+.chat-main { @apply flex-1 min-w-0 sm:min-h-28 wrap-anywhere; }
+.chat-page { @apply flex items-start w-full min-h-28 text-left cursor-pointer outline-none; } /* a plain button centres its text */
+.chat-text { @apply whitespace-pre-wrap wrap-anywhere; }
+.chat-note { @apply italic text-gray-500 dark:text-gray-300; }
+.chat-more { @apply ml-1 text-amber-600 dark:text-amber-400; }
+.chat-all { @apply overflow-y-auto; max-height: 45dvh; }
+.chat-tools { @apply mt-2 flex items-center justify-end gap-2 text-xs min-h-7; }
+.chat-button { @apply px-2.5 py-1 rounded border border-gray-300 dark:border-gray-600 enabled:hover:bg-gray-100 dark:enabled:hover:bg-gray-700 disabled:opacity-50; }
+.chat-main textarea { @apply mt-2 block w-full p-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 resize-none; }
+.chat-main [data-chat-count] { @apply mr-auto; }
+.chat-over { @apply text-red-600 dark:text-red-400 font-semibold; }
+.chat-menu { @apply flex flex-col sm:w-44 sm:border-l sm:pl-3 border-gray-200 dark:border-gray-700; }
+.chat-menu button { @apply px-2 py-1 rounded text-left hover:bg-gray-100 dark:hover:bg-gray-700 outline-none focus:bg-amber-100 dark:focus:bg-amber-900; }
+.chat-menu button::before { content: '\25B8'; display: inline-block; width: 1rem; opacity: 0; }
+.chat-menu button:focus::before { opacity: 1; }
+.chat-pending { @apply fixed bottom-3 left-3 z-50 px-3 py-2 rounded-full bg-white dark:bg-gray-800 text-xs font-semibold text-gray-800 dark:text-gray-100 shadow-lg cursor-pointer; }

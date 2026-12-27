@@ -1,0 +1,26 @@
+{
+  "exitCode": 0,
+  "stdout": {
+    "ok": true,
+    "result": {
+      "agents": [
+        {
+          "orcaSessionId": "00000000-0000-4000-8000-000000000012",
+          "kind": "terminal",
+          "agent": "claude",
+          "state": "working",
+          "mainAgentState": "working",
+          "worktreeId": "repo::C:/work/demo",
+          "workspace": "demo",
+          "repo": "demo",
+          "hostId": "local",
+          "paneKey": "00000000-0000-4000-8000-000000000018:00000000-0000-4000-8000-000000000019",
+          "title": "demo",
+          "lastAssistantMessage": null,
+          "updatedAt": 1798379229854
+        }
+      ],
+      "truncated": false
+    }
+  }
+}

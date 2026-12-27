@@ -312,6 +312,7 @@
     "shortcutPause": "Space — Pause / Resume",
     "shortcutLang": "L — Switch language",
     "shortcutClick": "Click agent — Inspector",
+    "shortcutBoss": "Boss mode: arrows, WASD or a click on the floor — Walk; E — Talk to an agent",
     "gotIt": "Got it!"
   },
   "errors": {
@@ -370,6 +371,58 @@
     "skin": { "cat": "Cat", "vacuum": "Robot vacuum", "dog": "Dog", "rabbit": "Rabbit", "bird": "Bird", "hamster": "Hamster" },
     "themeNames": { "default": "Default", "winter": "Winter", "autumn": "Autumn" },
     "shareCard": "Share today's card"
+  },
+  "boss": {
+    "mode": "Boss mode",
+    "name": "Name",
+    "defaultName": "Boss",
+    "look": "Look",
+    "looks": { "navy": "Navy", "plum": "Plum", "green": "Green" },
+    "prompt": "Talk",
+    "promptAria": "Talk to {0}",
+    "inRange": "{0} is in range. Press E to talk."
+  },
+  "officeChat": {
+    "open": "Chat",
+    "options": {
+      "talk": "Talk", "last": "Last message", "status": "Status", "leave": "Leave",
+      "stop": "Stop waiting", "again": "Check again", "edit": "Edit"
+    },
+    "next": "Continue",
+    "showAll": "Show all",
+    "back": "Back",
+    "send": "Send",
+    "field": "Message to {0}. This is a real coding agent and it can change files. Text left in its terminal is sent too.",
+    "pending": { "sending": "{0}: sending", "waiting": "{0}: waiting", "stopped": "{0}: no answer yet", "replied": "{0}: replied", "failed": "{0}: not sent" },
+    "gone": "{0} is no longer shown in the office.",
+    "since": "In this state for {1}.",
+    "note": {
+      "status": "{0}: {1}.",
+      "sending": "Sending...",
+      "started": "Delivered. {0} is working on it. Waiting for an answer...",
+      "accepted": "Delivered. {0} may read it later. Waiting for an answer...",
+      "waiting": "Waiting for an answer from {0}...",
+      "stopped": "No answer found yet. Checking has stopped.",
+      "oneAtATime": "Still waiting for {1}. Only one message can wait at a time.",
+      "reading": "Reading the last message...",
+      "noMessage": "{0} has not written anything yet.",
+      "readFailed": "The last message could not be read.",
+      "unclear": "This is {0}'s latest message. It may not be an answer to you.",
+      "cut": "The message is longer than Orca passes on. The full text is in {0}'s terminal.",
+      "unconfirmed": "Orca did not confirm that {0} has finished.",
+      "blocked": "Not sent. {0} is asking for permission. Answer it in the terminal first.",
+      "closed": "Not sent. {0}'s session is closed.",
+      "not_found": "Not sent. {0}'s session is gone.",
+      "refused": "Not sent. Orca refused the message.",
+      "invalid": "Not sent. The message cannot be sent.",
+      "invalid_empty": "Not sent. The message is empty.",
+      "invalid_long": "Not sent. The message is too long.",
+      "invalid_command": "Not sent. A message cannot start with / or !, because the agent may run it as a command. Type commands in its terminal.",
+      "unavailable": "Not sent. Orca is not available.",
+      "unknown": "It may have been delivered. Check {0}'s terminal before you send it again.",
+      "notManaged": "Messages can't reach {0}: this session is not managed by Orca.",
+      "noHost": "Messages can't reach {0}: chat works only in the desktop version."
+    }
   },
   "dailyCard": {
     "source": "Agent Virtual Office",

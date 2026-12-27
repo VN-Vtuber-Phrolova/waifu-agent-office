@@ -38,7 +38,7 @@ Bạn mở nhiều agent viết code ở nhiều terminal rồi không nhớ age
 | 🟢 **Chỉ hiện việc có thật** | Nhân vật lấy từ trạng thái thật của agent. Phiên đang chờ, nghỉ hoặc đã xong sẽ rời phòng. |
 | 🔍 **Nhấp để xem** | Chọn một nhân vật để xem thông tin. |
 | 🏷️ **Tự đặt tên** | Thay Alex, Blair, Casey và Drew bằng tên bạn thích. |
-| 🔒 **Chỉ chạy trên máy bạn** | Bản desktop không mở máy chủ HTTP và không hiển thị nội dung hội thoại. |
+| 🔒 **Chỉ chạy trên máy bạn** | Bản desktop không mở máy chủ HTTP và chỉ hiển thị tin nhắn của agent khi bạn chat với agent đó. |
 
 ## 🚀 Bắt đầu nhanh
 
@@ -150,6 +150,29 @@ npm.cmd run build:desktop
 ```
 
 Sửa danh sách rồi lưu lại, sau đó hai lệnh cuối sẽ đóng gói và mở văn phòng. Nếu số agent nhiều hơn số tên, Office thêm số thứ tự, chẳng hạn **Alex 2**.
+
+</details>
+
+<details>
+<summary><b>🕴️ Vào vai Sếp</b></summary>
+
+<br>
+
+Mở nút cài đặt, bật **Boss mode**, rồi chọn tên và ngoại hình. Đi lại bằng phím mũi tên hoặc WASD, hoặc bấm vào sàn. Khi đứng cạnh một agent, nhấn **E** để nói chuyện với agent đó. Việc đi lại không ảnh hưởng đến các agent.
+
+</details>
+
+<details>
+<summary><b>💬 Chat với agent</b></summary>
+
+<br>
+
+Bấm vào một agent rồi chọn **Chat**, hoặc vào vai Sếp, đi đến cạnh agent và nhấn **E**. Chọn **Talk**, viết yêu cầu rồi nhấn Enter. Tin nhắn được gửi đến agent thật, agent này có thể sửa file, và câu trả lời thật của nó hiện trong khung thoại.
+
+- Chỉ dùng được ở bản desktop, với agent chạy trong Orca. Phiên chỉ có hook không nhận được tin nhắn.
+- Phần chữ bạn đang gõ dở trong terminal của agent sẽ được gửi kèm.
+- Câu hỏi xin quyền vẫn phải trả lời trong terminal.
+- Nội dung chat không được lưu lại.
 
 </details>
 

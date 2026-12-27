@@ -1,0 +1,50 @@
+{
+  "exitCode": 0,
+  "stdout": {
+    "id": "00000000-0000-4000-8000-000000000014",
+    "ok": true,
+    "result": {
+      "orcaSessionId": "00000000-0000-4000-8000-000000000012",
+      "kind": "terminal",
+      "agent": "claude",
+      "source": "transcript",
+      "entries": [
+        {
+          "kind": "message",
+          "role": "user",
+          "text": "Reply with exactly: PONG"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "text": "PONG"
+        },
+        {
+          "kind": "message",
+          "role": "user",
+          "text": "--interrupt is just text here. \"Quoted\" & %PATH% ^ $HOME\nDòng hai: hãy trả lời đúng một câu: Đã nhận, sếp ơi! Không dùng công cụ."
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "text": "Đã nhận, sếp ơi!"
+        },
+        {
+          "kind": "message",
+          "role": "user",
+          "text": "Without using tools, write a 700-word plain text story about a cat in an office."
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "text": "Mittens arrived at the Harbor Street office on a rainy Tuesday, carried in under the arm of a delivery driver who had found her curled inside a wet cardboard box on the loading dock. Nobody knew whose she was. She had no collar, one torn ear, and a stubborn look that suggested she had already decided the building belonged to her.\n\nThe office occupied the fourth floor of an old brick building. It housed eleven people who sold insurance software to companies that did not want to think about insurance software. There were rows of gray desks, a coffee machine that groaned every morning, and a supply closet that smelled of toner and lemon cleaner. Within an hour, Mittens had explored every corner of it.\n\nPriya from accounting was the first to fall for her. She found the cat asleep in the bottom drawer of the filing cabinet, which had been left open a few inches, and she laughed so loudly that three people came over to see what was happening. Priya made a bed from an old sweater and set a saucer of water beside it. By lunchtime, Mittens had claimed the sweater as her own and had taken to sitting on Priya's keyboard whenever a spreadsheet looked important.\n\nNot everyone was pleased. Grego\n… (truncated)"
+        }
+      ],
+      "limited": true,
+      "state": "done"
+    },
+    "_meta": {
+      "runtimeId": "00000000-0000-4000-8000-000000000005"
+    }
+  }
+}

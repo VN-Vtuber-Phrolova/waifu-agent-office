@@ -3,7 +3,7 @@
 // by the real component. Every animation frame the visitor's FEET (rendered transform + feet
 // offset) is tested against movementSystem's floor and furniture colliders, and its DOM paint
 // position is checked against the employees above/below it. Records a video per visitor.
-// Usage: node scripts/visitor-route-verify.mjs [--appearance pixel|classic] [--out dir]
+// Usage: node scripts/visitor-route-verify.mjs [--appearance pixel|classic] [--out dir] [--no-video]
 import { chromium } from 'playwright-core'
 import { spawn } from 'child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync, renameSync, readdirSync } from 'fs'
@@ -14,6 +14,7 @@ const arg = (n, f) => { const i = process.argv.indexOf(n); return i > -1 ? proce
 const OUT = arg('--out', '.pet-shots/visitors')
 const APPEARANCE = arg('--appearance', 'pixel')
 const PORT = Number(arg('--port', '5196'))
+const VIDEO = !process.argv.includes('--no-video') // recording needs Playwright's ffmpeg
 mkdirSync(OUT, { recursive: true })
 const statusDir = mkdtempSync(path.join(tmpdir(), 'avo-visitor-'))
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--port', String(PORT), '--strictPort'], { env: { ...process.env, OFFICE_STATUS_DIR: statusDir, OFFICE_DISABLE_FILE_WATCHER: '1' }, stdio: 'ignore' })
@@ -22,16 +23,29 @@ for (let up = false, end = Date.now() + 40000; !up;) {
   if (Date.now() > end) { console.error('dev server did not start'); process.exit(1) }
   try { up = (await fetch(base + '/')).ok } catch { await new Promise(r => setTimeout(r, 400)) }
 }
-const browser = await chromium.launch({ headless: true })
+const browser = await chromium.launch({ headless: true }).catch(() => chromium.launch({ headless: true, channel: 'msedge' }))
 const summary = {}
 let failed = false
 
 for (const [visitor, eventId, ms] of [['boss', 'boss-visit', 10500], ['dog', 'dog-visit', 19500]]) {
   const vdir = mkdtempSync(path.join(tmpdir(), 'avo-vid-'))
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, recordVideo: { dir: vdir, size: { width: 1280, height: 860 } } })
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, ...(VIDEO && { recordVideo: { dir: vdir, size: { width: 1280, height: 860 } } }) })
   const page = await ctx.newPage()
   await page.addInitScript((a) => { localStorage.setItem('office-onboarded', '1'); localStorage.setItem('avo.office-appearance', a) }, APPEARANCE)
   await page.goto(`${base}/?lang=en`)
+  // Only running ids (with `~`) are drawn, so seed one per roster role on that role's home.
+  await page.evaluate(async () => {
+    const store = (await import('/src/systems/store.js')).useOfficeStore
+    const { HOME_POSITIONS } = await import('/src/systems/movementSystem.js')
+    const s = store.getState()
+    const agents = { ...s.agents }, externalStatus = { ...s.externalStatus }
+    for (const role of ['dev', 'qa', 'arch', 'designer']) {
+      const id = `claude-verify-${role}~${role}`, home = HOME_POSITIONS[role]
+      agents[id] = { ...agents[role], id, position: { ...home }, targetPosition: { ...home }, isMoving: false }
+      externalStatus[id] = { status: 'working', vendor: 'claude', changedAt: Date.now() }
+    }
+    store.setState({ isPaused: true, agents, externalStatus })
+  })
   await page.waitForSelector('[data-agent-id]')
   await page.waitForTimeout(1500)
   const result = await page.evaluate(async ({ eventId, visitor, ms }) => {

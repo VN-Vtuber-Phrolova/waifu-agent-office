@@ -1,0 +1,42 @@
+{
+  "exitCode": 0,
+  "stdout": {
+    "id": "00000000-0000-4000-8000-000000000006",
+    "ok": true,
+    "result": {
+      "send": {
+        "handle": "term_00000000-0000-4000-8000-000000000002",
+        "accepted": true,
+        "bytesWritten": 39,
+        "prompt": {
+          "requestId": "00000000-0000-4000-8000-000000000007",
+          "stages": [
+            "input_accepted"
+          ],
+          "provider": "claude",
+          "observation": "supported",
+          "processIncarnation": "00000000-0000-4000-8000-000000000004",
+          "generation": 6,
+          "baselineWorkingSequence": 4,
+          "baselineExplicitWorkingStartedAt": 1798379274442,
+          "baselinePermissionSequence": 4,
+          "submit": {
+            "pastedAt": 1798379275541,
+            "renderWait": "draft",
+            "enteredAt": 1798379275853
+          }
+        }
+      },
+      "mutation": {
+        "requestId": "00000000-0000-4000-8000-000000000007",
+        "replayed": false
+      },
+      "warnings": [
+        "input was accepted, but no turn start was observed yet (a send without --wait-submit does not wait for one). Confirm delivery by reissuing the exact command with --retry-request 00000000-0000-4000-8000-000000000007 --wait-submit <seconds>; the same request ID observes this prompt instead of sending it again."
+      ]
+    },
+    "_meta": {
+      "runtimeId": "00000000-0000-4000-8000-000000000005"
+    }
+  }
+}

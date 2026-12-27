@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { startOfficeLife, triggerInteractiveEvent } from '../src/systems/officeLife.js'
+import { eventEligible, startOfficeLife, triggerInteractiveEvent } from '../src/systems/officeLife.js'
+import { updateBossPreferences } from '../src/systems/bossPreferences.js'
 import { TIME_CHECK_INTERVAL } from '../src/systems/constants.js'
 
 // Minimal fake store — officeLife only calls getState() and the actions it returns.
@@ -226,6 +227,47 @@ describe('officeLife — rare event (participants: all) lifecycle', () => {
     expect(store.getState().agents['feat-x~dev'].groupTarget).toBe(null)
 
     cleanup()
+  })
+
+  it('boss-visit cannot start while the user plays the Boss (ADR-014)', () => {
+    const store = makeFakeStore({ gate: { changedAt: Date.now() } })
+    const cleanup = startOfficeLife(store)
+    updateBossPreferences({ enabled: true })
+    try {
+      expect(eventEligible({ id: 'boss-visit' }, store.getState())).toBe(false)
+      expect(eventEligible({ id: 'dog-visit' }, store.getState())).toBe(true)
+      expect(triggerInteractiveEvent(store, 'boss-visit')).toBe(false)
+      expect(store.getState().activeEvent).toBe(null)
+      expect(store.getState().agents.dev.inGroupEvent).toBe(false)
+    } finally {
+      updateBossPreferences({ enabled: false })
+    }
+    expect(triggerInteractiveEvent(store, 'boss-visit')).toBe(true)
+    cleanup()
+  })
+
+  it('switching Boss mode on ends a running boss-visit with its banner and reactions', () => {
+    const store = makeFakeStore()
+    const cleanup = startOfficeLife(store)
+    try {
+      expect(triggerInteractiveEvent(store, 'boss-visit')).toBe(true)
+      expect(store.getState().activeEvent.id).toBe('boss-visit')
+      expect(store.getState().agents.dev.inGroupEvent).toBe(true)
+      updateBossPreferences({ enabled: true })
+      expect(store.getState().activeEvent).toBe(null)
+      expect(Object.values(store.getState().agents).some((a) => a.inGroupEvent || a.bubble)).toBe(false)
+      // The next event is not cut short by the timers of the one that ended.
+      store.getState().setActiveEvent({ id: 'dog-visit' })
+      vi.advanceTimersByTime(30_000)
+      expect(store.getState().activeEvent?.id).toBe('dog-visit')
+      // Other events are left alone.
+      updateBossPreferences({ enabled: false })
+      updateBossPreferences({ enabled: true })
+      expect(store.getState().activeEvent?.id).toBe('dog-visit')
+    } finally {
+      updateBossPreferences({ enabled: false })
+      cleanup()
+    }
   })
 
   it('a second event cannot start while a rare event is active', () => {

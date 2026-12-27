@@ -22,6 +22,9 @@ import { taskChipLabel, blockedReasonLabel, blockedReasonGlyph, formatTokens, ag
 import { requestAppearance } from '../systems/characterAppearance'
 import { safeGet, safeSet } from '../utils/safeStorage.js'
 import { useOfficeAppearance } from './CharacterBody.jsx'
+import { BOSS_LOOKS, BOSS_NAME_MAX, updateBossPreferences } from '../systems/bossPreferences.js'
+import { useBossPreferences } from './useBossPreferences.js'
+import { BOSS_SUITS } from './BossSprite.jsx'
 export { taskChipLabel, blockedReasonLabel, blockedReasonGlyph, formatTokens, agentLineLabel, attentionStripState, shouldShowWatchdogDiag, isRafDebugEnabled, healthDotState, healthDotDetail }
 
 // #39 types: emoji shown on the "change pet" button per current skin.
@@ -66,6 +69,44 @@ function AppearanceSwitch() {
       {/* Always mounted so assistive tech announces the text change on failure. */}
       <span className="sr-only" role="status" aria-live="polite">{failed ? title : ''}</span>
     </div>
+  )
+}
+
+// The user's own character (spec: boss-mode). Name and look appear only while it is on.
+export function BossSettings() {
+  const { enabled, name, look } = useBossPreferences()
+  // The field keeps what was typed; the stored name is trimmed, which would eat a space mid-word.
+  const [draft, setDraft] = useState(name)
+  return (
+    <>
+      <button role="switch" aria-checked={enabled} onClick={() => updateBossPreferences({ enabled: !enabled })} data-boss-switch
+        className="w-full flex items-center justify-between px-2 py-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+        <span>{t('boss.mode')}</span>
+        <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${enabled ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-400'}`}>{enabled ? t('settings.on', 'On') : t('settings.off', 'Off')}</span>
+      </button>
+      {enabled && (
+        <>
+          <label className="px-2 py-1.5 flex items-center justify-between gap-2 text-gray-700 dark:text-gray-200">
+            <span>{t('boss.name')}</span>
+            <input type="text" value={draft} maxLength={BOSS_NAME_MAX} placeholder={t('boss.defaultName')} data-boss-name
+              onChange={(e) => { setDraft(e.target.value); updateBossPreferences({ name: e.target.value }) }}
+              className="w-36 px-1.5 py-0.5 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900" />
+          </label>
+          <div className="px-2 py-1.5 flex items-center justify-between">
+            <span className="text-gray-700 dark:text-gray-200">{t('boss.look')}</span>
+            <div role="radiogroup" aria-label={t('boss.look')} className="flex gap-1">
+              {BOSS_LOOKS.map((id) => (
+                <button key={id} role="radio" aria-checked={look === id} onClick={() => updateBossPreferences({ look: id })} data-boss-look-option={id}
+                  className={`flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] text-gray-700 dark:text-gray-200 ${look === id ? 'bg-amber-100 border-amber-400 dark:bg-amber-900 dark:border-amber-500' : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'}`}>
+                  <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: BOSS_SUITS[id] }} />
+                  {t(`boss.looks.${id}`, id)}
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+    </>
   )
 }
 
@@ -283,6 +324,7 @@ export default function ControlPanel({ platform = 'browser', mode = 'full' }) {
             <div>{t('onboarding.shortcutPause')}</div>
             <div>{t('onboarding.shortcutLang')}</div>
             <div>{t('onboarding.shortcutClick')}</div>
+            <div>{t('onboarding.shortcutBoss')}</div>
           </div>
           {/* AVO-127 + AVO-129: today's metrics + token usage live here on-demand,
               demoted from the persistent bar to keep the office calm. */}
@@ -349,6 +391,7 @@ export default function ControlPanel({ platform = 'browser', mode = 'full' }) {
             <span className="text-gray-700 dark:text-gray-200">{t('settings.appearance', 'Character style')}</span>
             <AppearanceSwitch />
           </div>
+          <BossSettings />
           {/* Language — the (L) shortcut still works globally. */}
           <button onClick={cycleLang}
             className="w-full flex items-center justify-between px-2 py-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200"

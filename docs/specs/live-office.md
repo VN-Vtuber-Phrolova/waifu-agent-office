@@ -2,6 +2,7 @@
 Enable desktop-only polling through a read-only Tauri command. The command reads Orca directly and needs no Node.
 Use complete Orca snapshots first per vendor, then fresh Office hook files for uncovered vendors.
 Collapse repeated session IDs. Expire hooks after five minutes. Do not expose paths or messages.
+The snapshot stays that way. Chat adds a `chat` flag per agent and reads messages through a separate call: see [office-chat](office-chat.md) (proposed).
 Verify zero, waiting, done, duplicates, fallback, expiry, and removal in the existing UI.
 Keep normal web behavior unchanged. Provide a local app-window launcher for machines without Rust.
 

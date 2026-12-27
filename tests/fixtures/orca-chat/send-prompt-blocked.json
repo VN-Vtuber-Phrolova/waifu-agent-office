@@ -1,0 +1,17 @@
+{
+  "exitCode": 1,
+  "stdout": {
+    "id": "00000000-0000-4000-8000-000000000008",
+    "ok": false,
+    "error": {
+      "code": "agent_prompt_blocked",
+      "message": "agent_prompt_blocked The agent is showing a permission or trust prompt; a person answers it with separate --text and --enter sends, and another agent never answers it.",
+      "data": {
+        "effectsApplied": false
+      }
+    },
+    "_meta": {
+      "runtimeId": "00000000-0000-4000-8000-000000000005"
+    }
+  }
+}
