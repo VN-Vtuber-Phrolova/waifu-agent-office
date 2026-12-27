@@ -81,6 +81,37 @@ describe('trackOffice', () => {
     expect(state().externalStatus[ID].expiresAt).toBeGreaterThan(Date.now())
   })
 
+  it('reads at once when a hidden page is shown again, and never twice at a time', async () => {
+    const page = Object.assign(new EventTarget(), { title: '', visibilityState: 'hidden' })
+    vi.stubGlobal('document', page)
+    const turn = (visibilityState) => {
+      page.visibilityState = visibilityState
+      page.dispatchEvent(new Event('visibilitychange'))
+    }
+    let finish
+    const read = vi.fn().mockResolvedValueOnce(live())
+      .mockImplementationOnce(() => new Promise((resolve) => { finish = resolve }))
+      .mockResolvedValue(live())
+    stop = trackOffice(useOfficeStore, read)
+    await vi.advanceTimersByTimeAsync(1000)
+    turn('hidden')
+    expect(read).toHaveBeenCalledTimes(1)
+    turn('visible')
+    expect(read).toHaveBeenCalledTimes(2)
+    expect(document.title).not.toContain('active')
+    turn('visible')
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(read).toHaveBeenCalledTimes(2)
+    finish({ mode: 'Orca + hooks', agents: [] })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(document.title).toContain('0 active')
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(read).toHaveBeenCalledTimes(3)
+    stop()
+    turn('visible')
+    expect(read).toHaveBeenCalledTimes(3)
+  })
+
   it('stops polling and ignores an in-flight read after teardown', async () => {
     let finish
     const read = vi.fn(() => new Promise((resolve) => { finish = resolve }))
