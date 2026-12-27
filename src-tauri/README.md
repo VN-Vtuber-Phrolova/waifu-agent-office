@@ -21,10 +21,10 @@ cargo build --locked --manifest-path src-tauri/Cargo.toml
 The smoke test uses installed Edge with intercepted requests. It verifies the preview renders and changes scenes using packaged files under the configured content security policy. CI additionally launches the actual executable, checks for a window and runs the lifecycle check:
 
 ~~~powershell
-node scripts/desktop-lifecycle.mjs src-tauri/target/debug/waifu-agent-office.exe --expect-tray
+node scripts/desktop-lifecycle.mjs src-tauri/target/debug/waifu-agent-office.exe --strict
 ~~~
 
-It closes, reopens, quits and restarts the real window. It uses the app's own data folder; the top of the script says how to build with a separate one. Quit a running office first. Leave out `--expect-tray` on a machine without a tray, as CI does. No check covers live session parity or installer readiness.
+It closes, reopens, quits and restarts the real window. It uses the app's own data folder; the top of the script says how to build with a separate one. Quit a running office first. `--strict` fails when a step cannot run. CI leaves it out: WebView2 opens no debugging port there, so whether the hidden page stops its animations is only checked on a real PC. No check covers live session parity or installer readiness.
 
 Repeat the desktop asset build before compiling frontend changes. The regular npm run build command still targets the web distribution. The desktop build copies only assets, skins and the favicon from public. The icon is a format conversion of public/favicon.svg.
 
