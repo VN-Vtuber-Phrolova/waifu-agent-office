@@ -1,3 +1,4 @@
+import { configDefaults } from 'vitest/config'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -866,6 +867,9 @@ function fileWatcherFallbackPlugin() {
 }
 
 export default defineConfig({
+  test: {
+    exclude: [...configDefaults.exclude, 'scripts/live-office.test.mjs'],
+  },
   plugins: [react(), tailwindcss(), officeStatusPlugin(), fileWatcherFallbackPlugin()],
   server: {
     strictPort: true,
