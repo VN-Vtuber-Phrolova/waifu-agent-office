@@ -83,13 +83,16 @@ const exited = (app) => app.exitCode !== null
 const step = (text) => console.log('ok - ' + text)
 
 // Playwright would keep the page "visible" (focus emulation), so ask WebView2 directly.
+let seen = 'nothing'
 async function visibility() {
-  const pages = await fetch(`http://127.0.0.1:${PORT}/json/list`).then((r) => r.json()).catch(() => [])
+  const pages = await fetch(`http://127.0.0.1:${PORT}/json/list`).then((r) => r.json())
+    .catch((error) => { seen = 'no debugging port: ' + (error.cause?.code ?? error.message); return [] })
   const url = pages.find((p) => p.type === 'page')?.webSocketDebuggerUrl
   if (!url) return null
+  seen = 'a page that does not answer'
   const socket = new WebSocket(url)
   try {
-    return await new Promise((resolve) => {
+    const state = await new Promise((resolve) => {
       socket.onerror = () => resolve(null)
       setTimeout(resolve, 2000, null) // a page that is starting or closing may never answer
       socket.onopen = () => socket.send(JSON.stringify({
@@ -97,6 +100,8 @@ async function visibility() {
       }))
       socket.onmessage = ({ data }) => resolve(JSON.parse(data).result?.result?.value ?? null)
     })
+    if (state) seen = state
+    return state
   } finally {
     socket.close()
   }
@@ -164,5 +169,9 @@ try {
   stop(0)
 } catch (error) {
   console.error(error)
+  // Enough to tell a missing debugging port from a page in the wrong state.
+  console.error('Last page state:', seen)
+  for (const app of apps) console.error('App', app.pid, 'exit code', app.exitCode, exited(app) ? '' : await windows(app))
+  console.error(await ask(`(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object CommandLine -match 'embedded-browser-webview=' | ForEach-Object { "$($_.ProcessId) started $($_.CreationDate.ToString('HH:mm:ss.fff')) port=$($_.CommandLine -match '--remote-debugging-port=${PORT}')" }) -join '; '`))
   stop(1)
 }
