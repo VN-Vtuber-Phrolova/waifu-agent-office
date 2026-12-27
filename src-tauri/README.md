@@ -1,6 +1,6 @@
 # Windows desktop preview
 
-This prototype opens the React office in a Tauri window using the installed WebView2 runtime. It shows the local lobby and scene controls. The window title identifies the preview. It reads live sessions from Orca and local hook files in Rust (src/office.rs), so running it needs no Node. Node is only a build tool. It does not send language updates to hooks.
+This prototype opens the React office in a Tauri window using the installed WebView2 runtime. It shows the local lobby and scene controls. The window title identifies the preview. Closing the window keeps the office in the tray: click the icon to open it, or right-click it and choose Quit. Starting the app again shows the same window. It reads live sessions from Orca and local hook files in Rust (src/office.rs), so running it needs no Node. Node is only a build tool. It does not send language updates to hooks.
 
 ## Try a trusted CI build
 
@@ -8,7 +8,7 @@ Open the Desktop preview run for this branch and download the Windows preview ar
 
 ## Build from source
 
-Install [Windows prerequisites for Tauri](https://v2.tauri.app/start/prerequisites/), including MSVC C++ tools, a Windows SDK, Rust stable MSVC (1.92 or newer) and WebView2. Use Node 22 or newer for the build. From the repository root run:
+Install [Windows prerequisites for Tauri](https://v2.tauri.app/start/prerequisites/), including MSVC C++ tools, a Windows SDK, Rust stable MSVC (1.94 or newer) and WebView2. Use Node 22 or newer for the build. From the repository root run:
 
 ~~~powershell
 npm ci
@@ -18,10 +18,16 @@ cargo build --locked --manifest-path src-tauri/Cargo.toml
 ./src-tauri/target/debug/waifu-agent-office.exe
 ~~~
 
-The smoke test uses installed Edge with intercepted requests. It verifies the preview renders and changes scenes using packaged files under the configured content security policy. CI additionally launches the actual executable and checks for a window. Neither check establishes tray behavior, live session parity or installer readiness.
+The smoke test uses installed Edge with intercepted requests. It verifies the preview renders and changes scenes using packaged files under the configured content security policy. CI additionally launches the actual executable and checks for a window. The lifecycle check is run by hand:
+
+~~~powershell
+node scripts/desktop-lifecycle.mjs src-tauri/target/debug/waifu-agent-office.exe --expect-tray
+~~~
+
+It closes, reopens, quits and restarts the real window. It uses the app's own data folder; the top of the script says how to build with a separate one. Quit a running office first. Leave out `--expect-tray` on a machine without a tray. No check covers live session parity or installer readiness.
 
 Repeat the desktop asset build before compiling frontend changes. The regular npm run build command still targets the web distribution. The desktop build copies only assets, skins and the favicon from public. The icon is a format conversion of public/favicon.svg.
 
 ## Dependency record
 
-The host pins [tauri 2.13.1](https://crates.io/crates/tauri/2.13.1) and [tauri-build 2.8.1](https://crates.io/crates/tauri-build/2.8.1), both MIT OR Apache-2.0. The live session reader pins serde_json 1.0.157 and sha2 0.11.3, also MIT OR Apache-2.0 and already in the Tauri dependency tree. The Rust lockfile fixes transitive versions. Review third-party notices and WebView2 distribution terms before shipping an installer. No WebView2 runtime is redistributed by this preview.
+The host pins [tauri 2.13.1](https://crates.io/crates/tauri/2.13.1) and [tauri-build 2.8.1](https://crates.io/crates/tauri-build/2.8.1), both MIT OR Apache-2.0. The live session reader pins serde_json 1.0.157 and sha2 0.11.3, also MIT OR Apache-2.0 and already in the Tauri dependency tree. The window lifecycle pins the official plugins tauri-plugin-dialog 2.9.0, tauri-plugin-single-instance 2.5.5 and tauri-plugin-window-state 2.5.1, all Apache-2.0 OR MIT. The Rust lockfile fixes transitive versions. Review third-party notices and WebView2 distribution terms before shipping an installer. No WebView2 runtime is redistributed by this preview.

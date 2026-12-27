@@ -5,7 +5,7 @@
   "app": {
     "withGlobalTauri": true,
     "windows": [
-      { "title": "Waifu Agent Office - Desktop Preview", "width": 1200, "height": 800, "minWidth": 720, "minHeight": 480 }
+      { "title": "Waifu Agent Office - Desktop Preview", "width": 1200, "height": 800, "minWidth": 720, "minHeight": 480, "visible": false }
     ],
     "security": {
       "capabilities": [],

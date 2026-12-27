@@ -7,6 +7,11 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com).
 
 ## Unreleased
 
+### Added
+
+- **The Tauri window stays in the tray.** Closing it hides it. Click the tray icon or start the app
+  again to bring it back, or choose Quit in the icon's menu. Position and size are remembered.
+
 ### Changed
 
 - **The office fills the window.** The top and bottom bars are gone. One settings button holds the

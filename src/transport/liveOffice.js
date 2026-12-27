@@ -20,6 +20,7 @@ function dropExpired(store, now = Date.now()) {
 export function trackOffice(store, read = liveReader) {
   let stopped = false
   let timer
+  let reading = false
   let reported = new Map()
 
   function apply(result) {
@@ -42,9 +43,11 @@ export function trackOffice(store, read = liveReader) {
 
   async function poll() {
     let result = null
+    reading = true
     try {
       result = await read()
     } catch { /* handled below as an unavailable source */ }
+    reading = false
     if (stopped) return
     // A malformed snapshot is a failed read too: applying it would throw and end the poll loop.
     const ok = Array.isArray(result?.agents) && result.agents.every((a) => typeof a?.agentId === 'string')
@@ -57,6 +60,18 @@ export function trackOffice(store, read = liveReader) {
     store.getState().markIntegrationProbe({ ok })
     timer = setTimeout(poll, 3000)
   }
+  // A hidden page is slowed to about one poll a minute, so its list can be old when it comes back.
+  function onVisible() {
+    if (stopped || reading || document.visibilityState !== 'visible') return
+    clearTimeout(timer)
+    document.title = 'Waifu Agent Office · Updating'
+    poll()
+  }
+  document.addEventListener?.('visibilitychange', onVisible)
   poll()
-  return () => { stopped = true; clearTimeout(timer) }
+  return () => {
+    stopped = true
+    clearTimeout(timer)
+    document.removeEventListener?.('visibilitychange', onVisible)
+  }
 }
