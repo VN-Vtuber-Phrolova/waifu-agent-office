@@ -22,4 +22,6 @@ Rust owns filesystem access, session normalization, lifecycle and optional HTTP.
 
 Proposed targets on a documented reference PC: usable within 3 seconds of warm launch, under 2% average total CPU during five minutes hidden, no duplicate agents or accumulating timers after 20 hide/restore cycles. Measure the entire process tree. Test 100% and 150% DPI, offline startup, port conflict, malformed input and upgrade rollback.
 
-Out of scope: executing agents, LAN sharing, automatic updates and macOS/Linux packaging. Confirm installer signing identity and whether first installation must also work offline before distribution.
+Exception to the read-only boundary: the user can send a message to a running agent and read its reply, as specified in [office-chat](../office-chat.md) and [ADR-015](../../adr/ADR-015-sending-messages-to-agents.md) (proposed).
+
+Out of scope: starting, stopping or approving agents, LAN sharing, automatic updates and macOS/Linux packaging. Confirm installer signing identity and whether first installation must also work offline before distribution.

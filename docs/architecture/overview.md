@@ -23,6 +23,8 @@ This page describes the code at commit `7549e44`. Where another document disagre
 | Status contract, [`src/utils/statusContract.mjs`](../../src/utils/statusContract.mjs) | The allowed roles and statuses, field cleaning, sequence numbers and the five-minute lifetime. |
 | Store, [`src/systems/store.js`](../../src/systems/store.js) | Holds every character. `applyExternalStatus` creates, updates and removes them. |
 | Office UI, [`src/components/PixelOffice.jsx`](../../src/components/PixelOffice.jsx) | Picks the path when it mounts, then draws the characters. |
+| Boss, [`src/components/UserBoss.jsx`](../../src/components/UserBoss.jsx) | The character the user walks around when Boss mode is on. Settings are in [`bossPreferences.js`](../../src/systems/bossPreferences.js), paths in [`bossMotion.js`](../../src/systems/bossMotion.js). |
+| Dialogue box, [`src/components/OfficeChat.jsx`](../../src/components/OfficeChat.jsx) | Sends the user's prompts to an agent and shows its real answers. State and polling are in [`officeChat.js`](../../src/systems/officeChat.js), finding the answer in [`chatReply.js`](../../src/systems/chatReply.js), text checks and pages in [`chatText.mjs`](../../src/systems/chatText.mjs). |
 | Labels, [`src/config/roleInfo.js`](../../src/config/roleInfo.js) | Turns a session's vendor, name and duty into the text on its label. |
 
 ### Desktop path
@@ -34,6 +36,7 @@ This page describes the code at commit `7549e44`. Where another document disagre
 | Tauri window, [`src-tauri/src/main.rs`](../../src-tauri/src/main.rs) | Runs the Rust port of the reader, [`office.rs`](../../src-tauri/src/office.rs), through the `office_snapshot` command. No Node process. |
 | Tauri lifecycle, [`src-tauri/src/lifecycle.rs`](../../src-tauri/src/lifecycle.rs) | Tray icon, close to tray, one window for every launch, saved position and size. |
 | Desktop transport, [`src/transport/liveOffice.js`](../../src/transport/liveOffice.js) | Polls the reader, adds display names and sends the full list to the store. |
+| Chat host, [`scripts/office-chat.mjs`](../../scripts/office-chat.mjs) and [`chat.rs`](../../src-tauri/src/chat.rs) | `send` and `read` for one session, through the Orca CLI. Edge and Tauri versions of the same rules. |
 | Names, [`src/transport/agentNames.mjs`](../../src/transport/agentNames.mjs) | Gives each session a name that stays the same while the window is open. |
 
 ### Web path
@@ -54,6 +57,19 @@ This page describes the code at commit `7549e44`. Where another document disagre
 - Only IDs that contain `~` are drawn as running sessions, for example `claude-3f2a~dev`. Plain IDs such as `dev` belong to the decorative roster and stay hidden (`isRunningAgentId` in [`roleInfo.js`](../../src/config/roleInfo.js), used in [`PixelOffice.jsx`](../../src/components/PixelOffice.jsx)).
 - An update whose source is `multi-session` is a complete list. The store removes every session it does not contain, so never send a partial list with that source. A character that is crossing a door finishes first (`applyExternalStatus` in [`store.js`](../../src/systems/store.js)).
 
+**Boss**
+
+- The Boss is user input, not an agent. It is never in `agents` or `externalStatus`, and nothing it does changes an agent ([ADR-014](../adr/ADR-014-user-controlled-boss.md)).
+- An object in the scene with its own click needs `data-scene-action`, unless it already has `role="button"`. Without it, the same click also walks the Boss there.
+
+**Chat**
+
+- The app never writes a line for a character. A name plate appears only above text that the host returned; everything else is narration ([ADR-015](../adr/ADR-015-sending-messages-to-agents.md)).
+- Any unclear answer to a send is `unknown`, never success, and nothing is sent twice.
+- `office-chat.mjs` and [`chat.rs`](../../src-tauri/src/chat.rs) must return the same result for the same Orca output. Both read [`cases.json`](../../tests/fixtures/orca-chat/cases.json); change all three together.
+- Conversations are kept in memory only. Do not store or log them.
+- Tests and scripts must pass their own command runner to `createChat`, so that they cannot reach a real agent.
+
 **Status files**
 
 - They live in `~/.claude/` and are named `office-status.json` or `office-status-<id>.json`.
@@ -66,7 +82,7 @@ This page describes the code at commit `7549e44`. Where another document disagre
 - Orca wins per vendor. If Orca lists any session of a vendor, even an idle one, that vendor's main hook sessions are skipped. Their helper agents still appear.
 - If Orca fails, times out after five seconds or returns a partial list, only status files count.
 - `live-office.mjs` (Edge window) and [`office.rs`](../../src-tauri/src/office.rs) (Tauri) must follow the same rules and return the same JSON. Change both together. Only the Rust reader reuses the last complete Orca list, for less than 15 seconds, when a read fails ([ADR-013](../adr/ADR-013-rust-desktop-reader.md)).
-- It returns a vendor, a hashed ID and a status. It never returns paths, titles or messages.
+- It returns a vendor, a hashed ID, a status and whether the session can chat. It never returns paths, titles, messages or raw IDs. Only the chat calls return messages, for the one agent the user talks to.
 
 **Web path**
 
@@ -81,6 +97,7 @@ A seam is a place where you can swap behavior without editing the code around it
 |---|---|---|
 | Status file | One JSON file per session in `~/.claude/` | Claude, Codex and Gemini hooks, Antigravity watcher, any other writer |
 | Desktop host | `liveReader()` returns `{ mode, agents }` | Edge window (`window.readOfficeSnapshot`), Tauri (`office_snapshot`) |
+| Chat host | `chatHost` has `send(session, text)` and `read(session)`, or is `null` | Edge window (`window.officeChat`), Tauri (`chat_send`, `chat_read`), none in the web version |
 | Web transport | Raw status messages passed to the intake | Server-sent events, polling |
 | Store intake | `applyExternalStatus(updates, meta)` | Desktop transport, web intake |
 
