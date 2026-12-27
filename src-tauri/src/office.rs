@@ -26,6 +26,7 @@ struct Hook {
 struct Agent {
     session: String,
     vendor: String,
+    chat: bool,
 }
 
 #[derive(Debug, PartialEq)]
@@ -40,9 +41,9 @@ impl Snapshot {
         let agents: Vec<String> = self
             .agents
             .iter()
-            .map(|Agent { session, vendor }| {
+            .map(|Agent { session, vendor, chat }| {
                 format!(
-                    r#"{{"agentId":"{session}~dev","session":"{session}","vendor":"{vendor}","label":"{vendor}","status":"working"}}"#
+                    r#"{{"agentId":"{session}~dev","session":"{session}","vendor":"{vendor}","label":"{vendor}","status":"working","chat":{chat}}}"#
                 )
             })
             .collect();
@@ -51,7 +52,7 @@ impl Snapshot {
 }
 
 /// JavaScript truthiness: the script relies on `||` for defaults.
-fn truthy(value: &Value) -> bool {
+pub(crate) fn truthy(value: &Value) -> bool {
     match value {
         Value::Null => false,
         Value::Bool(b) => *b,
@@ -61,7 +62,7 @@ fn truthy(value: &Value) -> bool {
     }
 }
 
-fn text(value: &Value) -> String {
+pub(crate) fn text(value: &Value) -> String {
     match value {
         Value::String(s) => s.clone(),
         other => other.to_string(),
@@ -80,12 +81,30 @@ fn vendor_of(value: &Value) -> String {
     if vendor.is_empty() { "agent".into() } else { vendor }
 }
 
-fn busy(status: &Value) -> bool {
+pub(crate) fn busy(status: &Value) -> bool {
     matches!(status.as_str(), Some("working" | "planning" | "running" | "testing"))
 }
 
-fn items(value: &Value) -> &[Value] {
+pub(crate) fn items(value: &Value) -> &[Value] {
     value.as_array().map_or(&[], Vec::as_slice)
+}
+
+/// The only name a session has outside this process: a hash, so the UI never holds an Orca ID.
+fn hashed(vendor: &str, key: &str) -> String {
+    let digest = Sha256::digest(key.as_bytes());
+    let hex: String = digest.iter().take(8).map(|byte| format!("{byte:02x}")).collect();
+    format!("{vendor}-{hex}")
+}
+
+/// A missing host indexes to Null, as JSON.stringify writes undefined.
+fn row_key(row: &Value, id: &Value) -> String {
+    Value::from(vec![row["hostId"].clone(), id.clone()]).to_string()
+}
+
+/// The same name for one row of `orca agent list`, for chat. Only rows with a session ID can chat.
+pub(crate) fn chat_session(row: &Value) -> Option<String> {
+    let id = &row["orcaSessionId"];
+    truthy(id).then(|| hashed(&vendor_of(&row["agent"]), &row_key(row, id)))
 }
 
 fn is_complete(result: &Value) -> bool {
@@ -97,12 +116,10 @@ fn snapshot(result: &Value, hooks: &[Hook], now_ms: f64) -> Snapshot {
     let mut vendors = HashSet::new();
     let mut seen = HashSet::new();
     let mut agents = Vec::new();
-    let mut add = |vendor: &str, key: String| {
-        let digest = Sha256::digest(key.as_bytes());
-        let hex: String = digest.iter().take(8).map(|byte| format!("{byte:02x}")).collect();
-        let session = format!("{vendor}-{hex}");
+    let mut add = |vendor: &str, key: String, chat: bool| {
+        let session = hashed(vendor, &key);
         if seen.insert(session.clone()) {
-            agents.push(Agent { session, vendor: vendor.to_owned() });
+            agents.push(Agent { session, vendor: vendor.to_owned(), chat });
         }
     };
 
@@ -112,8 +129,7 @@ fn snapshot(result: &Value, hooks: &[Hook], now_ms: f64) -> Snapshot {
         };
         let vendor = vendor_of(&a["agent"]);
         if busy(&a["state"]) {
-            // A missing host indexes to Null, as JSON.stringify writes undefined.
-            add(&vendor, Value::from(vec![a["hostId"].clone(), id.clone()]).to_string());
+            add(&vendor, row_key(a, id), truthy(&a["orcaSessionId"]));
         }
         vendors.insert(vendor);
     }
@@ -128,12 +144,12 @@ fn snapshot(result: &Value, hooks: &[Hook], now_ms: f64) -> Snapshot {
         let session_id = &data["sessionId"];
         let key = if truthy(session_id) { text(session_id) } else { name.clone() };
         if !vendors.contains(&vendor) && items(&data["agents"]).iter().any(|a| busy(&a["status"])) {
-            add(&vendor, format!("hook:{key}"));
+            add(&vendor, format!("hook:{key}"), false);
         }
         for h in items(&data["helpers"]) {
             let id = h["id"].as_str().unwrap_or("");
             if !id.is_empty() && (!truthy(&h["status"]) || busy(&h["status"])) {
-                add(&vendor, format!("helper:{key}:{id}"));
+                add(&vendor, format!("helper:{key}:{id}"), false);
             }
         }
     }
@@ -179,29 +195,42 @@ fn read_hooks(dir: &Path) -> Vec<Hook> {
         .collect()
 }
 
+/// What became of a command.
+pub(crate) enum Outcome {
+    NotStarted,
+    /// It passed the time or output limit, so nobody knows what it did.
+    Unclear,
+    Exited { success: bool, stdout: Vec<u8> },
+}
+
 /// Returns stdout of a command that exits successfully in time, within the output cap.
-fn run(mut command: Command, timeout: Duration, max_output: u64) -> Option<Vec<u8>> {
+fn run(command: Command, timeout: Duration, max_output: u64) -> Option<Vec<u8>> {
+    match launch(command, timeout, max_output) {
+        Outcome::Exited { success: true, stdout } => Some(stdout),
+        _ => None,
+    }
+}
+
+fn launch(mut command: Command, timeout: Duration, max_output: u64) -> Outcome {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
     }
     let deadline = Instant::now() + timeout;
-    let mut child = command
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .ok()?;
-    let output = collect(&mut child, deadline, max_output);
-    if output.is_none() {
-        let _ = child.kill();
-        let _ = child.wait();
+    let spawned = command.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn();
+    let Ok(mut child) = spawned else { return Outcome::NotStarted };
+    match collect(&mut child, deadline, max_output) {
+        Some((success, stdout)) => Outcome::Exited { success, stdout },
+        None => {
+            let _ = child.kill();
+            let _ = child.wait();
+            Outcome::Unclear
+        }
     }
-    output
 }
 
-fn collect(child: &mut Child, deadline: Instant, max_output: u64) -> Option<Vec<u8>> {
+fn collect(child: &mut Child, deadline: Instant, max_output: u64) -> Option<(bool, Vec<u8>)> {
     let stdout = child.stdout.take()?;
     let (sender, receiver) = mpsc::channel();
     // Not joined: a grandchild could hold the pipe open after the child is killed.
@@ -218,7 +247,7 @@ fn collect(child: &mut Child, deadline: Instant, max_output: u64) -> Option<Vec<
     }
     loop {
         if let Some(status) = child.try_wait().ok()? {
-            return status.success().then_some(bytes);
+            return Some((status.success(), bytes));
         }
         if Instant::now() >= deadline {
             return None;
@@ -227,12 +256,21 @@ fn collect(child: &mut Child, deadline: Instant, max_output: u64) -> Option<Vec<
     }
 }
 
-fn read_orca() -> Option<Value> {
+fn orca_command(args: &[&str]) -> Option<Command> {
     let cli = PathBuf::from(std::env::var_os("LOCALAPPDATA")?)
         .join("Programs/orca/resources/bin/orca.exe");
     let mut command = Command::new(cli);
-    command.args(["agent", "list", "--json"]);
-    let bytes = run(command, ORCA_TIMEOUT, ORCA_MAX_OUTPUT)?;
+    command.args(args);
+    Some(command)
+}
+
+/// Runs Orca without a shell. Unlike `run`, it keeps the output of a failed command.
+pub(crate) fn orca(args: &[&str], timeout: Duration) -> Outcome {
+    orca_command(args).map_or(Outcome::NotStarted, |command| launch(command, timeout, ORCA_MAX_OUTPUT))
+}
+
+fn read_orca() -> Option<Value> {
+    let bytes = run(orca_command(&["agent", "list", "--json"])?, ORCA_TIMEOUT, ORCA_MAX_OUTPUT)?;
     let mut reply: Value = serde_json::from_str(&String::from_utf8_lossy(&bytes)).ok()?;
     reply.get_mut("result").map(Value::take)
 }
@@ -379,6 +417,11 @@ mod tests {
         assert!(run(cmd("echo ok"), limit, 100).is_some_and(|out| out.starts_with(b"ok")));
         assert!(run(cmd("echo ok& exit 1"), limit, 100).is_none());
         assert!(run(cmd("echo too long"), limit, 3).is_none());
+        let failed = launch(cmd("echo why& exit 1"), limit, 100);
+        assert!(matches!(failed, Outcome::Exited { success: false, stdout } if stdout.starts_with(b"why")));
+        assert!(matches!(launch(cmd("echo too long"), limit, 3), Outcome::Unclear));
+        let missing = Command::new("no-such-program-for-this-test.exe");
+        assert!(matches!(launch(missing, limit, 100), Outcome::NotStarted));
         let started = Instant::now();
         let mut ping = Command::new("ping.exe");
         ping.args(["-n", "20", "127.0.0.1"]);
@@ -401,11 +444,11 @@ mod tests {
         ];
         let expected = concat!(
             r#"{"mode":"Orca + hooks","agents":["#,
-            r#"{"agentId":"claude-1ad98cfc6e0ed6f9~dev","session":"claude-1ad98cfc6e0ed6f9","vendor":"claude","label":"claude","status":"working"},"#,
-            r#"{"agentId":"codex-8a49a5b76a83bcb7~dev","session":"codex-8a49a5b76a83bcb7","vendor":"codex","label":"codex","status":"working"},"#,
-            r#"{"agentId":"harness-03179d058ff3a246~dev","session":"harness-03179d058ff3a246","vendor":"harness","label":"harness","status":"working"},"#,
-            r#"{"agentId":"harness-36d8f4cbde839ff9~dev","session":"harness-36d8f4cbde839ff9","vendor":"harness","label":"harness","status":"working"},"#,
-            r#"{"agentId":"claude-b6a7feb30c389694~dev","session":"claude-b6a7feb30c389694","vendor":"claude","label":"claude","status":"working"}]}"#,
+            r#"{"agentId":"claude-1ad98cfc6e0ed6f9~dev","session":"claude-1ad98cfc6e0ed6f9","vendor":"claude","label":"claude","status":"working","chat":true},"#,
+            r#"{"agentId":"codex-8a49a5b76a83bcb7~dev","session":"codex-8a49a5b76a83bcb7","vendor":"codex","label":"codex","status":"working","chat":false},"#,
+            r#"{"agentId":"harness-03179d058ff3a246~dev","session":"harness-03179d058ff3a246","vendor":"harness","label":"harness","status":"working","chat":false},"#,
+            r#"{"agentId":"harness-36d8f4cbde839ff9~dev","session":"harness-36d8f4cbde839ff9","vendor":"harness","label":"harness","status":"working","chat":false},"#,
+            r#"{"agentId":"claude-b6a7feb30c389694~dev","session":"claude-b6a7feb30c389694","vendor":"claude","label":"claude","status":"working","chat":false}]}"#,
         );
         assert_eq!(snapshot(&result, &hooks, NOW).to_json(), expected);
     }

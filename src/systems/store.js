@@ -467,6 +467,8 @@ function buildExtEntry(prevExt, u, now, isInferred = false) {
     vendor: u.vendor || null,
     duty: u.duty || null,
     isSub: u.isSub === true,
+    // Can this session be messaged (docs/specs/office-chat.md)? An inferred status knows nothing about it.
+    ...((isInferred ? prevExt?.chat : u.chat) === true && { chat: true }),
     ...carryFields,
     activeFile: nextActiveFile,
     activeFileAt,

@@ -312,6 +312,7 @@
     "shortcutPause": "空白鍵 — 暫停 / 繼續",
     "shortcutLang": "L — 切換語言",
     "shortcutClick": "點擊角色 — 查看詳情",
+    "shortcutBoss": "老闆模式：方向鍵、WASD 或點地板 — 走動；E — 和角色對話",
     "gotIt": "了解！"
   },
   "errors": {
@@ -370,6 +371,58 @@
     "skin": { "cat": "貓", "vacuum": "掃地機器人", "dog": "狗", "rabbit": "兔子", "bird": "鳥", "hamster": "倉鼠" },
     "themeNames": { "default": "預設", "winter": "冬季", "autumn": "秋季" },
     "shareCard": "分享今日小卡"
+  },
+  "boss": {
+    "mode": "老闆模式",
+    "name": "名稱",
+    "defaultName": "老闆",
+    "look": "外觀",
+    "looks": { "navy": "深藍", "plum": "紫紅", "green": "墨綠" },
+    "prompt": "對話",
+    "promptAria": "和 {0} 對話",
+    "inRange": "{0} 就在旁邊。按 E 對話。"
+  },
+  "officeChat": {
+    "open": "對話",
+    "options": {
+      "talk": "說話", "last": "最新訊息", "status": "狀態", "leave": "離開",
+      "stop": "停止等待", "again": "再檢查一次", "edit": "修改"
+    },
+    "next": "繼續",
+    "showAll": "顯示全部",
+    "back": "返回",
+    "send": "送出",
+    "field": "給 {0} 的訊息。這是真正的程式代理，可以修改檔案。終端機裡未送出的文字也會一起送出。",
+    "pending": { "sending": "{0}：傳送中", "waiting": "{0}：等待回覆", "stopped": "{0}：尚無回覆", "replied": "{0}：已回覆", "failed": "{0}：未送出" },
+    "gone": "{0} 已不在辦公室畫面中。",
+    "since": "此狀態已持續 {1}。",
+    "note": {
+      "status": "{0}：{1}。",
+      "sending": "傳送中...",
+      "started": "已送達。{0} 正在處理。等待回覆...",
+      "accepted": "已送達。{0} 可能稍後才會讀。等待回覆...",
+      "waiting": "正在等待 {0} 回覆...",
+      "stopped": "還沒有找到回覆，已停止檢查。",
+      "oneAtATime": "還在等 {1} 回覆。一次只能等待一則訊息。",
+      "reading": "正在讀取最新訊息...",
+      "noMessage": "{0} 還沒有寫任何訊息。",
+      "readFailed": "無法讀取最新訊息。",
+      "unclear": "這是 {0} 的最新訊息，不一定是給你的回覆。",
+      "cut": "訊息太長，Orca 只傳來一部分。完整內容在 {0} 的終端機。",
+      "unconfirmed": "Orca 未確認 {0} 已經完成。",
+      "blocked": "未送出。{0} 正在請求權限，請先到終端機回答。",
+      "closed": "未送出。{0} 的工作階段已關閉。",
+      "not_found": "未送出。{0} 的工作階段已不存在。",
+      "refused": "未送出。Orca 拒絕了這則訊息。",
+      "invalid": "未送出。這則訊息無法傳送。",
+      "invalid_empty": "未送出。訊息是空的。",
+      "invalid_long": "未送出。訊息太長。",
+      "invalid_command": "未送出。訊息不能以 / 或 ! 開頭，因為代理可能會把它當成指令執行。請在終端機輸入指令。",
+      "unavailable": "未送出。無法連上 Orca。",
+      "unknown": "可能已經送達。再次傳送前，請先查看 {0} 的終端機。",
+      "notManaged": "訊息無法送到 {0}：這個工作階段不是由 Orca 管理。",
+      "noHost": "訊息無法送到 {0}：只有桌面版可以對話。"
+    }
   },
   "dailyCard": {
     "source": "Agent Virtual Office",

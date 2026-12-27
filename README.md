@@ -38,7 +38,7 @@ You start several coding agents in different terminals, then lose track of which
 | 🟢 **Only real work** | Characters come from live agent status. Waiting, idle and finished sessions leave. |
 | 🔍 **Click to inspect** | Select a character to see its details. |
 | 🏷️ **Your own names** | Replace Alex, Blair, Casey and Drew with any names you like. |
-| 🔒 **Stays on your PC** | The desktop view opens no HTTP server and never displays transcripts. |
+| 🔒 **Stays on your PC** | The desktop view opens no HTTP server and shows an agent's messages only when you chat with it. |
 
 ## 🚀 Quick start
 
@@ -150,6 +150,29 @@ npm.cmd run build:desktop
 ```
 
 Edit the list, save it, then let the last two commands rebuild and open the office. If there are more agents than names, Office adds a number, such as **Alex 2**.
+
+</details>
+
+<details>
+<summary><b>🕴️ Play the Boss</b></summary>
+
+<br>
+
+Open the settings button and turn on **Boss mode**, then pick a name and a look. Walk with the arrow keys or WASD, or click the floor. Next to an agent, press **E** to talk to it. Walking around does not affect your agents.
+
+</details>
+
+<details>
+<summary><b>💬 Chat with an agent</b></summary>
+
+<br>
+
+Click an agent and press **Chat**, or walk up to it as the Boss and press **E**. Choose **Talk**, write a prompt and press Enter. It goes to the real agent, which can change files, and its real answer appears in the box.
+
+- Works in the desktop view, for agents that run in Orca. Hook-only sessions cannot receive messages.
+- Text that you left unsent in the agent's terminal is sent along with your prompt.
+- Permission questions still have to be answered in the terminal.
+- Nothing from the chat is saved.
 
 </details>
 

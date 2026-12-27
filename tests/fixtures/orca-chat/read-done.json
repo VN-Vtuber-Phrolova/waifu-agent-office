@@ -1,0 +1,30 @@
+{
+  "exitCode": 0,
+  "stdout": {
+    "id": "00000000-0000-4000-8000-000000000011",
+    "ok": true,
+    "result": {
+      "orcaSessionId": "00000000-0000-4000-8000-000000000012",
+      "kind": "terminal",
+      "agent": "claude",
+      "source": "transcript",
+      "entries": [
+        {
+          "kind": "message",
+          "role": "user",
+          "text": "Reply with exactly: PONG"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "text": "PONG"
+        }
+      ],
+      "limited": false,
+      "state": "done"
+    },
+    "_meta": {
+      "runtimeId": "00000000-0000-4000-8000-000000000005"
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "exitCode": 0,
+  "stdout": {
+    "id": "00000000-0000-4000-8000-000000000016",
+    "ok": true,
+    "result": {
+      "orcaSessionId": "00000000-0000-4000-8000-000000000012",
+      "kind": "terminal",
+      "agent": "claude",
+      "source": "transcript",
+      "entries": [
+        {
+          "kind": "message",
+          "role": "user",
+          "text": "Reply with exactly: PONG"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "text": "PONG"
+        },
+        {
+          "kind": "message",
+          "role": "user",
+          "text": "--interrupt is just text here. \"Quoted\" & %PATH% ^ $HOME\nDòng hai: hãy trả lời đúng một câu: Đã nhận, sếp ơi! Không dùng công cụ."
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "text": "Đã nhận, sếp ơi!"
+        },
+        {
+          "kind": "message",
+          "role": "user",
+          "text": "Without using tools, write a 700-word plain text story about a cat in an office."
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "text": "Mittens arrived at the Harbor Street office on a rainy Tuesday, carried in under the arm of a delivery driver who had found her curled inside a wet cardboard box on the loading dock. Nobody knew whose she was. She had no collar, one torn ear, and a stubborn look that suggested she had already decided the building belonged to her.\n\nThe office occupied the fourth floor of an old brick building. It housed eleven people who sold insurance software to companies that did not want to think about insurance software. There were rows of gray desks, a coffee machine that groaned every morning, and a supply closet that smelled of toner and lemon cleaner. Within an hour, Mittens had explored every corner of it.\n\nPriya from accounting was the first to fall for her. She found the cat asleep in the bottom drawer of the filing cabinet, which had been left open a few inches, and she laughed so loudly that three people came over to see what was happening. Priya made a bed from an old sweater and set a saucer of water beside it. By lunchtime, Mittens had claimed the sweater as her own and had taken to sitting on Priya's keyboard whenever a spreadsheet looked important.\n\nNot everyone was pleased. Grego\n… (truncated)"
+        },
+        {
+          "kind": "message",
+          "role": "user",
+          "text": "Without using tools, write a 900-word plain text story about a dog in an office."
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "text": "Biscuit started his career at the Harbor Street office as a rumor. Someone's nephew had mentioned a golden retriever puppy who could open doors, and by Monday morning eleven people had already decided they would like to meet him. Nobody had approved it. Nobody had asked. But when Denise from client support walked in at eight-fifteen carrying a crate with a wriggling, sandy-colored dog inside, the whole floor stopped typing to look.\n\nThe dog was about six months old, with ears that had not yet decided which way to point and a tail that seemed to operate on its own schedule. His name was Biscuit, according to the tag on his collar, and his owner, Denise's sister, was starting a three-month hospital rotation that did not allow pets. Denise had agreed to keep him during the day. She had not told anyone that she was nervous about it.\n\nThe first hour went well. Biscuit trotted between the desks, sniffing shoes and cables and the corners of paper cups. He discovered the supply closet and emerged with a roll of tape, which he carried proudly to the center of the room and dropped at Gregory's feet. Gregory, who had sent the \"Animals in the Workplace\" policy to everyone in the company two ye\n… (truncated)"
+        },
+        {
+          "kind": "message",
+          "role": "user",
+          "text": "Reply with exactly: SECOND"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "text": "SECOND"
+        },
+        {
+          "kind": "message",
+          "role": "user",
+          "text": "unfinished draft Reply with exactly: THIRD"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "text": "THIRD"
+        }
+      ],
+      "limited": true,
+      "state": "done"
+    },
+    "_meta": {
+      "runtimeId": "00000000-0000-4000-8000-000000000005"
+    }
+  }
+}

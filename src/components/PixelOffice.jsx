@@ -24,6 +24,10 @@ import NarrowRoster from './NarrowRoster'
 import AgentInspector from './AgentInspector'
 import OneShotSmil from './OneShotSmil.jsx'
 import SkyDecor from './SkyDecor.jsx'
+import BossSprite from './BossSprite.jsx'
+import UserBoss, { BossLiveRegion, BossPrompt, isDialogOpen } from './UserBoss.jsx'
+import { ownsClick } from './bossInput.js'
+import { useBossPreferences } from './useBossPreferences.js'
 import { isRunningAgentId } from '../config/roleInfo.js'
 import ScenePaperStar from './ScenePaperStar.jsx'
 import ScenePostcard from './ScenePostcard.jsx'
@@ -407,26 +411,7 @@ function WalkingBoss({ onFeetY }) {
 
   return (
     <g transform={`translate(${pos.x}, ${pos.y - VISITOR_FEET_OFFSET.boss}) scale(1.35)${flip}`} data-visitor="boss" pointerEvents="none">
-      {/* Boss shadow */}
-      <ellipse cx={0} cy={12} rx={8} ry={3} fill="rgba(0,0,0,0.15)" />
-      {/* Boss body — suit */}
-      <rect x={-6} y={-4} width={12} height={14} rx={2} fill="#2C3E50" />
-      {/* Tie */}
-      <line x1={0} y1={-2} x2={0} y2={6} stroke="#C0392B" strokeWidth="1.5" />
-      {/* Head */}
-      <circle cx={0} cy={-10} r={6} fill="#F5D0A9" />
-      {/* Hair (slicked back) */}
-      <path d="M-6,-12 Q0,-18 6,-12" fill="#333" />
-      {/* Glasses */}
-      <line x1={-5} y1={-11} x2={5} y2={-11} stroke="#333" strokeWidth="0.8" />
-      <circle cx={-3} cy={-11} r={2.5} fill="none" stroke="#333" strokeWidth="0.8" />
-      <circle cx={3} cy={-11} r={2.5} fill="none" stroke="#333" strokeWidth="0.8" />
-      {/* Serious expression */}
-      <line x1={-2} y1={-8} x2={2} y2={-8} stroke="#8B6548" strokeWidth="0.8" />
-      {/* Clipboard */}
-      <rect x={6} y={-2} width={6} height={8} rx={1} fill="#C8A060" stroke="#A08040" strokeWidth="0.5" />
-      <line x1={7} y1={1} x2={11} y2={1} stroke="#666" strokeWidth="0.5" />
-      <line x1={7} y1={3} x2={10} y2={3} stroke="#666" strokeWidth="0.5" />
+      <BossSprite />
     </g>
   )
 }
@@ -764,7 +749,7 @@ function CoffeeCorner() {
   }, [])
 
   return (
-    <g style={{ cursor: 'pointer' }} onClick={onClick}>
+    <g style={{ cursor: 'pointer' }} onClick={onClick} data-scene-action="coffee">
       <CoffeeMachine x={20} y={445} busy={busyKey > 0} busyKey={busyKey} reducedMotion={reducedMotion} />
     </g>
   )
@@ -900,11 +885,34 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
   const agentIdsRef = React.useRef([])
   agentIdsRef.current = agentList.map((a) => a.id)
   const [visitorDepth, setVisitorDepth] = useState(0)
-  const reportVisitorFeet = useCallback((feetY) => {
+  const depthAt = useCallback((feetY) => {
     const live = useOfficeStore.getState().agents
     const ys = agentIdsRef.current.map((id) => (live[id]?.position || live[id]?.targetPosition || {}).y || 0)
-    const band = visitorDepthIndex(ys, feetY)
-    setVisitorDepth((prev) => (prev === band ? prev : band))
+    return visitorDepthIndex(ys, feetY)
+  }, [])
+  const reportVisitorFeet = useCallback((feetY) => setVisitorDepth(depthAt(feetY)), [depthAt])
+
+  // The user's Boss (ADR-014). It has its own depth, because the dog can be on screen at the same time,
+  // and that depth is also refreshed when agents change places around a Boss who stands still.
+  const boss = useBossPreferences()
+  const hasUserBoss = boss.enabled && mode !== 'panel'
+  const [bossDepth, setBossDepth] = useState(0)
+  const bossFeetRef = useRef(null)
+  const reportBossFeet = useCallback((feetY) => {
+    bossFeetRef.current = feetY
+    setBossDepth(depthAt(feetY))
+  }, [depthAt])
+  React.useLayoutEffect(() => {
+    if (hasUserBoss && bossFeetRef.current !== null) setBossDepth(depthAt(bossFeetRef.current))
+  }, [agentList, hasUserBoss, depthAt])
+  const walkBossRef = useRef(null)
+  const dialogAtPressRef = useRef(false)
+  // A press outside closes the settings before its click arrives, so remember what was open.
+  const handleScenePress = useCallback(() => { dialogAtPressRef.current = isDialogOpen() }, [])
+  const handleSceneClick = useCallback((e) => {
+    if (dialogAtPressRef.current || e.defaultPrevented || ownsClick(e.target)) return
+    const matrix = svgRef.current?.getScreenCTM()
+    if (matrix) walkBossRef.current?.(new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse()))
   }, [])
   // Single memo derives all three id→count maps from the flat selector array.
   // The flat layout is [coffee×N, sticky×N, books×N] where N = DESK_IDS.length.
@@ -1070,6 +1078,8 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
       xmlns="http://www.w3.org/2000/svg"
       className={svgClassName}
       preserveAspectRatio="xMidYMid meet"
+      onPointerDownCapture={hasUserBoss ? handleScenePress : undefined}
+      onClick={hasUserBoss ? handleSceneClick : undefined}
     >
       <defs>
         <filter id="bubble-shadow" x="-20%" y="-20%" width="140%" height="140%">
@@ -1257,7 +1267,7 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
       ))}
 
       {/* Whiteboard (left of east wall) — clickable triggers eureka */}
-      <g style={{ cursor: 'pointer' }} onClick={() => triggerInteractiveEvent(useOfficeStore, 'eureka')}>
+      <g style={{ cursor: 'pointer' }} onClick={() => triggerInteractiveEvent(useOfficeStore, 'eureka')} data-scene-action="whiteboard">
         <Whiteboard x={535} y={300} w={55} h={40} />
       </g>
       <Plant x={575} y={385} />
@@ -1444,17 +1454,17 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
           employees above and below its feet (depth order) without remounting anyone. */}
       {(() => {
         const items = agentList.map((agent) => <AgentCharacter key={agent.id} agent={agent} />)
-        if (!agentList.length && !liveReader) {
-          return (
-            <>
-              <ChibiLobby />
-              {activeEvent?.id === 'dog-visit' && <OfficeDog onFeetY={reportVisitorFeet} />}
-            </>
-          )
-        }
         const visitor = activeEvent?.id === 'dog-visit' ? <OfficeDog key="visitor-dog" onFeetY={reportVisitorFeet} />
+          : activeEvent?.id === 'boss-visit' && !boss.enabled ? <WalkingBoss key="visitor-boss" onFeetY={reportVisitorFeet} />
           : null
-        if (visitor) items.splice(Math.min(visitorDepth, items.length), 0, visitor)
+        const guests = [
+          visitor && { depth: visitorDepth, node: visitor },
+          hasUserBoss && { depth: bossDepth, node: <UserBoss key="user-boss" walkRef={walkBossRef} onFeetY={reportBossFeet} /> },
+        ].filter(Boolean)
+        // Deepest first, so that an insertion does not shift the next one.
+        guests.sort((a, b) => b.depth - a.depth)
+        for (const { depth, node } of guests) items.splice(Math.min(depth, items.length), 0, node)
+        if (!agentList.length && !liveReader) return [<ChibiLobby key="lobby" />, ...items]
         if (!liveReader && ['1', 'chat', 'meeting'].includes(new URLSearchParams(globalThis.window?.location?.search).get('motion'))) {
           items.push(<ChibiLobby key="preview" />)
         }
@@ -1466,6 +1476,7 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
       <WhiteboardAnimation />
       <EventJuice />
       <GateWaitingTray />
+      {hasUserBoss && <BossPrompt />}
 
       {/* ═══ AGENT INSPECTOR (click-to-inspect popover) ═══ */}
       <AgentInspector />
@@ -1532,6 +1543,7 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
       <div ref={containerRef} className="w-full flex-1 overflow-hidden min-h-0 flex items-center justify-center">
         {svgElement}
       </div>
+      {hasUserBoss && <BossLiveRegion />}
       {cardInput && <CozyCardPreview input={cardInput} onClose={closeSceneCard} reducedMotion={reducedMotion} />}
     </>
   )

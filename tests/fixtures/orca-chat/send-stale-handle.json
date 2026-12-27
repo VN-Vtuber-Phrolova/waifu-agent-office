@@ -1,0 +1,22 @@
+{
+  "exitCode": 1,
+  "stdout": {
+    "id": "00000000-0000-4000-8000-000000000009",
+    "ok": false,
+    "error": {
+      "code": "terminal_handle_stale",
+      "message": "terminal_handle_stale",
+      "data": {
+        "terminalHandle": "term_00000000-0000-4000-8000-000000000010",
+        "nextSteps": [
+          "No live terminal matches --terminal \"term_00000000-0000-4000-8000-000000000010\" on this server. Run `orca terminal list` to see the current handles.",
+          "Terminal handles belong to the Orca server that issued them. If this handle came from a paired server (for example `orca terminal list --environment <server>`), pass the same --environment <server> to this command."
+        ],
+        "effectsApplied": false
+      }
+    },
+    "_meta": {
+      "runtimeId": "00000000-0000-4000-8000-000000000005"
+    }
+  }
+}

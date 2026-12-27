@@ -13,6 +13,10 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com).
   rights and closes a running office before an upgrade.
 - **The Tauri window stays in the tray.** Closing it hides it. Click the tray icon or start the app
   again to bring it back, or choose Quit in the icon's menu. Position and size are remembered.
+- **Boss mode.** Turn it on in the settings to walk your own character around the office with the
+  arrow keys, WASD or a click, and press E next to an agent to talk to it.
+- **Chat with an agent.** On the desktop, the Chat button or the Boss opens a dialogue box. Your prompt
+  goes to the real agent in Orca, and its real answer appears in the box.
 
 ### Changed
 
@@ -22,6 +26,7 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com).
 
 ### Fixed
 
+- The boss walks through the office again during a Boss Walk-by.
 - Characters stay in place when a live read fails briefly.
 - A silent agent no longer logs "started working" again and again on the desktop.
 - Changing a command that contains `;` counts as new activity.

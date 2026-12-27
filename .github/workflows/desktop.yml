@@ -20,6 +20,10 @@ on:
       - 'scripts/desktop-lifecycle.mjs'
       - 'scripts/live-office.mjs'
       - 'scripts/live-office.test.mjs'
+      - 'scripts/office-chat.mjs'
+      - 'scripts/office-chat-check.mjs'
+      - 'scripts/office-window.mjs'
+      - 'tests/fixtures/orca-chat/**'
       - '.github/workflows/desktop.yml'
       - '!**/*.md'
 concurrency:
@@ -41,8 +45,10 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: node scripts/live-office.test.mjs
+      - run: node scripts/office-chat-check.mjs
       - run: npm run build:desktop
       - run: node scripts/desktop-smoke.mjs
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
       - run: cargo build --locked --manifest-path src-tauri/Cargo.toml
       - name: Verify the bundled app opens without a server
         shell: pwsh

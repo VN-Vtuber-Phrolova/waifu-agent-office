@@ -5,6 +5,8 @@ import { formatTimeAgo } from '../utils/formatTime'
 import { useNowTick, NOW_TICK_MS } from '../utils/useNowTick'
 import { buildAgentInspectorMeta, fitInspectorName, INSPECTOR_CARD_W, INSPECTOR_NAME_MAX_WIDTH, INSPECTOR_NAME_WEIGHT, INSPECTOR_NAME_X, inspectorTaskLabel, placeInspector, stateDurationLabel } from './agentInspectorModel'
 import { CARD } from '../systems/officePalette'
+import { isRunningAgentId } from '../config/roleInfo.js'
+import { openChat } from './OfficeChat.jsx'
 import { findInspectorOpener, focusElement, restoreInspectorFocus } from './inspectorFocus'
 
 // POINT 2 follow-up: the inspector counter-scales so its small detail fonts (8–9px) stay readable
@@ -14,6 +16,7 @@ import { findInspectorOpener, focusElement, restoreInspectorFocus } from './insp
 // (net = sceneScale × s = INSPECTOR_READ_TARGET), capped (×3) so the scaled panel still fits 800×560.
 const INSPECTOR_READ_TARGET = 1.6
 const INSPECTOR_SCALE_MAX = 3
+const CHAT_BUTTON_H = 20
 
 // Look & type come from the office palette (src/systems/officePalette.js → CARD), whose rules test
 // keeps the text readable. Status text is ink on purpose (palette rule R4): no STATUS_COLORS value
@@ -130,7 +133,10 @@ export default function AgentInspector() {
   }
 
   // Panel dimensions — expand for metadata and activity rows
-  const W = INSPECTOR_CARD_W, H = contentBottomY + 16
+  const canOpenChat = isRunningAgentId(selectedAgent)
+  const chatY = contentBottomY + 10
+  const chat = () => { clearSelectedAgent(); openChat(selectedAgent) }
+  const W = INSPECTOR_CARD_W, H = canOpenChat ? chatY + CHAT_BUTTON_H + 10 : contentBottomY + 16
   // POINT 2: scale the whole popover by `s` so its text stays readable when the office is small.
   // REV-01: placed above the agent and clamped (SCALED footprint) inside the live viewBox — the full
   // 800×560 office or a panel crop — shrinking `s` only if the card could not fit there at all.
@@ -247,6 +253,18 @@ export default function AgentInspector() {
                 </g>
               )
             })}
+          </g>
+        )}
+
+        {canOpenChat && (
+          <g role="button" tabIndex={0} aria-label={`${t('officeChat.open')} · ${name}`} data-chat-open onClick={chat}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) chat() } }}
+            style={{ cursor: 'pointer' }}>
+            <rect x={10} y={chatY} width={W - 20} height={CHAT_BUTTON_H} rx={cornerR}
+              fill={CARD.ink} />
+            <text x={W / 2} y={chatY + 13.5} fontSize={CARD.type.row} fontFamily={CARD.font} fontWeight="600" fill={CARD.paper} textAnchor="middle">
+              {t('officeChat.open')}
+            </text>
           </g>
         )}
       </g>

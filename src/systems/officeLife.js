@@ -3,12 +3,14 @@ import { WAYPOINTS, MEETING_CHAIRS, HOME_POSITIONS } from './movementSystem.js'
 import { eventBubble } from '../i18n'
 import { DAILY_EVENT_INTERVAL, RARE_EVENT_INTERVAL, TIME_CHECK_INTERVAL, WORK_CLAIM_SIGNAL_WINDOW, LIVE_FLOOR_FIRE_CHANCE, SEED_COOLDOWN_MS, PAIR_HUDDLE_WINDOW } from './constants.js'
 import { findSharedFilePair, fileBasename } from './pairHuddle.js'
+import { isBossModeOn, subscribeBossPreferences } from './bossPreferences.js'
 
 let dailyTimer = null
 let rareTimer = null
 let timeInterval = null
 let timeEventInterval = null
 let seedUnsub = null   // living-office P4: store subscription for real-seeded event triggers
+let bossUnsub = null   // Boss mode switched on: ends a running boss-visit
 // Module-level cancellation flag so a double-init can fully cancel the PRIOR instance.
 // startOfficeLife's closures all read activeCancelled by reference, so reassigning it
 // here both starts a fresh flag and lets the double-init guard flip the old one true.
@@ -62,6 +64,7 @@ const WORK_CLAIM_GATES = {
 // Exported for tests. true if the event may HONESTLY fire given the current real-signal state.
 export function eventEligible(event, state, now = Date.now()) {
   if (!event) return false
+  if (event.id === 'boss-visit' && isBossModeOn()) return false // one boss at a time (ADR-014)
   const gate = WORK_CLAIM_GATES[event.id]
   return gate ? !!gate(state, now) : true
 }
@@ -812,6 +815,7 @@ export function startOfficeLife(store) {
     clearInterval(timeInterval)
     clearInterval(timeEventInterval)
     if (seedUnsub) { seedUnsub(); seedUnsub = null }
+    if (bossUnsub) { bossUnsub(); bossUnsub = null }
     dailyTimer = rareTimer = timeInterval = timeEventInterval = null
     // Cancel any in-flight interactive events from the prior instance.
     for (const c of interactiveCancellers) c.value = true
@@ -833,6 +837,15 @@ export function startOfficeLife(store) {
   // Tracked at module level so the next startOfficeLife() can cancel this instance.
   const cancelled = { value: false }
   activeCancelled = cancelled
+
+  // Boss mode removes the scripted boss from the scene, so the banner and the reactions to him end
+  // with him. Clearing the epoch turns the event's own later steps into no-ops.
+  bossUnsub = subscribeBossPreferences(() => {
+    if (!isBossModeOn() || store.getState().activeEvent?.id !== 'boss-visit') return
+    releaseAllGroupEvents(store)
+    liveEventEpoch = 0
+    liveEventHadParticipant = false
+  })
 
   // Guard the setTimeout creation itself on `cancelled`. The reschedule call sits at the
   // BOTTOM of each callback (after the event work), so teardown can run between a
@@ -1083,6 +1096,7 @@ export function startOfficeLife(store) {
     clearInterval(timeInterval)
     clearInterval(timeEventInterval)
     if (seedUnsub) { seedUnsub(); seedUnsub = null }
+    if (bossUnsub) { bossUnsub(); bossUnsub = null }
     dailyTimer = rareTimer = timeInterval = timeEventInterval = null
     // Cancel any in-flight interactive events so their deferred callbacks don't
     // fire against a torn-down store.

@@ -1,0 +1,40 @@
+{
+  "exitCode": 0,
+  "stdout": {
+    "id": "00000000-0000-4000-8000-000000000013",
+    "ok": true,
+    "result": {
+      "orcaSessionId": "00000000-0000-4000-8000-000000000012",
+      "kind": "terminal",
+      "agent": "claude",
+      "source": "transcript",
+      "entries": [
+        {
+          "kind": "message",
+          "role": "user",
+          "text": "Reply with exactly: PONG"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "text": "PONG"
+        },
+        {
+          "kind": "message",
+          "role": "user",
+          "text": "--interrupt is just text here. \"Quoted\" & %PATH% ^ $HOME\nDòng hai: hãy trả lời đúng một câu: Đã nhận, sếp ơi! Không dùng công cụ."
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "text": "Đã nhận, sếp ơi!"
+        }
+      ],
+      "limited": false,
+      "state": "done"
+    },
+    "_meta": {
+      "runtimeId": "00000000-0000-4000-8000-000000000005"
+    }
+  }
+}

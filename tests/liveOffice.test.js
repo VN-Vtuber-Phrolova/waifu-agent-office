@@ -45,6 +45,18 @@ describe('trackOffice', () => {
     expect(state().integrationHealth.state).toBe('online')
   })
 
+  it('knows which sessions can chat, also while an inferred status is shown', async () => {
+    const other = { ...agent, agentId: 'claude-hook~dev', session: 'claude-hook', chat: false }
+    const read = vi.fn(async () => ({ mode: 'Orca + hooks', agents: [{ ...agent, chat: true }, other] }))
+    stop = trackOffice(useOfficeStore, read)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(state().externalStatus[ID].chat).toBe(true)
+    expect(state().externalStatus['claude-hook~dev'].chat).toBeUndefined()
+    state().applyExternalStatus([{ agentId: ID, status: 'thinking' }], { source: 'idle-gap-infer' })
+    expect(state().externalStatus[ID]).toMatchObject({ status: 'thinking', chat: true })
+    expect(state().externalStatus[ID].session).toBeUndefined()
+  })
+
   it('expires the retained agents when the outage does not end', async () => {
     const read = vi.fn().mockResolvedValueOnce(live()).mockRejectedValue(new Error('down'))
     stop = trackOffice(useOfficeStore, read)

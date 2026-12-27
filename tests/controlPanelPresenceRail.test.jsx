@@ -111,6 +111,14 @@ describe('ControlPanel - floating gear and popover', () => {
     expect(html).not.toContain('data-appearance-status')
   })
 
+  it('open: the Boss mode switch is off and sits between Character style and Language', async () => {
+    const { html } = await renderControlPanelWithMockStore()
+    expect(html).toMatch(/aria-checked="false" data-boss-switch/)
+    const at = ['data-appearance-status', 'data-boss-switch', 'aria-label="Switch language"'].map((part) => html.indexOf(part))
+    expect(at.every((index) => index > 0)).toBe(true)
+    expect(at).toEqual([...at].sort((a, b) => a - b))
+  })
+
   it('closed: badge, accessible name and live region report blocked agents and connection trouble', async () => {
     const { html } = await renderControlPanelWithMockStore({
       externalStatus: { 's1~dev': { status: 'blocked' } },
