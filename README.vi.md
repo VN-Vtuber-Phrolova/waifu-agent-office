@@ -242,11 +242,13 @@ docs/                Đặc tả, kế hoạch, quyết định và kiến trúc
 
 ## 🤝 Đóng góp
 
-Mỗi thay đổi về code phải đi kèm tài liệu: **spec**, **plan**, và **ADR** khi có quyết định đáng ghi lại. Quy tắc này áp dụng cho cả người và agent.
+Bạn có thể báo lỗi, góp ý, dịch, sửa tài liệu hoặc viết code. Không cần là thành viên của tổ chức.
 
-1. Đọc [AGENTS.md](AGENTS.md#documentation-rule-every-code-change). Agent nào cũng làm theo được.
-2. Tra cứu tài liệu tại [mục lục](docs/README.md).
-3. Mở pull request vào nhánh `dev`.
+1. Đọc [CONTRIBUTING.md](CONTRIBUTING.md) (tiếng Anh) để biết cách cài đặt, chạy test và gửi pull request đầu tiên.
+2. Mở pull request vào nhánh `dev`.
+3. Báo lỗi bảo mật theo cách riêng tư, như hướng dẫn trong [SECURITY.md](SECURITY.md) (tiếng Anh).
+
+Người bảo trì và AI agent làm theo thêm [AGENTS.md](AGENTS.md#documentation-rule-every-code-change), nơi ghi rõ thay đổi nào cần spec, plan hoặc ADR. Các tài liệu đó nằm trong [mục lục](docs/README.md).
 
 Các thay đổi qua từng phiên bản: [CHANGELOG.md](CHANGELOG.md)
 

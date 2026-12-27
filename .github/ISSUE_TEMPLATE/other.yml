@@ -1,0 +1,67 @@
+name: Docs, chore or question
+description: A documentation change, work that users do not see, or a decision that is needed first
+title: "type(area): "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please [search the existing issues](https://github.com/VN-Vtuber-Phrolova/waifu-agent-office/issues?q=is%3Aissue) first, and keep to one topic per issue.
+
+        **Title:** replace `type` and `area` with the ones you pick below, then say what is wrong or what should be possible. Example: `docs(integrations): explain how to connect an agent outside Orca`.
+
+        **This page is public.** Do not paste tokens, API keys, passwords, or paths that show your name.
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      description: Use the same word in the title. A maintainer adds the type label.
+      options:
+        - "docs: only documentation changes"
+        - "chore: CI, build, dependencies or cleanup that users do not see"
+        - "question: a decision or an answer is needed before any work"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Pick the closest one and use the same word in the title. A maintainer adds the area label.
+      options:
+        - "office: the office scene, characters, themes, panels and Boss mode"
+        - "desktop: the Tauri app, tray, installer and window"
+        - "languages: translations, fonts, text direction and locale"
+        - "integrations: hooks, status API and support for each agent tool"
+        - "tooling: CI, scripts, tests and repository rules"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is wrong, missing or not decided?
+    validations:
+      required: true
+  - type: textarea
+    id: what-to-do
+    attributes:
+      label: What to do
+      description: What should change, or what has to be answered?
+    validations:
+      required: true
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      description: How can someone tell that this is finished?
+    validations:
+      required: true
+  - type: textarea
+    id: not-included
+    attributes:
+      label: Not included
+      description: Optional. What should this issue leave out?
+  - type: textarea
+    id: depends-on
+    attributes:
+      label: Depends on
+      description: "Optional. Issues that must be finished first, such as #12."

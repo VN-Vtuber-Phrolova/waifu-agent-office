@@ -1,23 +1,43 @@
-## Summary
+<!-- New here? CONTRIBUTING.md explains the steps. Open this pull request against dev. -->
 
-<!-- What does this PR do? 1-3 bullet points. -->
+## What and why
 
-## Classification
+<!-- What does this change, and what problem does it solve? A few sentences are enough. -->
 
-- [ ] tiny-fix (typo, rename, config)
-- [ ] quick-win (1-2 modules, clear scope)
-- [ ] feature (new workflow / skill / capability)
-- [ ] hotfix (urgent fix for broken behavior)
-- [ ] architecture-change (cross-module structural change)
+Closes #
 
-## Evidence
+<!-- Put the issue number after the #. No issue? Delete the line above. -->
 
-<!-- Paste terminal output, test results, or diff excerpts that prove correctness. -->
-<!-- No evidence = no merge. -->
+## How it was tested
+
+<!-- Required. List the commands you ran and paste the end of their output, or the steps you did by hand. -->
+<!-- If you could not run something, say so. A pull request without evidence is not merged. -->
+
+## Screenshots
+
+<!-- For visible changes: before and after. Otherwise delete this section. -->
 
 ## Checklist
 
-- [ ] `validate.sh` passes locally
-- [ ] No new files added to root unless absolutely necessary
-- [ ] All internal markdown links resolve correctly
-- [ ] CHANGELOG.md updated (for feature / architecture-change)
+- [ ] The pull request targets `dev` and does one thing.
+- [ ] I ran `npm run build` and `npm test`, or this only changes documents.
+- [ ] I added or updated a test for changed behavior, or said above why not.
+- [ ] I updated any document this change makes wrong.
+- [ ] I read the whole diff, and it has no secrets, private data or unrelated changes.
+
+---
+
+## For maintainers
+
+<!-- Outside contributors: leave this part empty. The maintainer who takes the pull request fills it in. -->
+
+**Classification:** <!-- tiny-fix, quick-win, feature, hotfix or architecture-change -->
+
+**Records** (see the Documentation Rule in AGENTS.md; write "not needed" and why if one does not apply)
+
+- Spec:
+- Plan:
+- ADR:
+
+- [ ] `.agentcortex/bin/validate.sh` shows no new failure.
+- [ ] `CHANGELOG.md` is updated if users will notice the change.

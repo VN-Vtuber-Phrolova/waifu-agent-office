@@ -242,11 +242,13 @@ docs/                Specs, plans, decisions and architecture
 
 ## 🤝 Contributing
 
-Every code change comes with its documentation: a **spec**, a **plan**, and an **ADR** when there is a decision worth recording. This applies to people and to AI agents.
+Bug reports, ideas, translations, docs and code are welcome, and you do not need to be in the organization.
 
-1. Read [AGENTS.md](AGENTS.md#documentation-rule-every-code-change), which any agent can follow.
-2. Find your way around with the [documentation index](docs/README.md).
-3. Open a pull request against `dev`.
+1. Read [CONTRIBUTING.md](CONTRIBUTING.md). It covers setup, tests and your first pull request.
+2. Open pull requests against `dev`.
+3. Report security problems in private, as [SECURITY.md](SECURITY.md) explains.
+
+Maintainers and AI agents also follow [AGENTS.md](AGENTS.md#documentation-rule-every-code-change), which says which spec, plan or ADR a change needs. The [documentation index](docs/README.md) lists them.
 
 What changed and when: [CHANGELOG.md](CHANGELOG.md)
 
