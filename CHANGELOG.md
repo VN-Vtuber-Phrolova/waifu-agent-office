@@ -9,6 +9,8 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com).
 
 ### Added
 
+- **Windows installer.** `npm run build:installer` builds one setup file that needs no administrator
+  rights and closes a running office before an upgrade.
 - **The Tauri window stays in the tray.** Closing it hides it. Click the tray icon or start the app
   again to bring it back, or choose Quit in the icon's menu. Position and size are remembered.
 
