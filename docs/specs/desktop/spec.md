@@ -10,6 +10,10 @@ Target Windows 11 x64 first. An operator installs the office, opens it from Star
 4. Existing file-based producers continue working. A user can explicitly enable HTTP compatibility on loopback port 5174. Show port conflicts and offer retry or file-only mode. Never terminate another process. Document setup for existing hooks that require Node separately.
 5. Persist settings in per-user app data using atomic replacement. Offer explicit settings import via a versioned export from the web UI. Validate before replacing, back up first and recover from corrupt settings. Never import secrets or copy session transcripts. Uninstall leaves agent-owned files untouched.
 
+## Progress
+
+Scenario 3 is implemented, see [the plan](../../plans/desktop-tray-lifecycle.md), except for these parts. After sleep, a window that stayed open can show the old agents until the next poll, at most three seconds plus one read. There is no port to release, because HTTP compatibility does not exist yet. Restoring on a disconnected monitor relies on the window-state plugin and was not tested.
+
 ## Boundaries and release checks
 
 Rust owns filesystem access, session normalization, lifecycle and optional HTTP. The UI receives sanitized snapshots and events through narrowly scoped IPC. No arbitrary path, shell or remote navigation capability. Treat labels as text. Keep compatibility writes authenticated, bound request sizes and reject untrusted origins. Redact local paths and payloads from logs.

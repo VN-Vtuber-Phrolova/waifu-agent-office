@@ -32,6 +32,7 @@ This page describes the code at commit `7549e44`. Where another document disagre
 | Reader, [`scripts/live-office.mjs`](../../scripts/live-office.mjs) | `readOffice()` reads Orca and the status files. `snapshot()` merges them into one list of working sessions. |
 | Edge window, [`scripts/office-window.mjs`](../../scripts/office-window.mjs) | Opens the built page in Edge and answers its `/live` request from the reader. It opens no network port. |
 | Tauri window, [`src-tauri/src/main.rs`](../../src-tauri/src/main.rs) | Runs the Rust port of the reader, [`office.rs`](../../src-tauri/src/office.rs), through the `office_snapshot` command. No Node process. |
+| Tauri lifecycle, [`src-tauri/src/lifecycle.rs`](../../src-tauri/src/lifecycle.rs) | Tray icon, close to tray, one window for every launch, saved position and size. |
 | Desktop transport, [`src/transport/liveOffice.js`](../../src/transport/liveOffice.js) | Polls the reader, adds display names and sends the full list to the store. |
 | Names, [`src/transport/agentNames.mjs`](../../src/transport/agentNames.mjs) | Gives each session a name that stays the same while the window is open. |
 
@@ -95,6 +96,7 @@ The desktop reader also merges two sources, Orca and status files, but that merg
 Interactive version: [desktop-session.html](diagrams/desktop-session.html). Source: [desktop-session.json](diagrams/desktop-session.json).
 
 - The three-second wait starts after the previous read finishes, so a slow Orca call delays the next poll (`trackOffice` in [`liveOffice.js`](../../src/transport/liveOffice.js)).
+- While the window is in the tray, the page is hidden and WebView2 slows its timers. Showing the window reads at once.
 - The diagram shows the read step once. Every poll reads both sources again.
 - If the read fails, the list is empty, the room clears and the window title says `Unavailable`.
 
@@ -109,7 +111,7 @@ Interactive version: [desktop-session.html](diagrams/desktop-session.html). Sour
 | Character look per vendor | [`Chibi.jsx`](../../src/components/Chibi.jsx), [`CharacterBody.jsx`](../../src/components/CharacterBody.jsx), [`public/skins/`](../../public/skins) | Open the office |
 | Display names | [`src/config/agentNames.example.json`](../../src/config/agentNames.example.json) | `npm run build:desktop`, then open the office |
 | A server route | [`server.mjs`](../../server.mjs) and [`vite.config.mjs`](../../vite.config.mjs), which repeats the routes for development | `npm test` |
-| The desktop windows | [`office-window.mjs`](../../scripts/office-window.mjs), [`main.rs`](../../src-tauri/src/main.rs) | `node scripts/office-window.mjs --test` after a build |
+| The desktop windows | [`office-window.mjs`](../../scripts/office-window.mjs), [`main.rs`](../../src-tauri/src/main.rs), [`lifecycle.rs`](../../src-tauri/src/lifecycle.rs) | `node scripts/office-window.mjs --test` and `node scripts/desktop-lifecycle.mjs <exe>` after a build |
 
 ## Known limits
 
