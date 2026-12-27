@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/VN-Vtuber-Phrolova/waifu-agent-office/security/policy
+    about: Do not open a public issue. Read how to report it in private.
+  - name: Issue titles and labels
+    url: https://github.com/VN-Vtuber-Phrolova/waifu-agent-office/blob/dev/AGENTS.md#issue-titles-and-labels
+    about: How issues are named and labelled in this repository.

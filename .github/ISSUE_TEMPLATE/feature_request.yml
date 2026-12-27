@@ -1,0 +1,58 @@
+name: Feature request
+description: Something new, or a change in how Waifu Agent Office behaves
+title: "feat(area): "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the idea. Please [search the existing issues](https://github.com/VN-Vtuber-Phrolova/waifu-agent-office/issues?q=is%3Aissue) first, and ask for one thing per issue.
+
+        **Title:** replace `area` with the area you pick below, then say what someone can do afterwards. Example: `feat(languages): use the whole office in Vietnamese`.
+
+        **This page is public.** Do not paste tokens, API keys, passwords, or paths that show your name.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Pick the closest one and use the same word in the title. A maintainer adds the area label.
+      options:
+        - "office: the office scene, characters, themes, panels and Boss mode"
+        - "desktop: the Tauri app, tray, installer and window"
+        - "languages: translations, fonts, text direction and locale"
+        - "integrations: hooks, status API and support for each agent tool"
+        - "tooling: CI, scripts, tests and repository rules"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What can you not do today, or what is hard to do?
+    validations:
+      required: true
+  - type: textarea
+    id: what-to-do
+    attributes:
+      label: What to do
+      description: What should change? A rough idea is enough.
+    validations:
+      required: true
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      description: How can someone check that it works?
+      placeholder: "- I can pick Vietnamese in the settings and every label changes."
+    validations:
+      required: true
+  - type: textarea
+    id: not-included
+    attributes:
+      label: Not included
+      description: Optional. What should this issue leave out?
+  - type: textarea
+    id: depends-on
+    attributes:
+      label: Depends on
+      description: "Optional. Issues that must be finished first, such as #12."

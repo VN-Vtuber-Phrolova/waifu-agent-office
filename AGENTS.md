@@ -89,7 +89,46 @@ Write these records **before the first code edit** and commit them in the same P
 - `quick-win` needs all of these too; a few lines each is enough. This overrides "No formal Spec required" in `engineering_guardrails.md §10.4`.
 - `hotfix`: the fix may come first, but the records land in the same PR.
 - `tiny-fix` and docs-only changes need no spec, plan or ADR.
+- Outside contributors do not have to write these records. The maintainer who takes the PR makes sure they land with it.
 - Reviewers treat a code change with a missing record as a high-priority finding.
+
+## Issue titles and labels
+
+Anyone must be able to tell from an issue what is wrong and what has to be done. People and agents both follow this.
+
+**Title:** `type(area): what is wrong, or what should be possible`, about 70 characters.
+
+| Type | Use it when | Type label |
+|---|---|---|
+| `bug` | Something that should work does not | `bug` |
+| `feat` | Something new, or a change in behavior | `enhancement` |
+| `docs` | Only documentation changes | `documentation` |
+| `chore` | CI, build, dependencies or cleanup that users do not see | `chore` |
+| `question` | A decision or an answer is needed before any work | `question` |
+
+| Area | Covers | Area label |
+|---|---|---|
+| `office` | The office scene, characters, themes, panels and Boss mode | `area: office` |
+| `desktop` | The Tauri app, tray, installer and window | `area: desktop` |
+| `languages` | Translations, fonts, text direction and locale | `area: languages` |
+| `integrations` | Hooks, status API and support for each agent tool | `area: integrations` |
+| `tooling` | CI, scripts, tests and repository rules | `area: tooling` |
+
+- **Labels:** exactly one type label, matching the type in the title, and at least one area label. The title names the main area. Do not invent types, areas or labels.
+- **Only when true:** `epic` (tracks several issues), `blocked` (waits for another issue, named in the body), `needs info` (waits for the reporter), `priority: high` (data loss, security, or the app does not start), `good first issue` (small and clear for a newcomer), `help wanted` (outside help is welcome), `accessibility` (a barrier for people with disabilities), `ui` (changes what users see), `duplicate` (already reported, link it), `invalid` (not a problem in this project), `wontfix` (will not be done, say why).
+- **Bug body:** `Problem`, `Steps to reproduce`, `Expected`, `Environment`, `Done when`.
+- **Every other body:** `Problem`, `What to do`, `Done when`. `Not included` and `Depends on` are optional.
+- **Good title:** a bug names what goes wrong and where. A feature names what someone can do afterwards.
+
+| Bad | Good |
+|---|---|
+| Fix bug | `bug(office): characters disappear when Orca answers slowly` |
+| Improve UI | `feat(office): choose a theme from the settings panel` |
+| Languages | `feat(languages): use the whole office in Vietnamese` |
+
+- **Before opening:** search open and closed issues. If one covers it, comment there instead.
+- **One problem per issue:** split separate problems into separate issues. Use an `epic` parent that lists them when they belong together.
+- **PRs and commits keep Conventional Commits:** a `bug(desktop)` issue is closed by a `fix(desktop)` PR.
 
 ## Agentic OS Runtime v1 (Antigravity Contract)
 

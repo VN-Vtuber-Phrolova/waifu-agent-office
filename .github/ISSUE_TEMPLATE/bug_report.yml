@@ -1,0 +1,70 @@
+name: Bug report
+description: Something in Waifu Agent Office that should work does not
+title: "bug(area): "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. Please [search the existing issues](https://github.com/VN-Vtuber-Phrolova/waifu-agent-office/issues?q=is%3Aissue) first, and report one problem per issue.
+
+        **Title:** replace `area` with the area you pick below, then say what goes wrong and where. Example: `bug(office): characters disappear when Orca answers slowly`.
+
+        **This page is public.** Do not paste tokens, API keys, passwords, or paths that show your name. Report a security problem through the [security policy](https://github.com/VN-Vtuber-Phrolova/waifu-agent-office/security/policy) instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Pick the closest one and use the same word in the title. A maintainer adds the area label.
+      options:
+        - "office: the office scene, characters, themes, panels and Boss mode"
+        - "desktop: the Tauri app, tray, installer and window"
+        - "languages: translations, fonts, text direction and locale"
+        - "integrations: hooks, status API and support for each agent tool"
+        - "tooling: CI, scripts, tests and repository rules"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What goes wrong, and where? Add the error text or a screenshot if you have one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The shortest list of steps that shows the problem. Say so if it only happens sometimes.
+      placeholder: |
+        1. Open the office with ...
+        2. Start an agent in ...
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: What should happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Fill in what you know. Remove tokens and private paths. `git rev-parse --short HEAD` prints the commit.
+      value: |
+        - Web version or Windows app (Office-Live.cmd or the Tauri app):
+        - Operating system and version:
+        - Browser and version:
+        - Agent tool and version (Claude Code, Codex, Orca or another):
+        - Office version or commit:
+    validations:
+      required: true
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      description: Optional. How can someone check that the bug is fixed? A maintainer fills this in if you leave it empty.
+      placeholder: "- The character stays in the room while its agent is working."
