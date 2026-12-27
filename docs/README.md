@@ -24,6 +24,7 @@ Start here before you change code. The rule that says which documents a change n
 | Live desktop roster and Rust reader | [spec](specs/live-office.md) | [plan](plans/rust-desktop-and-barless-office.md) | [ADR-013](adr/ADR-013-rust-desktop-reader.md) |
 | Windows desktop app | [spec](specs/desktop/spec.md) | [plan](specs/desktop/plan.md) | |
 | Tray, single instance and window restore | [spec](specs/desktop/spec.md), scenario 3 | [plan](plans/desktop-tray-lifecycle.md) | |
+| Windows installer | [spec](specs/desktop/spec.md), scenario 1 | [plan](plans/desktop-installer.md) | |
 
 Specs named `avo-*` and most others in `specs/` describe features inherited from upstream. They still explain live code, so they stay. Shipped specs are history; trust the code where they differ.
 

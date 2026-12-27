@@ -46,7 +46,21 @@ pub fn setup(app: &App) {
     if let Err(error) = add_tray(app) {
         eprintln!("tray icon unavailable, closing the window will quit: {error}");
     }
-    show(app.handle());
+    on_launch(app.handle(), &std::env::args().collect::<Vec<_>>());
+}
+
+/// Runs in the first copy, for its own launch and for every later one.
+/// The installer launches the app with `--quit` to close it before replacing its files.
+pub fn on_launch(app: &AppHandle, args: &[String]) {
+    if wants_quit(args) {
+        app.exit(0);
+    } else {
+        show(app);
+    }
+}
+
+fn wants_quit(args: &[String]) -> bool {
+    args.iter().skip(1).any(|arg| arg == "--quit")
 }
 
 fn add_tray(app: &App) -> tauri::Result<()> {
@@ -79,7 +93,7 @@ fn add_tray(app: &App) -> tauri::Result<()> {
     Ok(())
 }
 
-pub fn show(app: &AppHandle) {
+fn show(app: &AppHandle) {
     let Some(window) = app.get_webview_window(WINDOW) else { return };
     let page: &Webview = window.as_ref();
     let shown = page
@@ -159,6 +173,16 @@ mod tests {
         assert_eq!(on_close(false, true), Close::Quit);
         assert_eq!(on_close(true, false), Close::Explain);
         assert_eq!(on_close(true, true), Close::Hide);
+    }
+
+    #[test]
+    fn only_the_exact_option_quits() {
+        let args = |rest: &[&str]| [&["office.exe"], rest].concat().iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert!(wants_quit(&args(&["--quit"])));
+        assert!(!wants_quit(&args(&[])));
+        assert!(!wants_quit(&args(&["--quit-later"])));
+        assert!(!wants_quit(&["--quit".to_string()]), "the program path is not an option");
+        assert!(!wants_quit(&[]));
     }
 
     #[test]

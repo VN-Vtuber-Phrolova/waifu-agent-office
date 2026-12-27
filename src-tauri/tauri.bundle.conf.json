@@ -1,0 +1,18 @@
+{
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico"],
+    "category": "DeveloperTool",
+    "shortDescription": "Shows your running coding agents as characters in an office",
+    "homepage": "https://github.com/VN-Vtuber-Phrolova/waifu-agent-office",
+    "resources": {
+      "../LICENSE": "LICENSE.txt",
+      "THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
+    },
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": { "installMode": "currentUser", "installerIcon": "icons/icon.ico", "installerHooks": "installer-hooks.nsh" }
+    }
+  }
+}

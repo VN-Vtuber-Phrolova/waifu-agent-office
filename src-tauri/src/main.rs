@@ -11,7 +11,7 @@ async fn office_snapshot() -> Result<String, ()> {
 fn main() {
     tauri::Builder::default()
         // Must stay first: a second launch hands over here before anything else starts.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| lifecycle::show(app)))
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| lifecycle::on_launch(app, &args)))
         .plugin(tauri_plugin_window_state::Builder::new().with_state_flags(lifecycle::saved_state()).build())
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![office_snapshot])

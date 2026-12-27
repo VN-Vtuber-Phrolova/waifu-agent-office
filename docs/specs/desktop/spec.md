@@ -14,6 +14,8 @@ Target Windows 11 x64 first. An operator installs the office, opens it from Star
 
 Scenario 3 is implemented, see [the plan](../../plans/desktop-tray-lifecycle.md), except for these parts. After sleep, a window that stayed open can show the old agents until the next poll, at most three seconds plus one read. There is no port to release, because HTTP compatibility does not exist yet. Restoring on a disconnected monitor relies on the window-state plugin and was not tested.
 
+The installer exists, see [its plan](../../plans/desktop-installer.md). A first install needs a network only when WebView2 is missing. Not done from the release checks below: the performance targets, 150% DPI and a clean machine.
+
 ## Boundaries and release checks
 
 Rust owns filesystem access, session normalization, lifecycle and optional HTTP. The UI receives sanitized snapshots and events through narrowly scoped IPC. No arbitrary path, shell or remote navigation capability. Treat labels as text. Keep compatibility writes authenticated, bound request sizes and reject untrusted origins. Redact local paths and payloads from logs.
