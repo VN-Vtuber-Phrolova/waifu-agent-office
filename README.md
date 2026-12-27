@@ -10,6 +10,7 @@
 Every running agent becomes a chibi character in a small office. When it finishes, it leaves the room.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)](LICENSE)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-ff69b4?style=for-the-badge)](#-contributing)
 [![Platform: Windows](https://img.shields.io/badge/Windows-desktop-0078D4?style=for-the-badge)](#-quick-start)
 [![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
@@ -19,9 +20,9 @@ Every running agent becomes a chibi character in a small office. When it finishe
 
 [Quick start](#-quick-start) · [How it works](#-how-it-works) · [Connect an agent](#-connect-an-agent) · [Troubleshooting](#-troubleshooting) · [Contributing](#-contributing)
 
-<img src="docs/design/office-live.png" width="860" alt="Office Live with Casey on Claude, and Blair and Drew on Codex">
+<img src="docs/assets/office-live-demo.gif" width="860" alt="Agents appear in the office when they start working, and one leaves when it finishes">
 
-<sub>Office Live on Windows, with three simulated sessions.</sub>
+<sub>The real office view, with three simulated sessions.</sub>
 
 </div>
 
