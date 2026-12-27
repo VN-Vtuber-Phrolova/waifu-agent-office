@@ -10,6 +10,7 @@
 Mỗi agent đang chạy là một nhân vật chibi trong văn phòng nhỏ. Làm xong việc, nhân vật rời phòng.
 
 [![Giấy phép: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)](LICENSE)
+[![Chào đón PR](https://img.shields.io/badge/PRs-welcome-ff69b4?style=for-the-badge)](#-đóng-góp)
 [![Nền tảng: Windows](https://img.shields.io/badge/Windows-desktop-0078D4?style=for-the-badge)](#-bắt-đầu-nhanh)
 [![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
@@ -19,9 +20,9 @@ Mỗi agent đang chạy là một nhân vật chibi trong văn phòng nhỏ. L�
 
 [Bắt đầu nhanh](#-bắt-đầu-nhanh) · [Cách hoạt động](#-cách-hoạt-động) · [Kết nối agent](#-kết-nối-agent) · [Xử lý sự cố](#-xử-lý-sự-cố) · [Đóng góp](#-đóng-góp)
 
-<img src="docs/design/office-live.png" width="860" alt="Office Live với Casey dùng Claude, Blair và Drew dùng Codex">
+<img src="docs/assets/office-live-demo.gif" width="860" alt="Agent xuất hiện trong văn phòng khi bắt đầu làm việc, và rời đi khi xong việc">
 
-<sub>Office Live trên Windows, với ba phiên mô phỏng.</sub>
+<sub>Giao diện thật của văn phòng, với ba phiên mô phỏng.</sub>
 
 </div>
 
