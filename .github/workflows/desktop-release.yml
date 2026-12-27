@@ -1,0 +1,58 @@
+name: Desktop release
+# Started by hand only. It creates a draft; a person reads it, tries the installer and publishes.
+# Optional secrets for signing: WINDOWS_CERTIFICATE (a .pfx file in base64) and
+# WINDOWS_CERTIFICATE_PASSWORD. Without them the installer is unsigned and the draft says so.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: desktop-release
+jobs:
+  draft:
+    if: ${{ github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main' }}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Import the signing certificate
+        shell: pwsh
+        env:
+          CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          if (!$env:CERTIFICATE) { Write-Output '::warning::No certificate. The installer will be unsigned.'; exit 0 }
+          $file = Join-Path $env:RUNNER_TEMP 'signing.pfx'
+          [IO.File]::WriteAllBytes($file, [Convert]::FromBase64String($env:CERTIFICATE))
+          try {
+            $password = ConvertTo-SecureString $env:CERTIFICATE_PASSWORD -AsPlainText -Force
+            $certificate = Import-PfxCertificate -FilePath $file -CertStoreLocation Cert:\CurrentUser\My -Password $password
+            "WINDOWS_CERTIFICATE_THUMBPRINT=$($certificate.Thumbprint)" >> $env:GITHUB_ENV
+          } finally { Remove-Item $file }
+      - run: npm run build:installer
+      - name: Check, name and publish the draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $built = @(Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe)
+          if ($built.Count -ne 1) { throw "Expected one installer, found $($built.Count)" }
+          node scripts/desktop-installer-check.mjs $built[0].FullName
+          $signature = Get-AuthenticodeSignature $built[0]
+          if ($env:WINDOWS_CERTIFICATE_THUMBPRINT -and $signature.Status -ne 'Valid') { throw "Bad signature: $($signature.StatusMessage)" }
+          $version = [regex]::Match((Get-Content -Raw src-tauri/Cargo.toml), '(?m)^version = "([^"]+)"').Groups[1].Value
+          $file = "waifu-agent-office_${version}_x64-setup.exe"
+          Copy-Item $built[0] $file
+          $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
+          $trust = if ($signature.Status -eq 'Valid') { "Signed by: $($signature.SignerCertificate.Subject)" }
+            else { 'This installer is **not signed**. Windows SmartScreen will warn about it, and Smart App Control blocks it. Compare the SHA-256 below before you run it.' }
+          "Windows 11 x64. Installs for the current user, no administrator rights needed.`n`n$trust`n`nSHA-256: ``$hash``" | Set-Content notes.md
+          gh release create "desktop-v$version" $file --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --draft --prerelease --title "Waifu Agent Office $version for Windows" --notes-file notes.md
