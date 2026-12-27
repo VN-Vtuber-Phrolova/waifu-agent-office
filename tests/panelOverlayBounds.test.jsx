@@ -36,7 +36,7 @@ const { shouldFlipBubbleBelow, computeEdgeShift, isSpeakerOnScreen } = await imp
 const { MEETING_CHAIRS } = await import('../src/systems/movementSystem.js')
 const storeModule = await import('../src/systems/store')
 const { default: AgentInspector } = await import('../src/components/AgentInspector.jsx')
-const { default: AgentCharacter } = await import('../src/components/AgentCharacter.jsx')
+const { default: AgentCharacter, shouldFlipNameTagBelow } = await import('../src/components/AgentCharacter.jsx')
 
 // Verbatim from AgentInspector.jsx before this change (1ed0e8f) — the default-office reference.
 function legacyPlacement(anchor, W, H, s) {
@@ -391,5 +391,33 @@ describe('orphan guard — adversarial anchors (test phase)', () => {
     // One unit outside: neither.
     expect(flip(b.minX + b.w + 1, 180, b)).toBe(false)
     expect(computeEdgeShift({ boxW: 150, absX: b.minX + b.w + 1, sceneMinX: b.minX, sceneW: b.w })).toBe(0)
+  })
+})
+
+describe('shouldFlipNameTagBelow — top-edge and entrance-gate agents never clip their name label (#35)', () => {
+  it('flips the name tag below when an agent stands high near the entrance gate', () => {
+    expect(shouldFlipNameTagBelow({ posX: 100, posY: 60, labelScale: 1 })).toBe(true)
+    expect(shouldFlipNameTagBelow({ posX: 100, posY: 80, labelScale: 1.5 })).toBe(true)
+    expect(shouldFlipNameTagBelow({ posX: 100, posY: 264, labelScale: 1 })).toBe(false)
+  })
+
+  it('renders the flipped below-feet name tag transform when gate stands near the top wall', () => {
+    const base = storeModule.__realStore.getState()
+    fakeState = {
+      ...base,
+      sceneBounds: FULL,
+      sceneScale: 1,
+      agents: {
+        ...base.agents,
+        gate: { ...base.agents.gate, status: 'working', position: { x: 100, y: 60 }, bubble: null },
+      },
+      externalStatus: {
+        ...base.externalStatus,
+        gate: { status: 'working', task: 'Bash', label: 'gate' },
+      },
+    }
+    const html = renderToStaticMarkup(<AgentCharacter agent={{ id: 'gate', color: '#888' }} />)
+    expect(html).toContain('translate(0, 34) scale(1)')
+    expect(html).not.toContain('translate(0, -48)')
   })
 })

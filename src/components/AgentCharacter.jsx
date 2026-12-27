@@ -772,6 +772,26 @@ export function computeLabelScale(sceneScale, max = LABEL_SCALE_MAX) {
   return Math.min(max, 1 / Math.min(sceneScale, 1))
 }
 
+// Issue #35: the above-the-head name pill has projected top posY - 48 - 14 * labelScale.
+// When an agent stands near the top entrance gate (or top edge of a panel crop), flip the
+// name tag below the sprite so the top border of the office never cuts it off.
+export function shouldFlipNameTagBelow({ posX, posY, labelScale = 1, sceneMinX = 0, sceneMinY = 0, sceneW = 800 }) {
+  if (!Number.isFinite(posX) || posX < sceneMinX || posX > sceneMinX + sceneW) return false
+  if (!Number.isFinite(posY) || !(posY >= sceneMinY)) return false
+  const tagTopAbove = posY - 48 - 14 * labelScale
+  return tagTopAbove < sceneMinY + 12
+}
+
+export function computeNameTagShift({ absX, scale = 1, sceneMinX = 0, sceneW = 800, halfW = 42, edgePad = 4 }) {
+  if (!Number.isFinite(absX) || !Number.isFinite(scale) || scale <= 0) return 0
+  const minShift = (sceneMinX + edgePad - absX) / scale + halfW
+  const maxShift = (sceneMinX + sceneW - edgePad - absX) / scale - halfW
+  if (minShift > maxShift) return (minShift + maxShift) / 2
+  if (0 < minShift) return minShift
+  if (0 > maxShift) return maxShift
+  return 0
+}
+
 // ═══ AGENT CHARACTER WITH RAF-BASED MOVEMENT ═══
 
 function AgentCharacter({ agent }) {
@@ -1786,8 +1806,13 @@ function AgentCharacter({ agent }) {
           scale-the-whole-group) so a counter-scaled label gets bigger without floating upward into
           the agent above it — that float was what made adjacent active agents' tags collide. At
           labelScale 1 (office ≥ native) this is byte-identical to the prior `scale(1/1.35)`. */}
+      {(() => {
+        const below = shouldFlipBubbleBelow({ posX: pos.x, posY: pos.y, labelScale, sceneMinX, sceneMinY, sceneW })
+        const flipNameBelow = shouldFlipNameTagBelow({ posX: pos.x, posY: pos.y, labelScale, sceneMinX, sceneMinY, sceneW })
+        const nameShift = computeNameTagShift({ absX: pos.x, scale: labelScale, sceneMinX, sceneW })
+        return (
       <g transform={`scale(${1 / CHAR_SCALE})`}>
-        <g transform={`translate(0, -48) scale(${labelScale})`}>
+        <g transform={`translate(${nameShift}, ${flipNameBelow ? (below ? 34 : 18) : -48}) scale(${labelScale})`}>
           {/* Always-on two-line tag: tool + role, then what that role does. */}
           <rect x={-42} y={-14} width={84} height={22} rx={7} fill="#fff" opacity="0.95" stroke={tagFill} strokeWidth="1.5" />
           <text x={0} y={-5} textAnchor="middle" fontSize="8" fontWeight="700" fill="#1F3A5F" fontFamily="'Segoe UI', sans-serif">{who.title}</text>
@@ -1812,7 +1837,6 @@ function AgentCharacter({ agent }) {
             crop's top — REV-02) we anchor it just below the agent (+6) and flip the tail up so the
             whole bubble stays inside the scene. Rule + orphan guard: shouldFlipBubbleBelow. */}
         {(() => {
-          const below = shouldFlipBubbleBelow({ posX: pos.x, posY: pos.y, labelScale, sceneMinX, sceneMinY, sceneW })
           // AVO-158: a live poke quip momentarily PREEMPTS the ambient bubble (reuses the same
           // slot → no overlap, inherits edge-clamping). When a quip is showing, mark the group
           // as a polite live region so the acknowledge is announced once (reaction bob is
@@ -1826,7 +1850,7 @@ function AgentCharacter({ agent }) {
             && !BLOCKED_FAMILY.has(state.status)
           const bubbleMsg = offScreenSpeaker ? null : (pokeQuip || (bubbleVisible ? state.bubble : null))
           return (
-            <g transform={`translate(0, ${below ? 6 : -68}) scale(${labelScale})`}
+            <g transform={`translate(0, ${below ? (6) : -68}) scale(${labelScale})`}
               role={pokeQuip ? 'status' : undefined}
               aria-live={pokeQuip ? 'polite' : undefined}
               aria-atomic={pokeQuip ? 'true' : undefined}>
@@ -1851,6 +1875,8 @@ function AgentCharacter({ agent }) {
             prop-icon + bubble carry the action in-world; the exact tool is shown in the
             AgentInspector (click-to-inspect) instead. */}
       </g>
+        )
+      })()}
     </g>
   )
 }
