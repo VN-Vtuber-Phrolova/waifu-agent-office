@@ -71,7 +71,25 @@ When reviewing PRs or changed files, prioritize actionable defects over style co
 - Check scope discipline: changed files should match the issue/spec/PR description, with unrelated refactors called out.
 - Prefer file/line-specific comments that describe the failure mode and a concrete fix.
 - Do not request broad rewrites, formatting churn, or speculative abstractions unless they prevent a real defect.
+- CI runs only when a change can affect what it checks: every workflow needs `paths` or `branches` filters, and heavy jobs skip drafts. Flag a workflow that runs on every PR.
 - For governance/docs changes, check that canonical paths are used and tool-specific adapters point back to shared rules instead of duplicating them.
+
+## Documentation Rule (every code change)
+
+Write these records **before the first code edit** and commit them in the same PR as the code, so the next agent, whatever its harness, can see why the code looks the way it does.
+
+| Record | Path | Must contain |
+|---|---|---|
+| Spec | `docs/specs/<feature>.md` | Goal, acceptance criteria, non-goals. Extend the existing spec if one covers the area. |
+| Plan | `docs/plans/<feature>.md` | Target files, ordered steps, tests, risks, rollback, and an `ADR:` line. |
+| ADR | `docs/adr/ADR-<NNN>-<name>.md` | Context, decision, rejected alternatives, consequences. Required when a choice had a real alternative and affects more than one module or is costly to reverse. Otherwise the plan says `ADR: none, <reason>`. |
+| Docs | README, `docs/INTEGRATIONS.md`, `docs/architecture/overview.md` | Update every page the change makes wrong. |
+
+- Before editing code, read `docs/README.md` (index) and the spec, plan and ADRs for that area.
+- `quick-win` needs all of these too; a few lines each is enough. This overrides "No formal Spec required" in `engineering_guardrails.md §10.4`.
+- `hotfix`: the fix may come first, but the records land in the same PR.
+- `tiny-fix` and docs-only changes need no spec, plan or ADR.
+- Reviewers treat a code change with a missing record as a high-priority finding.
 
 ## Agentic OS Runtime v1 (Antigravity Contract)
 
@@ -85,7 +103,6 @@ When reviewing PRs or changed files, prioritize actionable defects over style co
 7. **When an extra confirmation is still allowed**: Only if phase entry was inferred, or a separate high-impact choice appears inside the phase.
 8. **Plan artifact rule**: `/plan` outputs the gate block then plan content. A `feature`/`architecture-change` plan MUST include `docs/specs/<feature>.md`.
 9. **Sentinel Check**: Every response MUST end with `⚡ ACX`. Framework-wide runtime integrity marker — all models must include it. All phase output templates MUST include it as the final line. The sentinel is part of the template, not optional prose. The response body before the sentinel MUST be in the user's input language (see `## Chat Language Policy`).
-10. **Legacy Work Log Compatibility**: Pre-Runtime-v4 logs missing Drift/Evidence sections → append missing sections silently, record `"Migrated from legacy format"` in Drift Log. Do NOT fail gates.
 
 ### Skill Activation Triggers
 

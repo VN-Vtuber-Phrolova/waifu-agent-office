@@ -1,0 +1,69 @@
+name: Desktop preview
+# Runs only when a ready pull request changes something the desktop app is built from.
+# Documentation, rules and draft pull requests start no build. A new push cancels the old run.
+on:
+  pull_request:
+    branches: [dev]
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - 'src/**'
+      - 'src-tauri/**'
+      - 'public/assets/**'
+      - 'public/skins/**'
+      - 'public/favicon.svg'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.mjs'
+      - 'scripts/build-desktop.mjs'
+      - 'scripts/desktop-smoke.mjs'
+      - 'scripts/live-office.mjs'
+      - 'scripts/live-office.test.mjs'
+      - '.github/workflows/desktop.yml'
+      - '!**/*.md'
+concurrency:
+  group: desktop-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node scripts/live-office.test.mjs
+      - run: npm run build:desktop
+      - run: node scripts/desktop-smoke.mjs
+      - run: cargo build --locked --manifest-path src-tauri/Cargo.toml
+      - name: Verify the bundled app opens without a server
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path src-tauri/target/debug/waifu-agent-office.exe).Path
+          # PE signature + COFF header + 68 bytes into either optional header.
+          $bytes = [IO.File]::ReadAllBytes($exe)
+          $pe = [BitConverter]::ToInt32($bytes, 0x3c)
+          $subsystem = [BitConverter]::ToUInt16($bytes, $pe + 24 + 68)
+          if ($subsystem -ne 2) { throw "Expected Windows GUI subsystem (2), got $subsystem" }
+          $app = Start-Process -FilePath $exe -PassThru -WindowStyle Hidden
+          try {
+            Start-Sleep -Seconds 12
+            $app.Refresh()
+            if ($app.HasExited -or !$app.MainWindowHandle) { throw 'Desktop window failed to open' }
+          } finally {
+            if (!$app.HasExited) { $app.Kill() }
+          }
+      - name: Save the tested Windows preview
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: waifu-agent-office-windows-x64-preview
+          path: src-tauri/target/debug/waifu-agent-office.exe
+          if-no-files-found: error
+          retention-days: 7

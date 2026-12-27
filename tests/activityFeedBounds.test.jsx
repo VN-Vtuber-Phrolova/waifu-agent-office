@@ -3,7 +3,7 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { useOfficeStore } from '../src/systems/store.js'
 
-// AVO-216 — expanded feed list must be bounded by the viewport (above the bottom control bar), keeping
+// AVO-216 — expanded feed list must be bounded by the viewport (above the floating gear button), keeping
 // today's 16rem cap. SSR can't click the toggle, so useState is stubbed to start expanded.
 import { vi } from 'vitest'
 vi.mock('react', async (orig) => {
@@ -24,7 +24,7 @@ describe('AVO-216 — ActivityFeed list bounds', () => {
     expect(m).not.toBeNull()
     expect(m[1]).toMatch(/max-height:[^;]*100dvh/)
     expect(m[1]).toContain('16rem')
-    // 11rem: sized for the control bar WITH its "Waiting on you" strip (68px measured), not the bare 39px bar.
-    expect(m[1]).toContain('100dvh - 11rem')
+    // 10rem: leaves room for the floating gear button in the corner below.
+    expect(m[1]).toContain('100dvh - 10rem')
   })
 })

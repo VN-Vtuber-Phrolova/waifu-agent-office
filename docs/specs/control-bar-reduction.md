@@ -10,6 +10,10 @@ issue: 116
 
 # AVO-130 — Control-Bar Reduction
 
+> **Superseded in part (2026-12-26):** full mode no longer has a resting bar. The clock, presence rail,
+> health dot, character style and pause controls moved into the gear popover, opened from one floating
+> button. See `docs/design/barless-office.md`. Health severity rules and panel mode below still apply.
+
 ## Intent
 
 Calm the resting control bar to a glance-first minimum so the office reads as a living scene, not a dashboard bolted onto a toy. Reduce the persistent control cluster to **clock · health-dot · pause · gear**, collapse the four separate connection/integration pills into **one expandable health dot**, and demote the remaining secondary controls (language, run-workflow, list-view, help, platform label) into the existing ⚙ gear popover. **No functionality is removed — only re-layered.** Parent concept: AVO-137 density-layer foundation (glance-L1 default, detail opt-in).

@@ -596,7 +596,13 @@ function serveStatic(req, res) {
       res.setHeader('Cache-Control', 'no-cache')
       res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'")
     }
-    else if (/[._-][A-Za-z0-9_-]{8,}\./.test(path.basename(target))) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+    // Only Vite's own output (flat in assets/, `name-<8-char hash>.ext`) changes URL when its
+    // content changes. Files copied from public/ keep their name across releases (including
+    // hyphenated ones such as assets/characters/**/dev-walk-side-0.png), so they revalidate.
+    else if (path.dirname(target) === path.join(dist, 'assets') && /-[A-Za-z0-9_-]{8}\.[a-z0-9]+$/.test(path.basename(target))) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+    }
+    else res.setHeader('Cache-Control', 'no-cache')
     res.statusCode = 200
     return req.method === 'HEAD' ? res.end() : res.end(content)
   } catch { res.statusCode = 500; return res.end('Internal Error') }

@@ -107,6 +107,7 @@ async function sameNodes(page) {
   return page.evaluate(() => [...document.querySelectorAll('[data-agent-id]')].every(n => window.__avoActorNodes?.get(n.getAttribute('data-agent-id')) === n))
 }
 async function clickAppearance(page, value) {
+  if (!(await page.$('[data-appearance-status]'))) await page.click('[data-settings-toggle]')
   await page.click(`[data-appearance-option="${value}"]`)
 }
 async function waitActive(page, value, ms = 5000) {

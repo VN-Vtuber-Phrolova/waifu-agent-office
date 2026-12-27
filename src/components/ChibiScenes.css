@@ -1,0 +1,48 @@
+.puppet-head { transform-origin: 627px 678px }
+.puppet-mouth { transform-origin: 0 0 }
+.puppet-nap .chibi-lids { opacity: 1; animation: none }
+.puppet-nap .puppet-head { transform: translateY(94px) rotate(-9deg) }
+.puppet-nap.puppet-codex .puppet-head { transform: translateY(94px) rotate(9deg) }
+.chibi-live .puppet-chat .puppet-head,
+.chibi-live .puppet-meeting .puppet-head { animation: puppet-listen 4s ease-in-out infinite }
+.chibi-live .puppet-mouth { animation: puppet-speak 4s ease-in-out infinite }
+.chibi-live .puppet-bubble { animation: puppet-pop 4s ease-in-out infinite }
+.chibi-live .puppet-dot { animation: puppet-dot .8s ease-in-out infinite }
+.chibi-live .puppet-code .puppet-head { animation: puppet-read 3s ease-in-out infinite }
+.chibi-live .puppet-type { animation: puppet-tap .32s ease-in-out infinite; transform-origin: 0 0 }
+.chibi-live .puppet-led { animation: puppet-light 1s steps(2) infinite }
+.chibi-live .puppet-z { animation: puppet-drift 2s ease-out infinite }
+.chibi-live .puppet-blanket { animation: puppet-blanket 3.6s ease-in-out infinite }
+.chibi-live .puppet-codex :is(.puppet-head,.puppet-mouth,.puppet-bubble) { animation-delay: -2s }
+.chibi-live .puppet [class^="puppet-"] { animation-play-state: var(--play-chibi) }
+@keyframes puppet-listen {
+  0%, 48%, 100% { transform: rotate(-3deg) }
+  18%, 36% { transform: translateY(-21px) rotate(2deg) }
+  65%, 81% { transform: translateY(33px) rotate(4deg) }
+  73%, 95% { transform: rotate(3deg) }
+}
+@keyframes puppet-speak {
+  0%, 12%, 23%, 34%, 47%, 100% { transform: scaleY(.14) }
+  5%, 17%, 30%, 40% { transform: scaleY(1) }
+}
+@keyframes puppet-pop {
+  0%, 51%, 100% { opacity: 0; transform: translateY(50px) scale(.85) }
+  6%, 45% { opacity: 1; transform: none }
+}
+@keyframes puppet-dot { 50% { transform: translateY(-36px) } }
+@keyframes puppet-read {
+  0%, 100% { transform: translateY(14px) rotate(-3deg) }
+  43%, 65% { transform: translateY(40px) rotate(3deg) }
+  80% { transform: translateY(25px) }
+}
+@keyframes puppet-tap { 50% { transform: translateY(-62px) rotate(16deg) } }
+@keyframes puppet-light { 50% { opacity: .25 } }
+@keyframes puppet-drift {
+  0% { opacity: 0; transform: translateY(70px) }
+  35% { opacity: 1 }
+  100% { opacity: 0; transform: translate(60px,-155px) }
+}
+@keyframes puppet-blanket { 50% { transform: translateY(-28px) } }
+@media (prefers-reduced-motion: reduce) {
+  .chibi-live .puppet [class^="puppet-"] { animation: none }
+}

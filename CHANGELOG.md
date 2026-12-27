@@ -1,9 +1,32 @@
 # Changelog
 
-All notable user-facing changes to Agent Virtual Office. Engineering details
-live in `docs/specs/_shipped-log.md`; this file is the high-level story.
+All notable user-facing changes to Agent Virtual Office. Entries up to
+v1.7.5 come from the upstream project; `docs/README.md` says how to read its removed engineering logs.
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com).
+
+## Unreleased
+
+### Added
+
+- **Windows installer.** `npm run build:installer` builds one setup file that needs no administrator
+  rights and closes a running office before an upgrade.
+- **The Tauri window stays in the tray.** Closing it hides it. Click the tray icon or start the app
+  again to bring it back, or choose Quit in the icon's menu. Position and size are remembered.
+
+### Changed
+
+- **The office fills the window.** The top and bottom bars are gone. One settings button holds the
+  running agents, pause, Classic/Pixel and the other controls, with a badge when an agent needs you.
+- **The Tauri window no longer needs Node.** It reads live agents in Rust.
+
+### Fixed
+
+- Characters stay in place when a live read fails briefly.
+- A silent agent no longer logs "started working" again and again on the desktop.
+- Changing a command that contains `;` counts as new activity.
+- The file bridge no longer drops an edit made just before "done" or revives finished roles.
+- Browsers fetch updated artwork and hook files after an upgrade.
 
 ## v1.7.5 — 2026-12-22 — The office opens promptly on a long-used machine, and long names fit
 

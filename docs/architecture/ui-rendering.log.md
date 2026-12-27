@@ -9,7 +9,7 @@ cross_ref: docs/architecture/office-runtime.log.md
 
 ### [ui-rendering][2026-05-29][main]
 source_spec: docs/specs/weather-system.md, docs/specs/tool-inventory-label.md, docs/specs/workflow-handoff-arrows.md, docs/specs/csp-compatibility.md
-cross_ref: docs/architecture/office-runtime.log.md, docs/DESIGN_SPEC.md
+cross_ref: docs/architecture/office-runtime.log.md, docs/architecture/web-ui.md
 
 - [DECISION] Per-agent reactive subscriptions stay narrow. `AgentCharacter` reads `s.externalStatus[id]?.task ?? null` (one field, not the whole externalStatus object) so the tool inventory label re-renders only when the tool changes — not on every label/expiresAt tick.
 - [DECISION] WallWindow weather overlays do NOT share clipPaths across 12 instances. The clip rect depends on per-window (x,y,w,h) so each gets its own `<clipPath id="weather-clip-{x}-{y}">`. The `<defs>` wrapper around each was redundant though, and was removed (12→1 DOM defs node).

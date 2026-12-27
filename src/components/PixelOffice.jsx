@@ -1,3 +1,5 @@
+import { liveReader, trackOffice } from '../transport/liveOffice'
+import { ChibiLobby } from './ChibiLobby'
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useOfficeStore } from '../systems/store'
@@ -835,6 +837,8 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
   }, [])
 
   useEffect(() => {
+    if (liveReader) return trackOffice(useOfficeStore)
+    if (import.meta.env.MODE === 'desktop') return
     const cleanup = startStatusIntegration(useOfficeStore)
     return cleanup
   }, [])
@@ -1440,9 +1444,20 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
           employees above and below its feet (depth order) without remounting anyone. */}
       {(() => {
         const items = agentList.map((agent) => <AgentCharacter key={agent.id} agent={agent} />)
+        if (!agentList.length && !liveReader) {
+          return (
+            <>
+              <ChibiLobby />
+              {activeEvent?.id === 'dog-visit' && <OfficeDog onFeetY={reportVisitorFeet} />}
+            </>
+          )
+        }
         const visitor = activeEvent?.id === 'dog-visit' ? <OfficeDog key="visitor-dog" onFeetY={reportVisitorFeet} />
           : null
         if (visitor) items.splice(Math.min(visitorDepth, items.length), 0, visitor)
+        if (!liveReader && ['1', 'chat', 'meeting'].includes(new URLSearchParams(globalThis.window?.location?.search).get('motion'))) {
+          items.push(<ChibiLobby key="preview" />)
+        }
         return items
       })()}
 

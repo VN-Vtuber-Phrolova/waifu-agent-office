@@ -88,7 +88,7 @@ export default function AgentInspector() {
 
   if (!selectedAgent || !agent) return null
 
-  const name = charName(selectedAgent)
+  const name = ext?.displayName || charName(selectedAgent)
   const status = agent.status || 'idle'
   const statusLabel = t(`statusLabels.${status}`, status)
   // AVO-169: inline "how long" for the actionable waiting states (honest, real changedAt, ≥30s only).

@@ -26,8 +26,7 @@
 ├── tools/                  # Audit & Validation Scripts
 ├── AGENTS.md               # Global directives (Loaded every turn)
 ├── CHANGELOG.md            # Version history
-├── README.md               # English Overview
-└── README_zh-TW.md         # Traditional Chinese Overview
+└── README.md               # English Overview
 ```
 
 ## 2. Core Governance Philosophy

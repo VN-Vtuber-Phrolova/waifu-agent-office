@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatTokens, blockedReasonLabel, agentLineLabel, taskChipLabel, attentionStripState, controlPanelPresenceRows, healthDotState, healthDotDetail } from '../src/components/controlPanelLabels.js'
+import { formatTokens, blockedReasonLabel, agentLineLabel, taskChipLabel, attentionStripState, healthDotState, healthDotDetail } from '../src/components/controlPanelLabels.js'
 
 // These pure helpers were extracted out of ControlPanel.jsx (god-component cleanup) so they can be
 // tested without importing the React module. `formatTokens`/`blockedReasonLabel`/`agentLineLabel`
@@ -91,42 +91,6 @@ describe('attentionStripState', () => {
       items: [],
       names: [],
     })
-  })
-})
-
-describe('controlPanelPresenceRows', () => {
-  it('shows only agents with real current signals and folds idle agents into quietCount', () => {
-    const out = controlPanelPresenceRows({
-      agents: [
-        { id: 'pm', status: 'idle' },
-        { id: 'dev', status: 'working' },
-        { id: 'qa', status: 'idle' },
-        { id: 'ops', status: 'idle' },
-      ],
-      externalStatus: {
-        qa: { status: 'done', task: 'Edit' },
-      },
-    })
-    expect(out.rows.map((row) => row.agent.id)).toEqual(['dev', 'qa'])
-    expect(out.rows.map((row) => [row.agent.id, row.status])).toEqual([
-      ['dev', 'working'],
-      ['qa', 'done'],
-    ])
-    expect(out.quietCount).toBe(2)
-  })
-
-  it('keeps an idle agent visible when an external label carries useful signal', () => {
-    const out = controlPanelPresenceRows({
-      agents: [{ id: 'gate', status: 'idle' }],
-      externalStatus: { gate: { status: 'idle', label: 'waiting for hook' } },
-    })
-    expect(out.rows.map((row) => row.agent.id)).toEqual(['gate'])
-    expect(out.quietCount).toBe(0)
-  })
-
-  it('handles missing and malformed input as an empty calm rail', () => {
-    expect(controlPanelPresenceRows()).toEqual({ rows: [], quietCount: 0 })
-    expect(controlPanelPresenceRows({ agents: [null, { status: 'idle' }] })).toEqual({ rows: [], quietCount: 0 })
   })
 })
 

@@ -133,3 +133,6 @@ office-hook-capture.jsonl
 
 # End Agentic OS Template - Downstream Ignore Defaults
 
+
+# Personal Office display names
+/src/config/agentNames.local.json

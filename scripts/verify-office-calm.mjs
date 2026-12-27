@@ -23,7 +23,7 @@ function stage(status = 'idle') {
 }
 function clearFixtures() { for (const file of files) if (fs.existsSync(file)) fs.unlinkSync(file) }
 async function waitForFocusedTooltip(page, text) {
-  const tooltip = page.getByRole('tooltip').filter({ hasText: text })
+  const tooltip = page.locator('[role="tooltip"], [data-health-detail]').filter({ hasText: text })
   const handle = await tooltip.elementHandle()
   assert(handle, `Missing focused tooltip: ${text}`)
   // The clock is intentionally controlled by this verifier; advance past the CSS fade
@@ -152,6 +152,8 @@ try {
     const c1 = await read()
     if (c1.calm.mode !== 'settling') console.log(JSON.stringify({ view: view.name, c1, networkDiagnostics }))
     assert.equal(c1.calm.mode, 'settling')
+    // Full mode keeps the health status inside the settings popover; panel mode shows it on its bar.
+    if (!view.panel) await page.locator('[data-settings-toggle]').click()
     assert.equal(await page.getByRole('button', { name: /Connection status:.*Observed sessions idle/ }).count(), 0)
     await shot('C1-settling')
     // Advance the browser clock in bounded steps, yielding to the real API network.

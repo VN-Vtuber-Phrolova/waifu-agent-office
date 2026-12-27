@@ -1,410 +1,233 @@
-> **Vivina Flodiva fork (private).** Based on [KbWen/agent-virtual-office](https://github.com/KbWen/agent-virtual-office) (MIT), from commit `e6b05b82`.
-> Changes: sky theme, chibi characters (`public/skins/`), only real sessions and subagents are drawn, Vietnamese role labels, upstream CI workflows removed.
-> Run it from this checkout: `npm ci --ignore-scripts && npm run build`, set `OFFICE_PROJECT_ROOT`, then `node bin/cli.js serve`.
-> Do not use the `npx github:KbWen/...` commands below: they fetch upstream, without these changes.
-
 <div align="center">
 
-# Agent Virtual Office
+<img src="public/skins/claude.png" width="120" alt="Claude chibi character">
+<img src="public/skins/codex.png" width="120" alt="Codex chibi character">
 
-[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](https://nodejs.org)
-[![React 19](https://img.shields.io/badge/react-19-61dafb.svg)](https://react.dev)
+# 🏢 Waifu Agent Office
 
-**A little office for your coding agents.**
+**See which of your coding agents are working, at a glance.**
 
-See what they're up to while you get on with your own work.
+Every running agent becomes a chibi character in a small office. When it finishes, it leaves the room.
 
-![A pixel-art office with some agents working at their desks and others standing nearby](https://raw.githubusercontent.com/KbWen/agent-virtual-office/main/docs/assets/pixel/office-pixel-en.jpg)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)](LICENSE)
+[![Platform: Windows](https://img.shields.io/badge/Windows-desktop-0078D4?style=for-the-badge)](#-quick-start)
+[![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Tauri 2](https://img.shields.io/badge/Tauri-2-FFC131?style=for-the-badge&logo=tauri&logoColor=black)](https://v2.tauri.app/)
 
-<sub><i>Pixel look with sample statuses.</i></sub>
+**🇬🇧 English** · [🇻🇳 Tiếng Việt](README.vi.md)
 
-[**Start the office**](#quick-start) · [Meet the Team](#meet-the-team) · [FAQ](#faq) · [中文版](README.zh-TW.md)
+[Quick start](#-quick-start) · [How it works](#-how-it-works) · [Connect an agent](#-connect-an-agent) · [Troubleshooting](#-troubleshooting) · [Contributing](#-contributing)
+
+<img src="docs/design/office-live.png" width="860" alt="Office Live with Casey on Claude, and Blair and Drew on Codex">
+
+<sub>Office Live on Windows, with three simulated sessions.</sub>
 
 </div>
 
 ---
 
-## ✨ A look around
+## 💡 What is this?
 
-Pick **Classic** (default) or the hand-drawn **Pixel** look in the footer. Your browser remembers
-your pick, and the crew carries on.
+You start several coding agents in different terminals, then lose track of which ones are still busy. Waifu Agent Office shows them all in one window.
 
-| Change the look | Poke to peek |
-| :---: | :---: |
-| ![Classic and Pixel alternate while the crew stays in place](https://raw.githubusercontent.com/KbWen/agent-virtual-office/main/docs/assets/pixel/appearance-switch.gif) | ![A character bobs and shows its status when poked](https://raw.githubusercontent.com/KbWen/agent-virtual-office/main/docs/assets/office-poke.gif) |
-| **Squeeze the paper star** | **Send an office postcard** |
-| ![A long press on the paper star, then its spring back](https://raw.githubusercontent.com/KbWen/agent-virtual-office/main/docs/assets/marketing/paper-star.gif) | ![Opening the postcard, choosing the Cat sticker, and closing it](https://raw.githubusercontent.com/KbWen/agent-virtual-office/main/docs/assets/marketing/postcard.gif) |
-| **On the job? They sit down** | **繁體中文 built in** |
-| ![Close-up: PM types facing you; the Architect works at the desk behind the chair back](https://raw.githubusercontent.com/KbWen/agent-virtual-office/main/docs/assets/pixel/desk-closeup.jpg) | ![The Classic look at night with Traditional Chinese labels](https://raw.githubusercontent.com/KbWen/agent-virtual-office/main/docs/screenshot-zh-TW.jpg) |
+| | |
+|---|---|
+| 👀 **One character per session** | Each working session gets a character, a name and a spot in the room. |
+| 🟢 **Only real work** | Characters come from live agent status. Waiting, idle and finished sessions leave. |
+| 🔍 **Click to inspect** | Select a character to see its details. |
+| 🏷️ **Your own names** | Replace Alex, Blair, Casey and Drew with any names you like. |
+| 🔒 **Stays on your PC** | The desktop view opens no HTTP server and never displays transcripts. |
 
-[Side-by-side comparison](https://raw.githubusercontent.com/KbWen/agent-virtual-office/main/docs/assets/pixel/classic-vs-pixel.jpg) · [Posters & GIF files](docs/assets/marketing/README.md)
+## 🚀 Quick start
 
-## Meet the Team
+### Step 1. Install what you need
 
-| Character | A little about them |
-|-----------|---------------------|
-| **PM** | Reopens a Gantt chart nobody asked to change |
-| **Architect** | Beret, strong opinions, suddenly sprints to the whiteboard |
-| **Developer** | Twin-tails, five empty cups, brewing number six |
-| **QA** | Magnifying glass out: the bug is real. |
-| **DevOps** | Hard hat on, deep breath, then the big red button |
-| **Researcher** | Hiding behind a book fort, adding one more book |
-| **Gatekeeper** | Shield up: “Prerequisites not met.” Try again. |
-| **Designer** | Pink hair, strong padding opinions, swatch two pixels left again |
+| Tool | Why |
+|---|---|
+| [Node.js 22 or newer](https://nodejs.org/) (includes npm) | Builds and runs the office |
+| Microsoft Edge | Displays the office window |
+| Orca *(recommended)* | Reports every agent it runs, with no extra setup |
 
-## Office Life
+### Step 2. Get the code
 
-Status rings follow tool reports. At their desks, working agents sit facing their screens. In Pixel,
-watch PM type or QA reach for a magnifier when they're on the job.
-
-Between tasks, there's coffee, chatter, and the occasional whiteboard huddle. Open **☰** to see the
-roster and recent activity, even in an IDE sidebar.
-
-## Scene interactions
-
-- **Characters** — Click to inspect, press `Space` to poke again, or right-click for a quick poke.
-- **Paper star** — Hold the star on the lounge table, then watch it spring back.
-- **Postcard** — Pick it up from the notice board, add a sticker if you like, and download a PNG.
-
-Pet, plant, and idle-wave behaviors are optional, off by default, and can be enabled in Settings.
-
-[How the office works](docs/ARCHITECTURE.md)
-
----
-
-## Quick Start
-
-```bash
-# Straight from the public GitHub repo — no clone, no install:
-npx github:KbWen/agent-virtual-office --no-host
-
-# Using Claude Code? Wire up automatic status in one command:
-npx github:KbWen/agent-virtual-office setup
+```powershell
+git clone https://github.com/VN-Vtuber-Phrolova/waifu-agent-office.git
+cd waifu-agent-office
 ```
 
-This project is distributed from this GitHub repository. The identically named npm registry
-package belongs to a different repository (`shahwaiz90/virtual-office`); use the GitHub commands
-shown here for Agent Virtual Office.
+### Step 3. Install and build
 
-Open the browser tab it pops. The office is ready for a real source connection; live agent status
-appears when a connected source reports it. Ambient scenes are decoration, not evidence that an
-agent is working. There's no hosted backend, database, or WebSocket.
+```powershell
+npm.cmd ci
+npm.cmd run build:desktop
+```
+
+### Step 4. Open the office
+
+```powershell
+.\Office-Live.cmd
+```
+
+Next time, just double-click **Office-Live.cmd**. Close the window to stop.
+
+### Step 5. Try it
+
+1. Give an agent in Orca a task.
+2. Wait a few seconds. A character walks in and the count at the top goes up.
+3. Click the character to inspect it.
+4. Press <kbd>Space</kbd> to pause the animation. Your agent keeps working.
+
+> [!TIP]
+> Not using Orca? See [Connect an agent](#-connect-an-agent).
+
+## 🧭 How it works
+
+<p align="center">
+  <a href="docs/architecture/overview.md">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/diagrams/office-architecture-dark.png">
+      <img src="docs/architecture/diagrams/office-architecture-light.png" alt="Architecture: agents reach the office through the Orca agent list or status files, on a desktop path and a web path that share one store" width="820">
+    </picture>
+  </a>
+</p>
+
+1. **Agents report status**, either through Orca or by writing a small JSON file.
+2. **The reader** ([`scripts/live-office.mjs`](scripts/live-office.mjs)) merges both sources and removes duplicates.
+3. **The office** asks the reader again three seconds after each update, then adds or removes characters.
+
+Four statuses count as working: `working`, `planning`, `running` and `testing`.
+
+📐 More detail: [architecture overview](docs/architecture/overview.md)
+
+## 🔌 Connect an agent
+
+| Your agent | What to do |
+|---|---|
+| **Runs in Orca** | Nothing. Office Live shows every agent that `orca agent list --json` reports as working. |
+| **Runs elsewhere** (Muse, DeepSeek, Cline, your own script...) | Have it write a status file, as shown below. |
+
+> [!NOTE]
+> Codex has its own character. Every other agent currently shares the Claude character, with its own name on the label. First-class support for more harnesses is specified in [any-harness support](docs/specs/any-harness-support.md) and is not built yet.
 
 <details>
-<summary>Prefer to clone, or want options?</summary>
+<summary><b>📄 Status file format</b></summary>
 
-```bash
-git clone https://github.com/KbWen/agent-virtual-office.git
-cd agent-virtual-office
-npm install
-npm run dev
-```
+<br>
 
-CLI flags: `--port=PORT` · `--lang=en|zh-TW` · `--no-open` · `--no-host` (localhost only; the dev
-server otherwise binds all interfaces).
-
-> The GitHub dev launcher has no authentication and exposes to LAN by default;
-> use `--no-host` for localhost-only access. Direct `npm run dev` uses Vite's localhost default
-> unless you pass `--host`. Production `serve` binds to localhost by default; `--host` opts into LAN.
-> `OFFICE_API_TOKEN` protects API writes, not status reads or SSE. Do not expose `--host` to a
-> network where active office status should remain private.
-
-**Hosting it for a team** (production build, Docker, Nginx, PM2, TLS) → **[docs/deployment/DEPLOYMENT.md](docs/deployment/DEPLOYMENT.md)**.
-
-</details>
-
-## Connect Your Agent
-
-The office reacts to any tool that can send an HTTP request:
-
-```bash
-# Tell the office an agent is working:
-curl -X POST http://localhost:5174/api/status \
-  -H "Content-Type: application/json" \
-  -d '{"dev":"working","workflow":"Sprint 42"}'
-
-# Or fire a one-shot CI moment:
-curl -X POST http://localhost:5174/api/event -d '{"event":"deploy-success"}'
-```
-
-- **Claude Code** → `npx github:KbWen/agent-virtual-office setup` for lifecycle hooks.
-- **Optional Codex desktop hooks** → From each target project's root, run `npx github:KbWen/agent-virtual-office setup --platform codex`. If **Review hook** appears, expand and verify all six entries point to this project's adapter before choosing **Allow selected items**. Setup preserves `notify` and trust records; changed definitions may need review again. **Not now** leaves automatic Codex observation inactive. Manual alternatives: [bridge, Status API, or status helper](docs/INTEGRATIONS.md#native-codex-lifecycle-hooks).
-- **Codex CLI** → Use the same project-local setup and review with `/hooks`.
-- **Gemini CLI** → run `npx github:KbWen/agent-virtual-office setup --platform gemini` from the same project root as the office. This installs project-local hooks; see the requirements below.
-- **Antigravity desktop** → the office passively observes compatible local transcripts; see the limits below.
-- **Codex App bridge / GitHub Actions / any CI** → see the **[Integration guide](docs/INTEGRATIONS.md)**.
-
-Manual status reports and file-watcher signals reflect submitted data or observed file changes;
-they do not prove that Codex ran a tool. Native approval runs local adapter code, so inspect the
-adapter and helper before allowing it. Definition hashes do not verify the referenced script bytes.
-The adapter does not retain raw prompts, arguments, or outputs, but it writes status metadata to
-local files and serves it through the office API. API reach depends on server binding: the GitHub
-dev launcher exposes status to LAN by default; use `--no-host` for localhost-only access. Direct
-`npm run dev` uses Vite's localhost default unless `--host` is set. Production `serve`
-defaults to localhost, and `--host` opts into LAN; `OFFICE_API_TOKEN` protects writes, not status
-reads or SSE. See the
-[integration guide](docs/INTEGRATIONS.md#native-codex-lifecycle-hooks) for the trust boundary and
-lifecycle limits.
-
-### What Codex native hooks show
-
-The six approved callbacks report prompt submission, tool start/completion, permission requests,
-turn stop, and session end. `PostToolUse` means a callback completed, not that the task succeeded;
-`Stop` moves the observed agent to idle, not done. Child-agent events are not separate office roles,
-and a thinking label is inferred from elapsed time rather than directly observed. `Interrupt` would
-return the agent to idle if supplied, but is not registered by this setup; cancellation without a
-delivered callback remains unobserved. Claude's separate event coverage is listed below.
-
-**Upgrading to v1.6.14?** Re-run `npx github:KbWen/agent-virtual-office setup` to refresh Claude's
-installed hook. From each Codex target project's root, rerun
-`npx github:KbWen/agent-virtual-office setup --platform codex`. If the desktop app shows
-**Review hook**, inspect the six intended definitions and approve them through the normal review
-flow; no trust bypass is used.
-
-### Antigravity and Gemini CLI adapters
-
-Both adapters require Node.js ≥ 22 and feed the existing project-scoped status path. They use generic
-action labels and do not publish prompts, responses, command text, search text, or file contents.
-Neither adapter reports successful completion; idle means only that no activity is currently observed.
-
-**Antigravity desktop:** both `serve` and the Vite dev server observe the compatible local
-`~/.gemini/antigravity/brain/<session>/.system_generated/logs/transcript.jsonl` layout in read-only mode.
-Set `OFFICE_ANTIGRAVITY_MODE=off` to disable it, or `OFFICE_ANTIGRAVITY_ROOT` to select an explicitly
-available data root. No hooks are installed into Antigravity. Opening the office establishes an EOF
-boundary, so work already in progress can initially be invisible. Only fresh, project-bound tool
-records count; 15 seconds without another accepted record produces one neutral idle update. Silent
-long-running work can therefore appear idle. Missing/incompatible sources degrade to no observation.
-File tools accept absolute `TargetFile`, `AbsolutePath`, `Path`, or `path` (including one JSON string
-layer). File evidence applies only to that record; a command without `Cwd` needs a prior exact-root
-command binding and otherwise remains unobserved.
-The transcript format is private and version-dependent; no general supported-version range is claimed.
-Docker/remote use needs an explicitly mounted compatible root; the observer never discovers remote data.
-
-**Gemini CLI:** from your project's exact root, run:
-
-```bash
-npx github:KbWen/agent-virtual-office setup --platform gemini
-# Remove only the owned project registrations and unchanged owned script:
-npx github:KbWen/agent-virtual-office uninstall --platform gemini
-```
-
-Setup merges six uniquely named lifecycle/tool hooks into `.gemini/settings.json` and copies the
-standalone script into `.gemini/hooks/`. Review the local pre-install backup before restoring settings.
-The project must be trusted and hooks enabled in Gemini CLI; disabled project hooks are a supported
-no-observation state. Launch Gemini and the office from the same root; ambiguous subdirectory launches
-are intentionally not mapped to a guessed parent project. See the official
-[hook reference](https://geminicli.com/docs/hooks/reference/) and
-[trusted-folder guidance](https://geminicli.com/docs/cli/trusted-folders/).
-
-The hook bounds its processing and emits an empty JSON result on recoverable failures. A missing Node
-executable, external termination, or platform hook latency can still prevent observation. Missed exit
-callbacks rely on the existing five-minute session TTL. Both adapters honor `OFFICE_STATUS_DIR`; set
-the same override for the office and Gemini process. Bare `setup`/`uninstall` retain Claude behavior;
-the manual API/Gemini bridge remains available.
-Authenticated Gemini CLI sessions and native Linux execution have not been live-verified for this release.
-
-### Hook events registered by `setup`
-
-| Event | Capability needed | What it shows |
-|---|---|---|
-| `PreToolUse` / `PostToolUse` / `PostToolUseFailure` | Core hooks | Tool work, callback completion, and reported tool failure |
-| `SubagentStart` / `SubagentStop` | Core hooks | Subagent workflow banners |
-| `UserPromptSubmit` | Core hooks | PM shows working; a thinking label is inferred from elapsed time, not directly observed |
-| `PermissionRequest` | Core hooks | Awaiting approval for a reliably attributed tool; makes no decision |
-| `PermissionDenied` | Auto mode | Blocked when Claude reports an auto-mode denial |
-| `Stop` / `StopFailure` | Core hooks / Claude API error | Turn end or supported API rate-limit/authentication failure; Stop is not task success |
-| `SessionEnd` | Core hooks | Clears session state without counting completion |
-
-Notifications, generic idle/compaction events, and malformed or unknown events do not create
-office states. Interrupt/cancellation paths without a reliable lifecycle callback remain
-unobservable. Full coverage details and Codex native setup are in the [Integration guide](docs/INTEGRATIONS.md).
-
-Claude can report `SubagentStart` / `SubagentStop` workflow huddles, but Claude sessions sharing
-the same branch and working directory are not shown as fully independent sessions: the latest
-verified session owns that lane, and a handoff drops the previous owner's helpers and clears its
-stale roles. Codex native hooks instead write one root-thread representative per hashed session;
-they do not create child-agent roles or helper huddles. Separate producer files are isolated and
-merged by the office, with one representative shown for each active session.
-Planning status comes from tool events carrying `permission_mode: "plan"`, not from
-`UserPromptSubmit` itself. A `thinking` label is a timing inference, not a direct event signal.
-
-### Opt-in capture mode *(AVO-153)*
-
-This optional Claude debugging feature is **off by default**. When the marker exists, it writes raw
-hook input—which can contain prompts, commands, and output—to a local JSONL file. Keep it disabled
-for normal use and never share an unsanitized capture:
-
-1. **Enable**: `touch ~/.claude/office-hook-capture` (Linux/macOS) or `New-Item ~/.claude/office-hook-capture` (PowerShell)
-2. **Use Claude Code normally** — every tool call appends a JSON line to `~/.claude/office-hook-capture.jsonl`
-3. **Sanitize**: `node scripts/sanitize-hook-capture.mjs` → creates `tests/fixtures/hook-events/*.json`
-4. **Review**: check fixtures for residual sensitive strings before committing
-5. **Disable**: remove the marker file; raw capture stays in `~/.claude`. Inspect and sanitize before sharing or committing anything.
-
-The capture path is fully `try/catch`'d — enabling or disabling it has zero effect on normal hook behavior.
-
-## Embedding & language
-
-```
-http://localhost:5174?mode=panel     # compact panel for IDE sidebars
-http://localhost:5174?lang=zh-TW     # force Traditional Chinese
-```
-
-English is the default; Traditional Chinese is available via `?lang=zh-TW`, the in-app **EN/中** toggle,
-the `--lang` flag, or browser auto-detect (`zh-TW` / `zh-Hant`).
-
-## Name & recolor your agents
-
-Make the roster yours — rename the characters (and optionally recolor them) to match your real team
-or your own naming. Two ways, both override the **existing** roles (`pm`, `arch`, `dev`, `qa`, `ops`,
-`res`, `gate`, `designer`):
-
-```
-# URL param — rename by role (name:role, comma-separated):
-http://localhost:5174?agents=Alice:dev,Bob:qa,Chen:pm
-```
+Write one JSON file per session to `%USERPROFILE%\.claude\office-status-<id>.json`:
 
 ```js
-// Before the app loads (e.g. an inline <script> in a custom host page) — rename AND recolor:
-window.__office_config__ = {
-  agents: {
-    dev: { name: 'Alice', color: '#E8927C' },
-    qa:  { name: 'Bob',   color: '#7CA7E8' },
-  },
+const status = {
+  source: "my-harness",             // name shown on the label
+  sessionId: "worker-01",           // keep it the same for the whole session
+  _seq: Date.now(),                 // current time in ms, on every write
+  agents: [{ status: "working" }]
 }
 ```
 
-The `?agents=` URL param sets **names only**; `window.__office_config__` sets **names + colors**. This
-changes who the existing characters *are*, not their pixel-art looks — custom sprite art (hats,
-outfits, per-agent accessories) is a separate, not-yet-built track (see `docs/SPRITE_REQUIREMENTS.md`).
-
----
-
-## Diagnostics & soak testing
-
-Visual/emergent bugs (stacked characters, teleports, frozen walkers) live in *minutes of
-runtime*, not in any single function — so the repo ships its own observation tools:
-
-| command | what it does |
-|---|---|
-| `npm run soak` | **The soak gate.** Runs the office headless for 5 min (`--minutes N` to change) and fails on world-invariant violations: teleports, sustained standing stacks, frozen walkers, characters standing inside furniture. Also runs nightly in CI (`sim-soak` workflow). |
-| `node scripts/overlap-recorder.mjs 12` | Stack forensics: when two characters sit fully overlapped ≥2s, dumps both agents' last ~12s state chains (positions, targets, behaviors) so the mechanism is visible. |
-| `node scripts/zone-audit.mjs` | Movement-rhythm audit: 3-min zone occupancy, room visits, and how often 0/1/2+ characters are walking at once. Its `--organic` flag isolates the run by **renaming your real `~/.claude/office-status*.json`** and restoring them on a clean exit — prefer `npm run rhythm` below, which isolates without touching your files. |
-| `npm run rhythm` | **Is the office ALIVE or merely BUSY?** Hermetic by construction (spawns its own dev server pointed at an empty `OFFICE_STATUS_DIR`, and refuses to report numbers if any external status arrived). Reports stillness against an exact Poisson-binomial *independent model* — the gap says whether motion **clusters** (bursts and real quiet = rhythm) or **spreads** (someone always walking = churn), which no rate metric can distinguish. Also flags stale behaviour labels (AVO-195). Reports, never gates. |
-
-All of these reuse a running `npm run dev` server on :5173, or start their own. If you see a
-visual glitch, run the matching recorder *before* theorizing — every overlap/rhythm fix in
-v1.4.0 started from one of these captures.
-
-> **Reading rhythm numbers.** Quote the stillness **gap** from a single run; the stillness
-> **level** is not reproducible from one. Two 8-minute runs on identical code measured 1.4% and
-> 11.8% while the gap held at −12.3 and −10.5 points. Any claim about the level needs a paired
-> control run on the unchanged build.
->
-> **Compare by RATIO, not by the point gap.** The absolute gap is *bounded by* the independent
-> level — at 16.8% mean motion independent stillness is 22.3% and a −10 point gap is possible; at
-> 23.5% it is 9.2% and the same gap is arithmetically impossible. Two equally-spread offices at
-> different motion levels will report very different gaps. Use `stillnessRatio` (<1 spread, ≈1
-> independent, >1 clustered), and check the `run context mood=… hour=…` line: mood alone swings the
-> ambient out-trip share 26% (`normal`) → 35% (`idle`) → 40% (`smooth`).
-
----
-
-## Troubleshooting
-
-<details>
-<summary><b>Common issues</b></summary>
-
-**Office is blank — no agents appear**
-1. No hooks installed? Run `npx github:KbWen/agent-virtual-office setup`.
-2. Wrong directory? The office only shows sessions from the directory you launched it in — run it from
-   your project root, or point it somewhere else with `OFFICE_PROJECT_ROOT=/path/to/project`.
-3. Stale status? Status expires after 5 minutes of inactivity — start a new session.
-4. Not using Claude Code? Push status with `curl` (see [Connect Your Agent](#connect-your-agent)).
-
-**Port 5174 in use** → `npx github:KbWen/agent-virtual-office --port=5175`
-
-**Browser doesn't open** (headless Linux / WSL / remote) → open `http://localhost:5174` manually.
-
-**Colleagues can't see it (LAN)** → set `OFFICE_API_ALLOWED_ORIGINS=http://192.168.1.100:5174`, or use `--no-host` for localhost only.
-
-**403 Forbidden by hostname** (a LAN colleague at `http://mypc.local:5174`, **or `server.mjs` running behind the Nginx reverse proxy in `docs/deployment/nginx.conf`**) → reaching the office by IP already works; reaching it by *any* hostname needs that hostname in `OFFICE_ALLOWED_HOSTS` (Host-header validation guards against DNS rebinding) — e.g. `OFFICE_ALLOWED_HOSTS=mypc.local` for LAN, or `OFFICE_ALLOWED_HOSTS=office.example.com` to match the reverse proxy's `server_name`. This applies to `npm run dev` (Vite's own Host check) too, not just `server.mjs` — set the same env var before `npm run dev` to reach the dev server by a custom hostname. See [DEPLOYMENT.md](docs/deployment/DEPLOYMENT.md#environment-variables).
-
-**Windows Firewall prompt** → the GitHub dev launcher binds all interfaces; use `--no-host` to avoid it. Direct `npm run dev` uses localhost unless you pass `--host`.
-
-**Node version error** → requires Node ≥ 22 (`node --version`).
-
-**Strict CSP — animations missing** → allow `style-src 'self' 'unsafe-inline'` (the exception applies to
-`style=` attributes only). The office still works without it — only the weather/movement decoration drops.
-Full notes in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- While working, rewrite the file at least once a minute. Office ignores files older than five minutes.
+- When the task ends, write `idle` with a fresh `_seq`.
+- Each file is one main session. See the [reader](scripts/live-office.mjs) for helper agents.
 
 </details>
 
-## FAQ
+## 🎨 Make it yours
 
-### What is Agent Virtual Office?
+<details>
+<summary><b>🏷️ Choose your own names</b></summary>
 
-Agent Virtual Office is an open-source, pixel-art visualization of AI coding agents. It turns a live
-Claude Code, Codex, or Gemini CLI session into a tiny office where each agent is a character that
-visibly works, gets blocked, and ships — in real time, driven only by real signals from your session.
-Built with React and pure SVG, it runs entirely on your machine with no backend.
+<br>
 
-### How do I visualize Claude Code activity?
+```powershell
+if (!(Test-Path src/config/agentNames.local.json)) {
+  Copy-Item src/config/agentNames.example.json src/config/agentNames.local.json
+}
+notepad src/config/agentNames.local.json
+npm.cmd run build:desktop
+.\Office-Live.cmd
+```
 
-Run `npx github:KbWen/agent-virtual-office setup` to register the supported Claude Code lifecycle
-hooks. The office updates from callbacks the hook observes; unsupported and missing callbacks
-remain gaps, so setup does not mean every tool or state is captured. See the
-[event coverage table](#hook-events-registered-by-setup).
+Edit the list, save it, then let the last two commands rebuild and open the office. If there are more agents than names, Office adds a number, such as **Alex 2**.
 
-### Does it work with Codex, Gemini CLI, or CI pipelines?
+</details>
 
-Yes. Anything that can send an HTTP POST can drive the office — Codex CLI / Codex App, Gemini CLI,
-GitHub Actions, or your own scripts. See the [Integration guide](docs/INTEGRATIONS.md).
+> [!WARNING]
+> Your name list is ignored by Git but is **included in the build**. Build from a clean checkout before sharing it.
 
-### Is it a dashboard or a token/cost tracker?
+## 🩺 Troubleshooting
 
-No. It doesn't chart tokens, spend, or productivity. It's an honest visualization: an agent's status
-only updates when a real signal comes in, and activity is never faked. It's a desk toy, not a metrics tool.
+The window title tells you where the data comes from:
 
-### Does it send my code or data anywhere?
+| Title | Meaning | What to do |
+|---|---|---|
+| 🟢 `Orca + hooks` | Everything is connected. | Compare with `orca agent list --json`. |
+| 🟡 `Hooks only` | Orca did not answer within five seconds, or its list was incomplete. | Check that Orca is running and that `%LOCALAPPDATA%\Programs\orca\resources\bin\orca.exe` exists. |
+| 🔴 `Unavailable` | Office could not read any status. | Run `node scripts/office-window.mjs` and read the error. |
 
-The app has no hosted backend, database, telemetry, or external service. Native Codex hooks write
-sanitized status metadata to local files; they do not retain raw prompts, arguments, or outputs.
-The office serves that metadata through its HTTP API. Network reach depends on server binding: the
-GitHub dev launches expose to LAN by default; use `--no-host` for localhost-only
-access. Direct `npm run dev` uses Vite's localhost default unless `--host` is set. Production `serve`
-defaults to localhost, and `--host` opts into LAN; `OFFICE_API_TOKEN` protects writes, not status
-reads or SSE. Hook approval runs local code and is a trust decision; review the adapter/helper and
-changed definitions before allowing.
-Claude has a separate optional raw-event capture mode that can include prompts and tool content; it
-is off by default. Keep its marker absent normally and never share an unsanitized capture. See
-[Opt-in capture mode](#opt-in-capture-mode-avo-153).
+<details>
+<summary><b>An agent is missing</b></summary>
 
-### Do I need to install anything?
+<br>
 
-No. `npx github:KbWen/agent-virtual-office` runs it straight from the public GitHub repo. The only
-requirement is Node.js ≥ 22.
+When Orca lists a provider, Office skips status files from the same provider to avoid counting an agent twice. If Orca lists one Codex session, a separate Codex session outside Orca can stay hidden.
 
-## Tech stack
+</details>
 
-React 19 + Vite 8 · SVG · Zustand · Tailwind CSS v4 · `requestAnimationFrame`. Runs in the browser, no backend.
-2000+ tests cover the classifier, inference, store, movement, event honesty, blocked-reason detection, poke, and the share card. Deep dive → **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
+<details>
+<summary><b>Every character disappeared for a moment</b></summary>
 
-## Contributing
+<br>
 
-PRs welcome — the office can always use more life. Skim the [docs](docs/) for the technical lay of the
-land before diving in.
+This can happen when Orca takes longer than five seconds to answer, for example on a busy PC. They return on the next successful read.
 
-## License
+</details>
 
-MIT
+## 🛠️ Development
 
----
+| I want to... | Command |
+|---|---|
+| Work on the web interface | `npm.cmd run dev`, then open the URL it prints |
+| Build the desktop view | `npm.cmd run build:desktop` |
+| Build the native app (needs Rust and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)) | `cargo build --locked --manifest-path src-tauri/Cargo.toml` |
 
-<div align="center">
+Before opening a pull request, build the desktop view and run:
 
-**[English](README.md)** · **[中文](README.zh-TW.md)**
+```powershell
+node scripts/live-office.test.mjs
+node scripts/desktop-smoke.mjs
+node scripts/office-window.mjs --test
+```
 
-Made with pixels and coffee.
+<details>
+<summary><b>📁 Project layout</b></summary>
 
-</div>
+<br>
+
+```text
+Office-Live.cmd      Opens the desktop office
+scripts/             Status reader, window launcher, build and checks
+src/                 The office itself (React + SVG)
+src-tauri/           Native Windows app (Tauri)
+public/              Characters, artwork and agent hooks
+server.mjs           Web version, inherited from upstream
+docs/                Specs, plans, decisions and architecture
+```
+
+</details>
+
+## 🤝 Contributing
+
+Every code change comes with its documentation: a **spec**, a **plan**, and an **ADR** when there is a decision worth recording. This applies to people and to AI agents.
+
+1. Read [AGENTS.md](AGENTS.md#documentation-rule-every-code-change), which any agent can follow.
+2. Find your way around with the [documentation index](docs/README.md).
+3. Open a pull request against `dev`.
+
+What changed and when: [CHANGELOG.md](CHANGELOG.md)
+
+## 💖 Credits
+
+Built on [KbWen/agent-virtual-office](https://github.com/KbWen/agent-virtual-office/tree/e6b05b82). This fork adds the sky theme, chibi characters, Vietnamese role labels and the live desktop roster.
+
+Released under the [MIT license](LICENSE).

@@ -1,8 +1,15 @@
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-async function renderControlPanelWithMockStore(overrides = {}) {
+// SSR cannot click the gear, so `open` starts the popover open: showSettings is the second useState.
+async function renderControlPanelWithMockStore(overrides = {}, { open = true, mode = 'full' } = {}) {
   vi.resetModules()
+  vi.doMock('react', async (orig) => {
+    const actual = await orig()
+    let calls = 0
+    const useState = (init) => actual.useState(++calls === 2 && init === false ? open : init)
+    return { ...actual, default: actual, useState }
+  })
 
   const statusColors = {
     idle: '#888',
@@ -15,8 +22,8 @@ async function renderControlPanelWithMockStore(overrides = {}) {
 
   const mockState = {
     agents: {
-      dev: {
-        id: 'dev',
+      's1~dev': {
+        id: 's1~dev',
         status: 'idle',
         behavior: 'reading-screen',
         color: '#1D9E75',
@@ -47,7 +54,7 @@ async function renderControlPanelWithMockStore(overrides = {}) {
     hour: 9,
     minute: 5,
     externalStatus: {
-      dev: { status: 'done', task: 'Edit' },
+      's1~dev': { status: 'done', task: 'Edit', vendor: 'codex', displayName: 'Casey', duty: 'dev' },
     },
     statusSource: 'external',
     tokens: {},
@@ -72,7 +79,7 @@ async function renderControlPanelWithMockStore(overrides = {}) {
   }))
   vi.doMock('../src/i18n', () => ({
     behaviorLabel: (behavior) => behavior,
-    charName: (id) => ({ dev: 'Developer' }[id] || id),
+    charName: (id) => ({ 's1~dev': 'Casey' }[id] || id),
     t: (_key, fallback) => fallback,
     setLocale: () => {},
     availableLocales: () => ['en', 'zh-TW'],
@@ -81,7 +88,7 @@ async function renderControlPanelWithMockStore(overrides = {}) {
   }))
   vi.doMock('../src/i18n.js', () => ({
     behaviorLabel: (behavior) => behavior,
-    charName: (id) => ({ dev: 'Developer' }[id] || id),
+    charName: (id) => ({ 's1~dev': 'Casey' }[id] || id),
     t: (_key, fallback) => fallback,
     setLocale: () => {},
     availableLocales: () => ['en', 'zh-TW'],
@@ -91,15 +98,44 @@ async function renderControlPanelWithMockStore(overrides = {}) {
 
   const { renderToStaticMarkup } = await import('react-dom/server')
   const { default: ControlPanel } = await import('../src/components/ControlPanel.jsx')
-  return { html: renderToStaticMarkup(<ControlPanel mode="full" />), statusColors }
+  return { html: renderToStaticMarkup(<ControlPanel mode={mode} />), statusColors }
 }
 
-describe('ControlPanel — presence rail render contract', () => {
-  it('renders the normalized external status for the rail dot and screen-reader text', async () => {
-    const { html, statusColors } = await renderControlPanelWithMockStore()
+describe('ControlPanel - floating gear and popover', () => {
+  it('closed: only the gear is rendered, without badge when nobody needs attention', async () => {
+    const { html } = await renderControlPanelWithMockStore({}, { open: false })
+    expect(html).toContain('aria-label="Settings"')
+    expect(html).toContain('aria-expanded="false"')
+    expect(html).not.toContain('data-attention-badge')
+    expect(html).not.toContain('class="roster"')
+    expect(html).not.toContain('data-appearance-status')
+  })
 
+  it('closed: badge, accessible name and live region report blocked agents and connection trouble', async () => {
+    const { html } = await renderControlPanelWithMockStore({
+      externalStatus: { 's1~dev': { status: 'blocked' } },
+      integrationHealth: { state: 'offline' },
+    }, { open: false })
+    expect(html).toMatch(/data-attention-badge="true"[^>]*>1</)
+    expect(html).toContain('aria-label="Settings · Waiting on you: Casey · Connection status: offline"')
+    expect(html).toContain('aria-live="polite">Waiting on you: Casey<')
+  })
+
+  it('open: holds every control and the running agents with name, vendor, duty and status', async () => {
+    const { html, statusColors } = await renderControlPanelWithMockStore()
+    expect(html).toContain('09:05')
+    expect(html).toContain('Connection status: live')
+    expect(html).toContain('<span>Pause</span>')
+    expect(html).toContain('data-appearance-option="pixel"')
+    expect(html).toContain('<b>Casey · Codex</b> Developer')
+    expect(html).toContain('done')
     expect(html).toContain(`background-color:${statusColors.done}`)
-    expect(html).toContain('<span class="sr-only">done</span>')
-    expect(html).not.toContain('<span class="sr-only">idle</span>')
+  })
+
+  it('panel mode keeps its own bar and has no floating gear', async () => {
+    const { html } = await renderControlPanelWithMockStore({}, { open: false, mode: 'panel' })
+    expect(html).toContain('aria-label="Pause"')
+    expect(html).toContain('role="tooltip"')
+    expect(html).not.toContain('data-settings-toggle')
   })
 })

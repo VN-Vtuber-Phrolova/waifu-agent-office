@@ -291,8 +291,7 @@
     "todayMetricsA11y": "{0} completed, {1} blocked today",
     "tokensTooltip": "Context: {0} tokens · last output {1}{2}",
     "tokensA11y": "{0} context tokens, {1} output tokens",
-    "quietAgents": "{0} quiet",
-    "quietAgentsTooltip": "{0} agents are quiet",
+    "runningAgents": "Running agents: {0}",
     "platforms": {
       "browser": "Browser",
       "claude-cli": "Claude CLI",

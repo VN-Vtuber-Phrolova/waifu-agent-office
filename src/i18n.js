@@ -43,7 +43,7 @@ export function setLocale(lang) {
     safeSet('office-lang', lang)
     document.documentElement.lang = lang
     // Persist to ~/.claude/office-lang so hooks can read it
-    fetch('/api/lang', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: lang }).catch((err) => console.warn('[Office] Failed to persist language preference:', err))
+    if (import.meta.env.MODE !== 'desktop') fetch('/api/lang', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: lang }).catch((err) => console.warn('[Office] Failed to persist language preference:', err))
   }
   listeners.forEach(fn => fn(lang))
 }
