@@ -231,4 +231,6 @@ Các thay đổi qua từng phiên bản: [CHANGELOG.md](CHANGELOG.md)
 
 Dự án phát triển từ [KbWen/agent-virtual-office](https://github.com/KbWen/agent-virtual-office/tree/e6b05b82), bổ sung giao diện nền trời, nhân vật chibi, tên vai trò bằng tiếng Việt và danh sách agent theo thời gian thực trên desktop.
 
-Phát hành theo [giấy phép MIT](LICENSE).
+**Hình nhân vật:** cảm ơn cộng đồng mạng Trung Quốc đã chia sẻ những hình anime dễ thương về AI agent, là nguồn gốc của các nhân vật này. Codex đã giúp tinh chỉnh hình cho văn phòng. Bạn là tác giả của hình gốc? Hãy [mở một issue](https://github.com/VN-Vtuber-Phrolova/waifu-agent-office/issues/new/choose), chúng tôi sẽ ghi tên bạn hoặc gỡ hình, tuỳ bạn chọn.
+
+Phát hành theo [giấy phép MIT](LICENSE), trừ các hình nhân vật trong `public/skins/`. Quyền đối với hình gốc thuộc về tác giả của chúng.
