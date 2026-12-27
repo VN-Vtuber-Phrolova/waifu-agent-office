@@ -28,7 +28,7 @@ Closing the window keeps the office in the tray. Opening the app again, or choos
 | 1. Add the plugins, pinned | `src-tauri/Cargo.toml`, `Cargo.lock` | `cargo build --locked` |
 | 2. Tray, close, second launch, window state | `src-tauri/src/lifecycle.rs` (new), `main.rs`, `tauri.conf.json` | `cargo test`, then the lifecycle check |
 | 3. Read at once when the page becomes visible | `src/transport/liveOffice.js` | `tests/liveOffice.test.js` |
-| 4. Check the real executable | `scripts/desktop-lifecycle.mjs` (new) | Run by hand; adding it to CI is a separate change |
+| 4. Check the real executable | `scripts/desktop-lifecycle.mjs` (new) | Runs in the Desktop preview workflow |
 | 5. Documents | `src-tauri/README.md`, `docs/architecture/overview.md`, `docs/README.md`, `docs/specs/desktop/spec.md`, `CHANGELOG.md` | Links resolve |
 
 ## Decisions

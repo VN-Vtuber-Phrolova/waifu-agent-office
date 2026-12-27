@@ -1,5 +1,5 @@
 // Installs, upgrades and uninstalls the built installer on this PC, for the current user.
-// Usage: node scripts/desktop-installer-check.mjs <path to -setup.exe> [--expect-tray]
+// Usage: node scripts/desktop-installer-check.mjs <path to -setup.exe> [--strict]
 // Give the build a test productName and identifier so that it cannot touch a real installation:
 //   node scripts/build-installer.mjs --config '{"productName":"Office Installer Test","identifier":"com.example.officeinstallertest"}'
 import assert from 'node:assert/strict'

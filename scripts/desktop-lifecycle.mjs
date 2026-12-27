@@ -1,6 +1,7 @@
 // Drives the built Tauri window through close, tray, second launch, quit and restart.
-// Usage: node scripts/desktop-lifecycle.mjs <path to waifu-agent-office.exe> [--expect-tray]
-// Without --expect-tray, quitting on close passes: that is right when Windows has no tray.
+// Usage: node scripts/desktop-lifecycle.mjs <path to waifu-agent-office.exe> [--strict]
+// Some machines lack a tray, and GitHub's do not let WebView2 open its debugging port, which is the
+// only way to read the page's state. Those steps are then skipped and named. --strict fails instead.
 // It uses the app's own data folder. Build with another identifier to keep yours untouched:
 //   TAURI_CONFIG='{"identifier":"com.example.officelifecycletest"}' cargo build ...
 import assert from 'node:assert/strict'
@@ -81,15 +82,22 @@ function launch() {
 }
 const exited = (app) => app.exitCode !== null
 const step = (text) => console.log('ok - ' + text)
+function skip(text) {
+  assert(!process.argv.includes('--strict'), 'Not checked: ' + text)
+  console.log('SKIPPED - ' + text)
+}
 
 // Playwright would keep the page "visible" (focus emulation), so ask WebView2 directly.
+let seen = 'nothing'
 async function visibility() {
-  const pages = await fetch(`http://127.0.0.1:${PORT}/json/list`).then((r) => r.json()).catch(() => [])
+  const pages = await fetch(`http://127.0.0.1:${PORT}/json/list`).then((r) => r.json())
+    .catch((error) => { seen = 'no debugging port: ' + (error.cause?.code ?? error.message); return [] })
   const url = pages.find((p) => p.type === 'page')?.webSocketDebuggerUrl
   if (!url) return null
+  seen = 'a page that does not answer'
   const socket = new WebSocket(url)
   try {
-    return await new Promise((resolve) => {
+    const state = await new Promise((resolve) => {
       socket.onerror = () => resolve(null)
       setTimeout(resolve, 2000, null) // a page that is starting or closing may never answer
       socket.onopen = () => socket.send(JSON.stringify({
@@ -97,6 +105,8 @@ async function visibility() {
       }))
       socket.onmessage = ({ data }) => resolve(JSON.parse(data).result?.result?.value ?? null)
     })
+    if (state) seen = state
+    return state
   } finally {
     socket.close()
   }
@@ -105,7 +115,12 @@ async function visibility() {
 try {
   let app = launch()
   let window = await until('first window', async () => { const w = await main(app); return w?.visible && w })
-  await until('page reports visible', async () => (await visibility()) === 'visible')
+  const readable = await until('debugging port', visibility, 10000).then(() => true, () => {
+    if (!seen.startsWith('no debugging port')) throw new Error('The page does not answer: ' + seen)
+    return false
+  })
+  const pageIs = (state) => readable && until('page reports ' + state, async () => (await visibility()) === state)
+  await pageIs('visible')
   step('the window opens')
 
   await post(window.handle, WM_CLOSE)
@@ -113,8 +128,8 @@ try {
     (exited(app) && 'quit') || (await dialog(app)) || ((await main(app))?.visible === false && 'hidden'))
   if (outcome === 'quit') {
     assert.equal(app.exitCode, 0, 'The app crashed on close')
-    assert(!process.argv.includes('--expect-tray'), 'The app quit although this machine has a tray')
-    step('no tray icon on this machine, so closing quits. The tray steps were NOT checked')
+    step('closing quits when there is no tray icon')
+    skip('all tray steps, no tray icon on this machine')
   } else {
     if (outcome === 'hidden') {
       step('close hides at once, because the notice was confirmed in an earlier run')
@@ -124,14 +139,15 @@ try {
       await until('hidden after the notice', async () => !(await main(app))?.visible)
       step('the first close explains the tray, then hides')
     }
-    await until('page reports hidden', async () => (await visibility()) === 'hidden')
+    await pageIs('hidden')
     assert(!exited(app))
-    step('the hidden page reports itself hidden')
+    if (readable) step('the hidden page reports itself hidden')
+    else skip('page visibility, WebView2 opened no debugging port')
 
     const second = launch()
     await until('second launch ends', () => exited(second))
     await until('window shown by the second launch', async () => (await main(app)).visible)
-    await until('page reports visible', async () => (await visibility()) === 'visible')
+    await pageIs('visible')
     step('a second launch shows the same window and ends')
 
     await ask(`[W]::ShowWindow(${window.handle}, 6)`)
@@ -164,5 +180,9 @@ try {
   stop(0)
 } catch (error) {
   console.error(error)
+  // Enough to tell a missing debugging port from a page in the wrong state.
+  console.error('Last page state:', seen)
+  for (const app of apps) console.error('App', app.pid, 'exit code', app.exitCode, exited(app) ? '' : await windows(app))
+  console.error(await ask(`(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object CommandLine -match 'embedded-browser-webview=' | ForEach-Object { "$($_.ProcessId) started $($_.CreationDate.ToString('HH:mm:ss.fff')) port=$($_.CommandLine -match '--remote-debugging-port=${PORT}')" }) -join '; '`))
   stop(1)
 }

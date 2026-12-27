@@ -4,7 +4,7 @@
 - **ADR:** none. NSIS was chosen in step 6 of the [desktop plan](../specs/desktop/plan.md).
 - **Depends on:** [tray lifecycle](desktop-tray-lifecycle.md)
 - **Classification:** feature
-- **Status:** implemented except step 6. Signing (AC6) is not tested: it needs a certificate
+- **Status:** implemented. The release workflow has not run yet. Signing (AC6) is not tested: it needs a certificate
 
 ## Goal
 
@@ -29,7 +29,7 @@ One `-setup.exe` that a standard Windows user can run without administrator righ
 | 3. Build command | `scripts/build-installer.mjs` (new), `package.json`, `package-lock.json` | Installer exists, version matches |
 | 4. Install, upgrade and uninstall check | `scripts/desktop-installer-check.mjs` (new) | AC1 to AC5 on a real install |
 | 5. Close a running copy | `src-tauri/src/lifecycle.rs`, `main.rs` | `cargo test`, AC3 |
-| 6. Release workflow, in a separate change | `.github/workflows/desktop-release.yml` (new) | Manual run, creates a draft only |
+| 6. Release workflow | `.github/workflows/desktop-release.yml` (new) | Manual run, creates a draft only |
 | 7. Documents | `src-tauri/README.md`, `docs/README.md`, `docs/specs/desktop/spec.md`, `CHANGELOG.md` | Links resolve |
 
 ## Decisions

@@ -17,6 +17,7 @@ on:
       - 'vite.config.mjs'
       - 'scripts/build-desktop.mjs'
       - 'scripts/desktop-smoke.mjs'
+      - 'scripts/desktop-lifecycle.mjs'
       - 'scripts/live-office.mjs'
       - 'scripts/live-office.test.mjs'
       - '.github/workflows/desktop.yml'
@@ -60,6 +61,8 @@ jobs:
           } finally {
             if (!$app.HasExited) { $app.Kill() }
           }
+      - name: Close to the tray, open again, quit and restart
+        run: node scripts/desktop-lifecycle.mjs src-tauri/target/debug/waifu-agent-office.exe
       - name: Save the tested Windows preview
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
