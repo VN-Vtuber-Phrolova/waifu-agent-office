@@ -24,6 +24,7 @@ Start here before you change code. The rule that says which documents a change n
 | Live desktop roster and Rust reader | [spec](specs/live-office.md) | [plan](plans/rust-desktop-and-barless-office.md) | [ADR-013](adr/ADR-013-rust-desktop-reader.md) |
 | Boss mode | [spec](specs/boss-mode.md) | [plan](plans/boss-mode.md) | [ADR-014](adr/ADR-014-user-controlled-boss.md) |
 | Office chat | [spec](specs/office-chat.md) | [plan](plans/boss-mode.md) | [ADR-015](adr/ADR-015-sending-messages-to-agents.md) |
+| Living office: signs, seats, day, season, calendar | [spec](specs/living-office-time-and-seats.md) | [plan](plans/living-office-time-and-seats.md) | |
 | Windows desktop app | [spec](specs/desktop/spec.md) | [plan](specs/desktop/plan.md) | |
 | Tray, single instance and window restore | [spec](specs/desktop/spec.md), scenario 3 | [plan](plans/desktop-tray-lifecycle.md) | |
 | Windows installer | [spec](specs/desktop/spec.md), scenario 1 | [plan](plans/desktop-installer.md) | |

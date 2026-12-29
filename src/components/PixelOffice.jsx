@@ -13,7 +13,9 @@ import { startIdleGapInference } from '../inference/idleGapInfer'
 import { startWorkflowHandoffs } from '../inference/workflowHandoff'
 import { juiceForEvent } from '../systems/eventJuice'
 import { gateWaiting, GATE_SHEET_CAP } from '../systems/reviewGate'
-import { themeOverlay, cappedThemeOpacity } from '../systems/theme'
+import { AUTO_THEME, themeOverlay, cappedThemeOpacity, decorSeason, resolveTheme } from '../systems/theme'
+import { skyClock } from '../systems/sky.js'
+import { festivalOn, seasonOn } from '../systems/calendar.js'
 import { SCENE, SIGNS } from '../systems/officePalette'
 import { eventName, charName, t, useLocale } from '../i18n'
 import AgentCharacter from './AgentCharacter'
@@ -32,6 +34,8 @@ import { isRunningAgentId } from '../config/roleInfo.js'
 import ScenePaperStar from './ScenePaperStar.jsx'
 import ScenePostcard from './ScenePostcard.jsx'
 import CozyCardPreview from './CozyCardPreview.jsx'
+import WallCalendar from './WallCalendar.jsx'
+import MonthCard from './MonthCard.jsx'
 import { captureSceneCardInput } from '../systems/sceneCozy.js'
 import { VISITOR_FEET_OFFSET, VISITOR_STOPS, buildVisitorRoute, measureRoute, sampleRoute, visitorDepthIndex } from '../systems/visitorRoutes.js'
 import {
@@ -51,8 +55,10 @@ import {
 // React.memo: PixelOffice re-renders on every minute/hour tick and every
 // agentOrderSignature change. SprintKanban's props (x, y, doneCount) are
 // unchanged on a clock tick, so memo skips re-building its ~25 SVG elements.
-const SprintKanban = React.memo(function SprintKanban({ x, y, doneCount = 0 }) {
+const SprintKanban = React.memo(function SprintKanban({ x, y, doneCount = 0, labelScale = 1 }) {
   const W = 78, H = 52
+  // Largest scale at which DOING still fits its 26-unit column.
+  const textScale = Math.min(1.35, labelScale)
   const MAX_CELLS = 6  // 3 rows × 2 per row, leaves row 4 for overflow text
   const filled = Math.min(doneCount, MAX_CELLS)
   const overflow = doneCount > MAX_CELLS ? doneCount - MAX_CELLS : 0
@@ -63,15 +69,15 @@ const SprintKanban = React.memo(function SprintKanban({ x, y, doneCount = 0 }) {
       <rect x={x} y={y} width={W} height={H} rx={2} fill="#F8F4E8" stroke="#C8C0A8" strokeWidth="0.8" />
       {/* Header bar */}
       <rect x={x} y={y} width={W} height={10} rx={2} fill="#6B55A8" opacity="0.9" />
-      <text x={x + 28} y={y + 7.5} textAnchor="middle" fontSize="6" fill="white" fontFamily="monospace" fontWeight="bold">SPRINT</text>
-      <text x={x + W - 4} y={y + 7.5} textAnchor="end" fontSize="6" fill="#FFE08A" fontFamily="monospace" fontWeight="bold">{doneCount}</text>
+      <ScaledText scale={textScale} x={x + W / 2} y={y + 7.5} textAnchor="middle" fontSize="6" fill="white" fontFamily="monospace" fontWeight="bold">SPRINT</ScaledText>
+      <ScaledText scale={textScale} x={x + W - 4} y={y + 7.5} textAnchor="end" fontSize="6" fill="#FFE08A" fontFamily="monospace" fontWeight="bold">{doneCount}</ScaledText>
       {/* Column dividers */}
       <line x1={x + 26} y1={y + 10} x2={x + 26} y2={y + H} stroke="#D8D0C0" strokeWidth="0.6" />
       <line x1={x + 52} y1={y + 10} x2={x + 52} y2={y + H} stroke="#D8D0C0" strokeWidth="0.6" />
       {/* Column headers */}
-      <text x={x + 13} y={y + 17} textAnchor="middle" fontSize="5.5" fill="#888" fontFamily="monospace">TODO</text>
-      <text x={x + 39} y={y + 17} textAnchor="middle" fontSize="5.5" fill="#888" fontFamily="monospace">DOING</text>
-      <text x={x + 65} y={y + 17} textAnchor="middle" fontSize="5.5" fill={filled > 0 ? '#2E7D32' : '#888'} fontFamily="monospace" fontWeight={filled > 0 ? 'bold' : 'normal'}>DONE</text>
+      <ScaledText scale={textScale} x={x + 13} y={y + 17} textAnchor="middle" fontSize="5.5" fill="#888" fontFamily="monospace">TODO</ScaledText>
+      <ScaledText scale={textScale} x={x + 39} y={y + 17} textAnchor="middle" fontSize="5.5" fill="#888" fontFamily="monospace">DOING</ScaledText>
+      <ScaledText scale={textScale} x={x + 65} y={y + 17} textAnchor="middle" fontSize="5.5" fill={filled > 0 ? '#2E7D32' : '#888'} fontFamily="monospace" fontWeight={filled > 0 ? 'bold' : 'normal'}>DONE</ScaledText>
       {/* TODO column: static colored task cards */}
       {todoCards.map((color, i) => (
         <rect key={i} x={x + 3} y={y + 20 + i * 8} width={20} height={6} rx={1} fill={color} opacity="0.25" />
@@ -812,9 +818,14 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
   const lang = useLocale() // re-render on language switch so hint text updates
   const [cardInput, setCardInput] = useState(null)
   const openSceneCard = useCallback(() => {
+    setMonthOpen(false)
     setCardInput(captureSceneCardInput(useOfficeStore.getState(), lang))
   }, [lang])
   const closeSceneCard = useCallback(() => setCardInput(null), [])
+  const [monthOpen, setMonthOpen] = useState(false)
+  // One pop-up at a time: both cards use the same corner.
+  const openMonth = useCallback(() => { setCardInput(null); setMonthOpen(true) }, [])
+  const closeMonth = useCallback(() => setMonthOpen(false), [])
 
   useEffect(() => {
     const cleanup = startOfficeLife(useOfficeStore)
@@ -927,7 +938,8 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
     }
     return { coffeeCountMap: coffee, stickyCountMap: sticky, booksCountMap: books }
   }, [deskItemCounts])
-  const lightOverlay = getLightingOverlay(hour)
+  const clock = useOfficeStore(skyClock)
+  const lightOverlay = getLightingOverlay(clock)
   // AVO-201: real-clock quiet night/weekend. Quiet truth comes only from AVO-199 (officeCalm.mode);
   // all inputs are primitives so this adds no per-frame work. Flag off → neutral scene = baseline.
   const weekday = useOfficeStore((s) => s.weekday)
@@ -954,7 +966,9 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
   // cappedThemeOpacity enforces the per-theme cap + the summed (theme+lighting) budget so the scene
   // is never washed out. Default theme → opacity 0 → no rect.
   const themeId = useOfficeStore((s) => s.theme)
-  const themeGrade = themeOverlay(themeId)
+  const dateKey = useOfficeStore((s) => s.dateKey)
+  const season = seasonOn(dateKey)
+  const themeGrade = themeOverlay(resolveTheme(themeId, season))
   const themeTintOpacity = cappedThemeOpacity(themeGrade.opacity, lightingEnabled ? lightOverlay.opacity : 0)
 
   // Stable handler for the ops desk's deploy button — a fresh inline arrow on
@@ -972,7 +986,7 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
   // Office is the primary view at every size; the roster is an opt-in MANUAL toggle (not size-based).
   const rosterMode = useOfficeStore((s) => s.rosterMode)
   useEffect(() => {
-    if (rosterMode || isPanel) setCardInput(null)
+    if (rosterMode || isPanel) { setCardInput(null); setMonthOpen(false) }
   }, [rosterMode, isPanel])
   // POINT 2: publish the office's live `meet` scale so AgentCharacter can counter-scale labels.
   const setSceneScale = useOfficeStore((s) => s.setSceneScale)
@@ -1147,6 +1161,7 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
           whispers and never competes with status legibility (UX review). */}
       <FramedArt x={228} y={142} w={26} h={17} hue="#AD927A" o={0.7} />
       <FramedArt x={430} y={142} w={26} h={17} hue="#C9B07F" o={0.7} />
+      <WallCalendar dateKey={dateKey} festival={themeId === AUTO_THEME ? festivalOn(dateKey) : null} onOpen={isPanel ? undefined : openMonth} />
       {/* Clock mounted on north wall — own subscription so the minute tick doesn't
           re-render the whole office */}
       <ClockWidget x={540} y={150} r={10} />
@@ -1181,7 +1196,7 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
         {GRID_LINES}
       </g>
 
-      <SkyDecor />
+      <SkyDecor season={decorSeason(themeId, season)} />
 
       {/* Outer walls */}
       <rect x="0" y="0" width="800" height="10" fill={SCENE.outerFrame} />
@@ -1190,20 +1205,20 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
       <rect x="790" y="0" width="10" height="560" fill={SCENE.outerFrame} />
 
       {/* ═══ ENTRANCE ═══ */}
-      <WallWindow x={18} y={14} w={44} h={28} hour={hour} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
-      <WallWindow x={72} y={14} w={44} h={28} hour={hour} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
+      <WallWindow x={18} y={14} w={44} h={28} hour={hour} clock={clock} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
+      <WallWindow x={72} y={14} w={44} h={28} hour={hour} clock={clock} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
       {/* Slice 2: fill the long windowless gap above the gate (owner: 窗戶位置) */}
-      <WallWindow x={158} y={14} w={40} h={28} hour={hour} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
+      <WallWindow x={158} y={14} w={40} h={28} hour={hour} clock={clock} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
       <GateBooth x={100} y={90} />
       <Plant x={170} y={50} />
       <rect x={65} y={120} width={70} height={12} rx={2} fill="#8CC0EA" opacity="0.7" />
       <text x={100} y={129} textAnchor="middle" fontSize="6.5" fill="#1F3A5F" fontFamily="monospace" opacity="0.85">WELCOME</text>
 
       {/* ═══ HALLWAY (connecting entrance to meeting room) ═══ */}
-      <WallWindow x={250} y={14} w={44} h={28} hour={hour} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
-      <WallWindow x={350} y={14} w={44} h={28} hour={hour} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
-      <WallWindow x={450} y={14} w={44} h={28} hour={hour} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
-      <WallWindow x={550} y={14} w={44} h={28} hour={hour} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
+      <WallWindow x={250} y={14} w={44} h={28} hour={hour} clock={clock} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
+      <WallWindow x={350} y={14} w={44} h={28} hour={hour} clock={clock} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
+      <WallWindow x={450} y={14} w={44} h={28} hour={hour} clock={clock} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
+      <WallWindow x={550} y={14} w={44} h={28} hour={hour} clock={clock} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
       {/* Notice board */}
       <rect x={220} y={55} width={50} height={35} rx={2} fill="#8B7355" stroke="#6B5335" strokeWidth="1" />
       <rect x={223} y={58} width={10} height={7} fill="#FFE066" />
@@ -1211,7 +1226,7 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
       <rect x={223} y={68} width={10} height={7} fill="#A8E6CF" />
       <rect x={236} y={68} width={10} height={7} fill="#87CEEB" />
       {!isPanel && <ScenePostcard onOpen={openSceneCard} sceneScale={sceneScale} />}
-      <text x={245} y={87} textAnchor="middle" fontSize="6" fill="#8B7355" fontFamily="monospace" opacity="0.7">NOTICE</text>
+      <text x={245} y={88} textAnchor="middle" fontSize="6" fill="#FFF3D6" fontFamily="monospace">NOTICE</text>
       {/* Coat rack */}
       <line x1={400} y1={50} x2={400} y2={80} stroke="#6B5335" strokeWidth="2" />
       <circle cx={400} cy={47} r={3} fill="#6B5335" />
@@ -1231,21 +1246,20 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
       {/* ═══ MAIN OFFICE ═══ */}
       {/* SHIP IT poster on north wall interior */}
       <rect x={15} y={170} width={50} height={28} rx={2} fill="#F5F0E0" stroke="#CCC" strokeWidth="0.8" />
-      <text x={40} y={184} textAnchor="middle" fontSize="7" fill="#7F77DD" fontFamily="monospace">SHIP IT</text>
-      <text x={40} y={194} textAnchor="middle" fontSize="6" fill="#888" fontFamily="monospace">everyday</text>
+      <ScaledText x={40} y={182} scale={Math.min(1.5, labelTextScale)} textAnchor="middle" fontSize="7" fill="#7F77DD" fontFamily="monospace">SHIP IT</ScaledText>
+      <ScaledText x={40} y={193} scale={Math.min(1.5, labelTextScale)} textAnchor="middle" fontSize="6" fill="#888" fontFamily="monospace">everyday</ScaledText>
 
       {/* Sprint Kanban board on north wall, planning area (clear of door at x=88-140) */}
-      <SprintKanban x={160} y={165} doneCount={totalDoneToday} />
+      <SprintKanban x={160} y={165} doneCount={totalDoneToday} labelScale={labelTextScale} />
 
       {/* Team area labels — faint opacity-0.4 BACKGROUND text that sits among the desks. Left at
           native size (NOT counter-scaled): enlarging them collides with the desk nameplates in the
           dense desk cluster (跑版). The desk nameplates below carry the readable "who sits here".
           Calm stationery pass: one ink colour for all three; ENGINEERING alone carries the short
           accent rule and a readable opacity (the room's single visual signature). PLANNING/REVIEW
-          stay at their faint 0.4: PLANNING sits ON the sprint board and REVIEW beside the
-          Researcher tag, so making them readable prints over both. No letter-spacing on
-          ENGINEERING either — tracking widened it under the Developer name tag. Anchors unchanged. */}
-      <text x={200} y={200} textAnchor="middle" fontSize="7" fill={SIGNS.ink} fontFamily="monospace" opacity={SIGNS.faintOpacity}>PLANNING</text>
+          stay at their faint 0.4: each sits in the gap between two desks, next to name tags. No letter-spacing on
+          ENGINEERING either — tracking widened it under the Developer name tag. */}
+      <text x={200} y={243} textAnchor="middle" fontSize="7" fill={SIGNS.ink} fontFamily="monospace" opacity={SIGNS.faintOpacity}>PLANNING</text>
       <text x={460} y={200} textAnchor="middle" fontSize="7" fill={SIGNS.ink} fontFamily="monospace" opacity={SIGNS.faintOpacity}>REVIEW</text>
       <text x={400} y={310} textAnchor="middle" fontSize="7" fill={SIGNS.ink} fontFamily={SIGNS.font} fontWeight="600" opacity={SIGNS.signatureOpacity}>ENGINEERING</text>
       <path d="M392 314.5h16" stroke={SIGNS.accent} strokeWidth="1.5" opacity={SIGNS.signatureOpacity} />
@@ -1274,13 +1288,13 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
       <Plant x={22} y={290} />
 
       {/* ═══ MEETING ROOM ═══ */}
-      <ScaledText x={705} y={26} scale={labelTextScale} textAnchor="middle" fontSize="8" fill="#6B55A8" fontFamily="monospace" opacity="0.7">MEETING</ScaledText>
+      <ScaledText x={705} y={60} scale={labelTextScale} textAnchor="middle" fontSize="8" fill="#6B55A8" fontFamily="monospace" opacity="0.7">MEETING</ScaledText>
       <Rug x={634} y={70} w={150} h={120} color="#6B55A8" />
       <MeetingTable x={705} y={162} w={100} h={60} />
       <Plant x={630} y={55} />
-      <WallWindow x={632} y={14} w={44} h={26} hour={hour} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
-      <WallWindow x={696} y={14} w={44} h={26} hour={hour} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
-      <WallWindow x={744} y={14} w={40} h={26} hour={hour} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
+      <WallWindow x={632} y={14} w={44} h={26} hour={hour} clock={clock} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
+      <WallWindow x={696} y={14} w={44} h={26} hour={hour} clock={clock} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
+      <WallWindow x={744} y={14} w={40} h={26} hour={hour} clock={clock} weather={weather} reducedMotion={weatherReduced} blind={blindFraction} />
       {/* Wall clock (a meeting room has one) — own minute subscription via ClockWidget, mounted IN
           the solid east-divider wall below the door (like the north-wall clock), beside the nook. */}
       <ClockWidget x={610} y={300} r={7} />
@@ -1544,6 +1558,7 @@ export default function PixelOffice({ animationQuality = 'full', mode = 'full' }
         {svgElement}
       </div>
       {hasUserBoss && <BossLiveRegion />}
+      {monthOpen && <MonthCard today={dateKey} onClose={closeMonth} reducedMotion={reducedMotion} />}
       {cardInput && <CozyCardPreview input={cardInput} onClose={closeSceneCard} reducedMotion={reducedMotion} />}
     </>
   )

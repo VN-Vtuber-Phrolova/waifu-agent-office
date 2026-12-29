@@ -6,7 +6,7 @@ import { charName, t, setLocale, availableLocales, useLocale, eventName } from '
 import { isRunningAgentId } from '../config/roleInfo.js'
 import { requestNotificationPermission, getNotificationState } from '../inference/desktopNotifier'
 import { PET_TYPES } from '../systems/petState.js'
-import { THEMES } from '../systems/theme.js'
+import { AUTO_THEME, THEMES } from '../systems/theme.js'
 import RunningAgents from './RunningAgents'
 import { useCozyInteractions } from './useCozyInteractions.js'
 import { setCozyInteractionsEnabled } from '../systems/cozyPreferences.js'
@@ -468,7 +468,9 @@ export default function ControlPanel({ platform = 'browser', mode = 'full' }) {
                 <button key={th.id} role="radio" aria-checked={theme === th.id} onClick={() => setTheme(th.id)}
                   title={t(`settings.themeNames.${th.id}`, th.id)} aria-label={t(`settings.themeNames.${th.id}`, th.id)}
                   className={`w-5 h-5 rounded-full border ${theme === th.id ? 'border-amber-400 ring-1 ring-amber-400 dark:border-amber-500' : 'border-gray-300 dark:border-gray-600 hover:border-gray-400'}`}
-                  style={{ backgroundColor: th.opacity === 0 ? '#F8F4E8' : th.fill }} />
+                  style={th.id === AUTO_THEME
+                    ? { background: 'conic-gradient(#FFB7D0 0 25%, #7CC48A 0 50%, #E0954F 0 75%, #A9C6E4 0)' }
+                    : { backgroundColor: th.opacity === 0 ? '#F8F4E8' : th.fill }} />
               ))}
             </div>
           </div>

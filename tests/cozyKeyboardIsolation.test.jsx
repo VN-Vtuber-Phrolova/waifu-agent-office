@@ -7,6 +7,7 @@ vi.mock('react', async original => ({ ...await original(), useEffect: fn => env.
 vi.mock('../src/components/PixelOffice', () => ({ default: () => null }))
 vi.mock('../src/components/ControlPanel', () => ({ default: () => null }))
 vi.mock('../src/components/ActivityFeed', () => ({ default: () => null }))
+vi.mock('../src/components/SkyPage.jsx', () => ({ default: ({ children }) => children }))
 vi.mock('../src/systems/platformDetect', () => ({ detectPlatform: () => 'browser', getPlatformConfig: () => ({}) }))
 vi.mock('../src/systems/store', () => ({ useOfficeStore: { getState: () => ({ togglePause: env.pause }) } }))
 vi.mock('../src/i18n', () => ({
