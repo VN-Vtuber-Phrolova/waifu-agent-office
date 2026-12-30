@@ -31,6 +31,13 @@ describe('extractContext', () => {
     expect(extractContext('running npm test')).toBe('npm test')
   })
 
+  it('strips the Vietnamese verbs of the hook labels', () => {
+    expect(extractContext('✏️ Sửa App.jsx')).toBe('App.jsx')
+    expect(extractContext('📝 Viết store.js')).toBe('store.js')
+    expect(extractContext('📖 Đọc config.json')).toBe('config.json')
+    expect(extractContext('🔎 Tìm "useLocale"')).toBe('"useLocale"')
+  })
+
   it('strips combined emoji + Chinese verb', () => {
     expect(extractContext('✏️ 改 App.jsx')).toBe('App.jsx')
     expect(extractContext('⚡ 跑 npm test')).toBe('npm test')

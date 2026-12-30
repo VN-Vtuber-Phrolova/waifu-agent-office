@@ -1,8 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 import { buildCardModel, CARD_STICKERS, drawCardSticker } from '../src/systems/dailyCard.js'
+import { loadMessages } from '../src/locales/index.js'
+import { stubLocaleFetch } from './helpers/localeFetch.js'
 
 describe('postcard decorations', () => {
-  it('never changes the source model, caption, counts or date', () => {
+  it('never changes the source model, caption, counts or date', async () => {
+    stubLocaleFetch()
+    await loadMessages('zh-TW')
     const input = { dayKey: '2026-10-23', doneTotal: 7, blockedTotal: 2, mood: 'smooth', locale: 'zh-TW' }
     for (const sticker of CARD_STICKERS) {
       expect(buildCardModel({ ...input, sticker })).toEqual(buildCardModel(input))

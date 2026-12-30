@@ -26,6 +26,7 @@ This page describes the code at commit `7549e44`. Where another document disagre
 | Boss, [`src/components/UserBoss.jsx`](../../src/components/UserBoss.jsx) | The character the user walks around when Boss mode is on. Settings are in [`bossPreferences.js`](../../src/systems/bossPreferences.js), paths in [`bossMotion.js`](../../src/systems/bossMotion.js). |
 | Dialogue box, [`src/components/OfficeChat.jsx`](../../src/components/OfficeChat.jsx) | Sends the user's prompts to an agent and shows its real answers. State and polling are in [`officeChat.js`](../../src/systems/officeChat.js), finding the answer in [`chatReply.js`](../../src/systems/chatReply.js), text checks and pages in [`chatText.mjs`](../../src/systems/chatText.mjs). |
 | Labels, [`src/config/roleInfo.js`](../../src/config/roleInfo.js) | Turns a session's vendor, name and duty into the text on its label. |
+| Languages, [`src/i18n.js`](../../src/i18n.js) | Picks the language and loads its texts from [`src/locales/`](../../src/locales). The one list of languages is [`src/utils/languages.json`](../../src/utils/languages.json) ([ADR-016](../adr/ADR-016-fetch-one-language-file.md)). |
 
 ### Desktop path
 
@@ -46,7 +47,7 @@ This page describes the code at commit `7549e44`. Where another document disagre
 | Hooks, [`public/hooks/`](../../public/hooks) | Run inside Claude Code, Codex and Gemini CLI. Each writes a status file. |
 | Antigravity watcher, [`src/server/antigravityWatcher.mjs`](../../src/server/antigravityWatcher.mjs) | Reads Antigravity transcripts and writes status files. It runs only inside the web server or the Vite dev server. |
 | Session scan, [`src/server/scanSessions.mjs`](../../src/server/scanSessions.mjs) | `scanAndMerge()` turns the status files of one project into one message. |
-| Server, [`server.mjs`](../../server.mjs) | Serves the page, `/api/status`, `/api/event` and the live event stream. |
+| Server, [`server.mjs`](../../server.mjs) | Serves the page, `/api/status`, `/api/event`, `/api/lang` and the live event stream. |
 | Web transport, [`src/transport/webStatus.js`](../../src/transport/webStatus.js) | Receives messages by server-sent events, or by polling when those fail. |
 | Status intake, [`src/inference/inferStatus.js`](../../src/inference/inferStatus.js) | Cleans, orders and expires messages before they reach the store. |
 
@@ -126,6 +127,7 @@ Interactive version: [desktop-session.html](diagrams/desktop-session.html). Sour
 | A status, role or carried field | [`src/utils/statusContract.mjs`](../../src/utils/statusContract.mjs), then `buildExtEntry` in [`store.js`](../../src/systems/store.js) | [`tests/statusFieldsDriftGuard.test.js`](../../tests/statusFieldsDriftGuard.test.js) |
 | Label text | [`src/config/roleInfo.js`](../../src/config/roleInfo.js) | Open the office |
 | Character look per vendor | [`Chibi.jsx`](../../src/components/Chibi.jsx), [`CharacterBody.jsx`](../../src/components/CharacterBody.jsx), [`public/skins/`](../../public/skins) | Open the office |
+| A language | [`src/utils/languages.json`](../../src/utils/languages.json), a file in [`src/locales/`](../../src/locales), and the texts in [`office-status-hook.js`](../../public/hooks/office-status-hook.js) and [`generic-llm-bridge.js`](../../public/hooks/generic-llm-bridge.js) | [`tests/hookLanguages.test.js`](../../tests/hookLanguages.test.js) for the hooks |
 | Display names | [`src/config/agentNames.example.json`](../../src/config/agentNames.example.json) | `npm run build:desktop`, then open the office |
 | A server route | [`server.mjs`](../../server.mjs) and [`vite.config.mjs`](../../vite.config.mjs), which repeats the routes for development | `npm test` |
 | The desktop windows | [`office-window.mjs`](../../scripts/office-window.mjs), [`main.rs`](../../src-tauri/src/main.rs), [`lifecycle.rs`](../../src-tauri/src/lifecycle.rs) | `node scripts/office-window.mjs --test` and `node scripts/desktop-lifecycle.mjs <exe>` after a build |

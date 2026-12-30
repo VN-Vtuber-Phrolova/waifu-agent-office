@@ -29,10 +29,16 @@ try {
   })
   await page.goto('http://tauri.localhost/')
   await page.locator('[data-chibi-preview]').waitFor({ timeout: 10000 })
-  await page.getByRole('button', { name: /Xem thử/ }).press('Enter')
+  await page.locator('[data-chibi-preview] [role="button"]').press('Enter')
   await page.locator('[data-chibi-preview="walk"]').waitFor({ timeout: 3000 })
+  // The language file is fetched under the real CSP, and the choice survives a restart.
+  await page.locator('[data-settings-toggle]').click()
+  await page.locator('[data-language-setting]').selectOption('vi')
+  await page.locator('html[lang="vi"]').waitFor({ state: 'attached', timeout: 3000 })
+  await page.reload()
+  await page.getByRole('button', { name: /^Xem thử/ }).waitFor({ timeout: 10000 })
   assert.deepEqual(errors, [])
-  console.log('Desktop preview loaded and changed scene from bundled assets.')
+  console.log('Desktop preview loaded and changed scene and language from bundled assets.')
 } finally {
   await browser.close()
 }

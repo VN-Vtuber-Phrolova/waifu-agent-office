@@ -304,7 +304,7 @@ browser-level `Notification` (`tag: office-blocked-<agentId>` so the
 OS replaces older notifications for the same agent). The
 `ControlPanel` 🔔 button is the user-gesture handler for permission
 request (modern browsers reject auto-requests). i18n: `notify.*`
-keys in en + zh-TW with separate tooltip and aria state maps.
+keys in every language file, with separate tooltip and aria state maps.
 
 ### Status-bar metric pill, 🔔 button, and platform badge — composition
 
@@ -318,7 +318,7 @@ Order, left to right:
 5. **`✓N / ✗M` metric chip** (v1.1.0)
 6. Platform badge (`Browser` / `Claude CLI` / `Antigravity` / ...)
 7. **🔔 notification permission button** (v1.1.0)
-8. Language toggle
+8. Language setting (now in the settings panel, see the [spec](../specs/language-setting.md))
 9. Pause / Run / Test / Info buttons
 
 New pills go between platform badge and the action buttons so they're
@@ -329,6 +329,15 @@ visible but don't disrupt the existing button cluster.
 Detailed acceptance criteria + rollback for each visual addition:
 - [perf-metrics-chip](../specs/perf-metrics-chip.md) · [weather-system](../specs/weather-system.md) · [csp-compatibility](../specs/csp-compatibility.md)
 - [tool-inventory-label](../specs/tool-inventory-label.md) · [workflow-handoff-arrows](../specs/workflow-handoff-arrows.md) · [desktop-notifications](../specs/desktop-notifications.md)
+
+## Sky, seasons and calendar
+
+- `src/systems/sky.js` holds one set of color keyframes for the page background (`SkyPage.jsx`) and the window glass. `lighting.js` tints the room. All three use `skyClock`, the local time in 10-minute steps.
+- `src/systems/calendar.js` computes Vietnamese lunar dates, holidays, festivals and seasons from the store's `dateKey`. It works offline.
+- The theme `auto` ("Follow the season") picks the existing winter or autumn tint and the floor decor. It is the start value until the user picks a theme.
+- `WallCalendar.jsx` is the calendar on the wall. `MonthCard.jsx` is the month view it opens.
+
+Spec: [living-office-time-and-seats](../specs/living-office-time-and-seats.md).
 
 ## Office palette — change the look without breaking legibility
 

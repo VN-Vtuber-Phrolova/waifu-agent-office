@@ -1,11 +1,9 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
-import { locale } from './i18n'
+import { localeReady } from './i18n'
 import './index.css'
 import { initAppearance } from './systems/characterAppearance'
-
-document.documentElement.lang = locale()
 
 // Global error handlers — catch async errors that escape React ErrorBoundary
 window.addEventListener('unhandledrejection', (e) => {
@@ -22,8 +20,10 @@ window.addEventListener('error', (e) => {
 // Honour a stored Pixel appearance preference; Classic renders until the whole pack is ready.
 initAppearance()
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-)
+localeReady.then(() => {
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>
+  )
+})

@@ -55,7 +55,7 @@ export const SCENE = Object.freeze({
 })
 
 // Team area labels on the main floor. ENGINEERING is the one readable signature (+ a short accent
-// rule); PLANNING and REVIEW stay faint because they sit on the sprint board / beside a name tag.
+// rule); PLANNING and REVIEW stay faint because they sit between desks, beside name tags.
 export const SIGNS = Object.freeze({
   ink: '#1F3A5F',
   accent: '#0B63B0',

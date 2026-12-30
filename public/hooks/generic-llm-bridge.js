@@ -84,32 +84,40 @@ function fileToRole(filePath) {
 // ~/.claude/office-lang, and 'en' is the default because the browser-side i18n default is 'en'.
 // Before this every label this bridge produced was hard-coded Traditional Chinese, so an
 // English office showed Chinese status text with no way to change it.
+const HOOK_LANGS = ['en', 'zh-TW', 'vi']
 function detectHookLang() {
   try {
     const langFile = path.join(os.homedir(), '.claude', 'office-lang')
     const lang = fs.readFileSync(langFile, 'utf-8').trim()
-    if (lang === 'en' || lang === 'zh-TW') return lang
+    if (HOOK_LANGS.includes(lang)) return lang
   } catch {}
   return 'en'
 }
 
 const LANG = detectHookLang()
 
+// One text per language, picked by `lang`. Own keys only, so "constructor" gives English.
+function text(texts, lang = LANG) {
+  return Object.prototype.hasOwnProperty.call(texts, lang) ? texts[lang] : texts.en
+}
+
 function workingLabel(filePath) {
   const base = path.basename(filePath || '')
   // With a filename the label is already language-neutral (emoji + the file's own name).
-  if (!base) return LANG === 'en' ? '✏️ Editing code' : '✏️ 改 code 中'
+  if (!base) return text({ en: '✏️ Editing code', 'zh-TW': '✏️ 改 code 中', vi: '✏️ Đang sửa code' })
   const role = fileToRole(filePath)
   if (role === 'qa') return `🧪 ${base}`
   if (role === 'res') return `📝 ${base}`
   return `✏️ ${base}`
 }
 
-const DONE_LABELS = LANG === 'en'
-  ? ['✅ Done', '✅ Complete']
-  : ['✅ 搞定', '✅ 完成']
+const DONE_LABELS = text({
+  en: ['✅ Done', '✅ Complete'],
+  'zh-TW': ['✅ 搞定', '✅ 完成'],
+  vi: ['✅ Xong', '✅ Hoàn thành'],
+})
 function doneLabel() { return DONE_LABELS[Math.floor(Math.random() * DONE_LABELS.length)] }
-const IDLE_LABEL = LANG === 'en' ? '☕ Waiting for instructions' : '☕ 等指令中'
+const IDLE_LABEL = text({ en: '☕ Waiting for instructions', 'zh-TW': '☕ 等指令中', vi: '☕ Đang chờ việc' })
 
 // ─── POST to /api/status ──────────────────────────────────────────────────────
 
@@ -409,4 +417,4 @@ if (require.main === module) {
   main()
 }
 
-module.exports = { parseArgs, fileToRole, shouldIgnorePath, onFileChange, IGNORE_DIR_RE, IGNORE_FILE_RE }
+module.exports = { parseArgs, fileToRole, shouldIgnorePath, onFileChange, IGNORE_DIR_RE, IGNORE_FILE_RE, HOOK_LANGS, workingLabel, doneLabel, IDLE_LABEL }

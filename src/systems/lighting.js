@@ -6,11 +6,9 @@
 // hard jumps between bands read as the lighting "snapping" rather than the room
 // living through the day.
 //
-// Sampled at HOUR resolution on purpose: PixelOffice subscribes to the store's
-// `hour` (never `minute`, for render-cost reasons — see the Clock widget note in
-// PixelOffice.jsx), so this MUST stay a pure function of the integer hour. The
-// curve is defined by keyframes and linearly interpolated between them, so every
-// adjacent hour differs by only a small amount (no visible snap).
+// PixelOffice samples it in 10-minute steps (skyClock in sky.js), so the tint moves together with the
+// page sky and the windows. Still a pure function of the clock: no per-minute or per-frame work.
+// The curve is defined by keyframes and linearly interpolated between them, so there is no snap.
 
 // Each keyframe: hour anchor, fill as [r,g,b], and tint opacity (0 = fully clear).
 // Palette tuned by a 5-lens design panel (AVO-111 polish). Hard rules baked in:
@@ -19,7 +17,7 @@
 //   • Sunset is desaturated terracotta, off the orange working-ring hue band, so a
 //     status ring never blends into the floor and white bubbles aren't recolored.
 //   • Half-hour anchors (6.5 dawn rose-blush, 16.5 warm shoulder) only SHAPE the
-//     interpolation between integer hours — PixelOffice samples integer `hour` only.
+//     interpolation around dawn and golden hour.
 const KEYFRAMES = [
   { h: 0,    rgb: [12, 14, 38],   op: 0.38 }, // deep night — desaturated indigo
   { h: 5,    rgb: [22, 24, 60],   op: 0.36 }, // last of night, periwinkle

@@ -8,7 +8,7 @@ import { recurringInfo } from '../systems/recurringFailure'
 import { selectVisibleBubbles, BUBBLE_VISIBLE_CAP } from '../systems/bubbleVisibility.js'
 import { stepWalkFrame } from '../systems/walkFrame.js'
 import { WALK_SPEED, WALK_FRAME_INTERVAL, BEHAVIOR_STUCK_RETRIES, BEHAVIOR_STUCK_RETRY_MS, WATCHDOG_INTERVAL, WATCHDOG_TIMEOUT, shouldSkipBehaviorWatchdog, BLOCKED_FAMILY } from '../systems/constants.js'
-import BehaviorBubble, { shouldFlipBubbleBelow, isSpeakerOnScreen } from './BehaviorBubble'
+import BehaviorBubble, { computeEdgeShift, fitBubbleText, shouldFlipBubbleBelow, isSpeakerOnScreen } from './BehaviorBubble'
 import OneShotSmil from './OneShotSmil.jsx'
 import { shouldShakeDesk } from '../systems/eventJuice.js'
 import { pickPokeReaction, pickQuipIndex } from '../systems/pokeReaction.js'
@@ -732,12 +732,17 @@ const BehaviorIndicator = React.memo(function BehaviorIndicator({ behavior }) {
 
 // ─── Unicode-aware text width for monospace SVG ──────────────────────
 // CJK chars ~10 units, ASCII ~7 units at fontSize 12 monospace
-function estimateTextWidth(str) {
-  let w = 0
-  for (const ch of str) {
-    w += ch.codePointAt(0) > 0x2E7F ? 10 : 7
+function nameTagLines({ title, duty }) {
+  const ctx = typeof document !== 'undefined' && document.createElement?.('canvas')?.getContext?.('2d')
+  const line = (text, font) => {
+    if (ctx) ctx.font = font
+    const measure = value => ctx ? ctx.measureText(value).width : Array.from(value).length * 5
+    const shown = fitBubbleText(text, 96, measure)
+    return { shown, width: measure(shown) }
   }
-  return w
+  const first = line(title, '700 8px "Segoe UI", sans-serif')
+  const second = line(duty, '8.1px "Segoe UI", sans-serif')
+  return { first: first.shown, second: second.shown, width: Math.max(84, Math.ceil(Math.max(first.width, second.width)) + 10) }
 }
 
 // ─── AVO-132: effort folded into the single working glow ring ───────────
@@ -1628,14 +1633,10 @@ function AgentCharacter({ agent }) {
     && (appearance !== 'pixel' || pixelHasBackView(resolvePixelRole(id)))
   const who = describeAgent(id, useOfficeStore((st) => st.externalStatus[id]))
 
-  // Name tag dimensions — memoized on `name`. estimateTextWidth runs a per-codepoint
-  // loop; AgentCharacter re-renders ~30fps while walking (setRenderPos) and `name`
-  // changes only on a locale switch, so without this memo the char-width loop ran on
-  // every walk frame for a result that is constant for the whole walk.
-  const { tagW, tagHalfW } = useMemo(() => {
-    const w = estimateTextWidth(name) + 16
-    return { tagW: w, tagHalfW: w / 2 }
-  }, [name])
+  const tag = useMemo(() => nameTagLines(who), [who.title, who.duty])
+  const tagVisible = isSpeakerOnScreen({ posX: pos.x, posY: pos.y, sceneMinX, sceneMinY, sceneW, sceneH })
+  const tagX = labelScale * computeEdgeShift({ boxW: tag.width, absX: pos.x, scale: labelScale, sceneMinX, sceneW })
+  const tagY = Math.max(-48, sceneMinY + 15 * labelScale - pos.y)
   const tagFill = state.status !== 'idle' ? (STATUS_COLORS[state.status] || color) : color
   const glowColor = STATUS_COLORS[state.status]
   // AVO-128: show the name only when the agent is doing something or is being inspected.
@@ -1787,22 +1788,22 @@ function AgentCharacter({ agent }) {
           the agent above it — that float was what made adjacent active agents' tags collide. At
           labelScale 1 (office ≥ native) this is byte-identical to the prior `scale(1/1.35)`. */}
       <g transform={`scale(${1 / CHAR_SCALE})`}>
-        <g transform={`translate(0, -48) scale(${labelScale})`}>
+        {tagVisible && <g data-name-tag="" transform={`translate(${tagX}, ${tagY}) scale(${labelScale})`}>
           {/* Always-on two-line tag: tool + role, then what that role does. */}
-          <rect x={-42} y={-14} width={84} height={22} rx={7} fill="#fff" opacity="0.95" stroke={tagFill} strokeWidth="1.5" />
-          <text x={0} y={-5} textAnchor="middle" fontSize="8" fontWeight="700" fill="#1F3A5F" fontFamily="'Segoe UI', sans-serif">{who.title}</text>
-          <text x={0} y={4} textAnchor="middle" fontSize="7" fill="#52677F" fontFamily="'Segoe UI', sans-serif">{who.duty}</text>
+          <rect x={-tag.width / 2} y={-14} width={tag.width} height={22} rx={7} fill="#fff" opacity="0.95" stroke={tagFill} strokeWidth="1.5" />
+          <text x={0} y={-5} textAnchor="middle" fontSize="8" fontWeight="700" fill="#1F3A5F" fontFamily="'Segoe UI', sans-serif" aria-label={who.title}>{tag.first}</text>
+          <text x={0} y={4} textAnchor="middle" fontSize="8.1" fill="#52677F" fontFamily="'Segoe UI', sans-serif" aria-label={who.duty}>{tag.second}</text>
           {/* Declutter: the corner status glyph (⚡/✓/✕/◷) was a 3rd redundant status channel — the
               name-pill FILL color (tagFill) and the glow RING already encode status. Removed to de-noise
               every active sprite; status now rides on color + ring (visual) + the group aria-label (a11y). */}
           {/* AVO-138: steady 👀 overseer chip on the opposite shoulder while supervising helpers. */}
           {hasActiveHelper && (
-            <g transform={`translate(${-(tagHalfW - 2)}, -2)`} data-supervise-cue="1">
+            <g transform={`translate(${-(tag.width / 2 - 2)}, -2)`} data-supervise-cue="1">
               <rect x={-5} y={-5} width={10} height={10} rx={3} fill="white" opacity="0.9" />
               <text x={0} y={1} textAnchor="middle" dominantBaseline="middle" fontSize="8">👀</text>
             </g>
           )}
-        </g>
+        </g>}
 
         {/* Bubble grows in place too (anchored at its -68 origin). At labelScale 1 this is
             identical to the prior `<BehaviorBubble x={0} y={-68}/>` directly under scale(1/1.35).
@@ -1826,7 +1827,7 @@ function AgentCharacter({ agent }) {
             && !BLOCKED_FAMILY.has(state.status)
           const bubbleMsg = offScreenSpeaker ? null : (pokeQuip || (bubbleVisible ? state.bubble : null))
           return (
-            <g transform={`translate(0, ${below ? 6 : -68}) scale(${labelScale})`}
+            <g transform={`translate(0, ${below ? Math.max(6, tagY + 2 * labelScale) : -68}) scale(${labelScale})`}
               role={pokeQuip ? 'status' : undefined}
               aria-live={pokeQuip ? 'polite' : undefined}
               aria-atomic={pokeQuip ? 'true' : undefined}>

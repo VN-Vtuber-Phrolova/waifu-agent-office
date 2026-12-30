@@ -12,9 +12,8 @@
 //   shareOrDownloadCard()  — feature-detected Web Share → download fallback.
 
 import en from '../locales/en.json'
-import zhTW from '../locales/zh-TW.json'
+import { messagesFor } from '../locales/index.js'
 
-const LOCALES = { en, 'zh-TW': zhTW }
 export const CARD_STICKERS = Object.freeze(['none', 'plant', 'cat'])
 
 // Optional ink in a reserved sky corner; never changes the card's source model.
@@ -48,7 +47,7 @@ export function drawCardSticker(ctx, sticker) {
 // Resolve the dailyCard string sub-tree for a locale, falling back to en per-key.
 export function resolveCardStrings(locale = 'en') {
   const base = (en.dailyCard) || {}
-  const loc = (LOCALES[locale]?.dailyCard) || {}
+  const loc = (messagesFor(locale)?.dailyCard) || {}
   return deepMerge(base, loc)
 }
 

@@ -1,12 +1,12 @@
 import React, { useState } from 'react'
 import { useOfficeStore } from '../systems/store'
+import { t, useLocale } from '../i18n'
 import ChibiMotion from './ChibiMotion'
 import { Sheet, useClock } from './ChibiSprites'
 
 const scenes = [
-  ['nap', 'Về giường ngủ', 13000], ['walk', 'Di chuyển', 5800],
-  ['code', 'Ngồi code', 8200], ['wave', 'Chào bạn', 2600],
-  ['chat', 'Trò chuyện', 7000], ['meeting', 'Họp', 6400], ['idle', 'Nghỉ', 5200],
+  ['nap', 13000], ['walk', 5800], ['code', 8200], ['wave', 2600],
+  ['chat', 7000], ['meeting', 6400], ['idle', 5200],
 ]
 
 function Stage({ scene, duration, advance }) {
@@ -50,21 +50,23 @@ function Stage({ scene, duration, advance }) {
 }
 
 export function ChibiLobby() {
+  useLocale()
   const [index, setIndex] = useState(() => {
     const requested = new URLSearchParams(globalThis.window?.location?.search).get('motion')
     return Math.max(0, scenes.findIndex(([key]) => key === requested))
   })
-  const [scene,label,duration] = scenes[index]
+  const [scene,duration] = scenes[index]
+  const label = t(`preview.scenes.${scene}`)
   const next = () => setIndex(n => (n+1)%scenes.length)
   return <g data-chibi-preview={scene}>
     {['chat', 'meeting'].includes(scene) && <rect x="235" y="23" width="180" height="124" rx="15" fill="#fff4e6" stroke="#e1b990" pointerEvents="none" />}
     <Stage key={scene} scene={scene} duration={duration} advance={next} />
-    <g role="button" tabIndex={0} aria-label={`Xem thử: ${label}. Chuyển cảnh`} style={{cursor:'pointer'}}
+    <g role="button" tabIndex={0} aria-label={t('preview.aria').replace('{0}', label)} style={{cursor:'pointer'}}
       onClick={next} onKeyDown={e => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); next() }
-      }} transform="translate(325 28)">
+      }} transform="translate(166 28)">
       <rect x="-68" width="136" height="16" rx="8" fill="#393454" stroke="#fff" />
-      <text y="11" fontSize="8.5" fill="white" textAnchor="middle">Xem thử · {label} ›</text>
+      <text y="11" fontSize="8.5" fill="white" textAnchor="middle">{t('preview.label').replace('{0}', label)} ›</text>
     </g>
   </g>
 }

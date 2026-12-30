@@ -32,6 +32,7 @@ import { normalizePost, nextSeq, VALID_ROLES, VALID_STATUSES } from './src/utils
 // vite.config.mjs (the dev server) so OFFICE_ALLOWED_HOSTS means the same thing in both
 // transports — see src/utils/hostAllowlist.mjs for what is and isn't shared.
 import { hostnameFromHeader, parseAllowedHostsEnv } from './src/utils/hostAllowlist.mjs'
+import LANGUAGES from './src/utils/languages.json' with { type: 'json' }
 
 // Count working/blocked agents — used by the /api/event webhook handler.
 function countActive(agents) {
@@ -58,9 +59,10 @@ if (!/^\d+$/.test(rawPort) || isNaN(_parsedPort) || _parsedPort < 1 || _parsedPo
 }
 const port = _parsedPort
 const bindHost = rawArgs.includes('--host') ? '0.0.0.0' : '127.0.0.1'
+const isKnownLang = code => LANGUAGES.some(l => l.code === code)
 const lang = argVal('--lang=')
-if (lang && !/^[a-zA-Z-]{2,10}$/.test(lang)) {
-  console.error(`\n  Invalid --lang "${lang}". Use "en" or "zh-TW".\n`)
+if (lang && !isKnownLang(lang)) {
+  console.error(`\n  Invalid --lang "${lang}". Use one of: ${LANGUAGES.map(l => l.code).join(', ')}.\n`)
   process.exit(1)
 }
 const openBrowser = !rawArgs.includes('--no-open')
@@ -454,7 +456,7 @@ function handleLang(req, res) {
   req.on('end', () => {
     if (aborted) return
     const l = body.trim()
-    if (l !== 'en' && l !== 'zh-TW') { res.statusCode = 400; return res.end(JSON.stringify({ ok: false, error: 'Invalid lang' })) }
+    if (!isKnownLang(l)) { res.statusCode = 400; return res.end(JSON.stringify({ ok: false, error: 'Invalid lang' })) }
     const langFile = path.join(os.homedir(), '.claude', 'office-lang')
     try {
       const dir = path.dirname(langFile)

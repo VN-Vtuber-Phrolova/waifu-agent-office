@@ -7,12 +7,12 @@ vi.mock('react', async original => ({ ...await original(), useEffect: fn => env.
 vi.mock('../src/components/PixelOffice', () => ({ default: () => null }))
 vi.mock('../src/components/ControlPanel', () => ({ default: () => null }))
 vi.mock('../src/components/ActivityFeed', () => ({ default: () => null }))
+vi.mock('../src/components/SkyPage.jsx', () => ({ default: ({ children }) => children }))
 vi.mock('../src/systems/platformDetect', () => ({ detectPlatform: () => 'browser', getPlatformConfig: () => ({}) }))
 vi.mock('../src/systems/store', () => ({ useOfficeStore: { getState: () => ({ togglePause: env.pause }) } }))
 vi.mock('../src/i18n', () => ({
   setLocale: env.setLocale,
-  locale: () => 'en',
-  availableLocales: () => ['en', 'zh-TW'],
+  nextLanguage: () => 'vi',
 }))
 import App from '../src/App.jsx'
 
@@ -44,7 +44,10 @@ it('global pause ignores consumed and native interactive keys but retains backgr
 
   env.listeners.keydown({ key: 'L', repeat: false, defaultPrevented: false, target: { tagName: 'BODY' } })
   env.listeners.keydown({ key: 'L', repeat: true, defaultPrevented: false, target: { tagName: 'BODY' } })
+  // In a select, letters jump to an option.
+  env.listeners.keydown({ key: 'l', repeat: false, defaultPrevented: false, target: { tagName: 'SELECT' } })
   expect(env.setLocale).toHaveBeenCalledOnce()
+  expect(env.setLocale).toHaveBeenCalledWith('vi')
 
   // Browser/shell chords (Ctrl+L = address bar, Cmd+L, Alt+L, Ctrl+Space) are not office shortcuts.
   for (const modifier of ['ctrlKey', 'metaKey', 'altKey']) {

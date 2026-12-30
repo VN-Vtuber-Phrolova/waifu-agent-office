@@ -79,8 +79,6 @@ npm run build
 npm test
 ```
 
-`npm test` reports "No test suite found" for `scripts/live-office.test.mjs`. That file is a plain Node script, so ignore the message.
-
 Some tests already fail on `dev`, and GitHub does not run `npm test` on pull requests yet, so paste your result in the pull request. If a failure does not look related to your change, run the same file on a clean `dev` branch. If it fails there too, name it in your pull request and carry on.
 
 To run one test file while you work:

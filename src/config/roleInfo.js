@@ -1,23 +1,16 @@
-// Display names for the activity role a hook reports.
-export const ROLE_INFO = {
-  pm: { name: 'PM', duty: 'Phân tích, lập kế hoạch' },
-  arch: { name: 'Kiến trúc', duty: 'Thiết kế kiến trúc' },
-  dev: { name: 'Developer', duty: 'Viết và sửa code' },
-  qa: { name: 'QA', duty: 'Kiểm thử, review' },
-  ops: { name: 'DevOps', duty: 'Chạy lệnh, triển khai' },
-  res: { name: 'Research', duty: 'Đọc code, tra cứu' },
-  gate: { name: 'Gatekeeper', duty: 'Kiểm tra, phê duyệt' },
-  designer: { name: 'Designer', duty: 'Giao diện, hình ảnh' },
-}
+import { t } from '../i18n.js'
+
+// Activity roles a hook reports. Their names and duties are in the language files, under roles.
+const ROLES = ['pm', 'arch', 'dev', 'qa', 'ops', 'res', 'gate', 'designer']
 
 export function describeAgent(id, ext) {
-  const role = ROLE_INFO[ext?.duty] || ROLE_INFO[id.split('~').pop()] || ROLE_INFO.dev
+  const role = [ext?.duty, id.split('~').pop()].find((name) => ROLES.includes(name)) ?? 'dev'
   if (ext?.displayName) {
     const vendor = ext.vendor === 'codex' ? 'Codex' : ext.vendor === 'claude' ? 'Claude' : ext.vendor
-    return { title: `${ext.displayName} · ${vendor}`, duty: role.name }
+    return { title: `${ext.displayName} · ${vendor}`, duty: t(`roles.${role}.name`) }
   }
   const tool = ext?.vendor === 'codex' ? 'Codex' : 'Claude'
-  return { title: `${tool}${ext?.isSub ? ' · sub' : ''} · ${role.name}`, duty: role.duty }
+  return { title: `${tool}${ext?.isSub ? ' · sub' : ''} · ${t(`roles.${role}.name`)}`, duty: t(`roles.${role}.duty`) }
 }
 
 // Only composite "session~role" ids are real running agents; bare ids are the decorative roster.

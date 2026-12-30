@@ -12,7 +12,7 @@ import { classifyTask, familyToBehavior, decideBehavior } from './classify.js'
 import { FEED_ORIGINS } from './rosterModel.js'
 import { PET_TYPES, nextPetType } from './petState.js'
 import { pruneRecentPicks } from './behaviorEngine.js'  // AVO-180: prune on eviction
-import { isValidTheme, DEFAULT_THEME } from './theme.js'
+import { isValidTheme, AUTO_THEME, DEFAULT_THEME } from './theme.js'
 import { recordEpisode, isNewBlockedEpisode } from './recurringFailure.js'
 import { AGENT_CARRY_FIELDS } from '../utils/statusFields.js'
 import {
@@ -572,6 +572,7 @@ export const useOfficeStore = create((set) => ({
   hour: _initNow.getHours(),
   minute: _initNow.getMinutes(),
   weekday: _initNow.getDay(),  // AVO-201: local 0=Sunday; moves with hour/minute in updateTime
+  dateKey: getLocalDayKey(_initNow.getTime()),  // local YYYY-MM-DD for the wall calendar and seasons
   activeEvent: null,
   isPaused: typeof window !== 'undefined' && (() => { try { return localStorage.getItem('office-paused') === 'true' } catch { return false } })(),
   // View mode: the OFFICE scene is the primary view at every size; the roster is an OPTIONAL
@@ -621,8 +622,9 @@ export const useOfficeStore = create((set) => ({
   // select a missing sprite.
   petType: typeof window === 'undefined' ? 'cat' : (() => { try { const v = localStorage.getItem('office-pet-type'); return PET_TYPES.includes(v) ? v : 'cat' } catch { return 'cat' } })(),
   // AVO-123: office theme (lightweight overlay tint). Persisted via a dedicated localStorage key
-  // (same pattern as petType/lighting). Validated vs the theme registry; unknown → default.
-  theme: typeof window === 'undefined' ? DEFAULT_THEME : (() => { try { const v = localStorage.getItem('avo.theme'); return isValidTheme(v) ? v : DEFAULT_THEME } catch { return DEFAULT_THEME } })(),
+  // (same pattern as petType/lighting). Validated vs the theme registry; unknown → default. Nobody
+  // chose yet → follow the season.
+  theme: typeof window === 'undefined' ? DEFAULT_THEME : (() => { try { const v = localStorage.getItem('avo.theme'); return v === null ? AUTO_THEME : isValidTheme(v) ? v : DEFAULT_THEME } catch { return DEFAULT_THEME } })(),
   showWorkflow: false,
   // Diagnostic counter: how many times the AgentCharacter RAF watchdog had to restart a
   // stalled walk loop. A silent restart hides the underlying stall; surfacing a count lets
@@ -1026,7 +1028,8 @@ export const useOfficeStore = create((set) => ({
   updateTime: () => {
     set((s) => {
       const now = new Date()
-      const next = { hour: now.getHours(), minute: now.getMinutes(), weekday: now.getDay() }
+      const todayKey = getLocalDayKey(now.getTime())
+      const next = { hour: now.getHours(), minute: now.getMinutes(), weekday: now.getDay(), dateKey: todayKey }
       // Roll the daily-done ledger over at the local midnight boundary. Without this,
       // the ledger is only rolled inside applyExternalStatus — so if no external status
       // arrives after midnight, PixelOffice's Sprint Kanban (totalDoneToday) and the
@@ -1038,7 +1041,6 @@ export const useOfficeStore = create((set) => ({
       // so the old `rolled.dayKey !== s.dailyDoneLedger.dayKey` test built and then DISCARDED
       // a full ledger clone every single minute just to read one string off it. getLocalDayKey
       // is a pure string compute — the clone is now built only on the actual day boundary.
-      const todayKey = getLocalDayKey(now.getTime())
       if (todayKey !== s.dailyDoneLedger?.dayKey) {
         const agents = {}
         for (const [id, a] of Object.entries(s.agents)) {
