@@ -147,6 +147,8 @@ that are intentionally ignored or remain unavailable.
 
 The hook auto-detects the current git branch slug, writes `~/.claude/office-status-{slug}.json`, and the office filters by the directory it was launched in so sessions from other projects never appear. Set `OFFICE_PROJECT_ROOT` to match against a different project root (e.g. a multi-worktree setup).
 
+**Label language.** The hook writes its labels in the language of the office: Vietnamese, English or Traditional Chinese. When you choose a language in the settings panel of the web version, the server saves it to `~/.claude/office-lang`, and the hook reads that file on every event. Without the file, or with a language the hook has no texts for, labels are English. The generic LLM bridge reads the same file once, when it starts. If you installed the hook before Vietnamese was added, run `setup` again.
+
 ---
 
 ### Claude lifecycle coverage and limits

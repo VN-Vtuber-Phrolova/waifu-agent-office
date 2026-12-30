@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { SETTINGS_POPOVER_STYLE, isOutsideSettings, focusFirstItem, handleSettingsKey } from './settingsPopover'
 import { useShallow } from 'zustand/react/shallow'
 import { useOfficeStore, STATUS_COLORS } from '../systems/store'
-import { charName, t, setLocale, availableLocales, useLocale, eventName } from '../i18n'
+import { AUTO, charName, t, setLocale, languageChoices, useLanguagePreference, useLocale, eventName } from '../i18n'
 import { isRunningAgentId } from '../config/roleInfo.js'
 import { requestNotificationPermission, getNotificationState } from '../inference/desktopNotifier'
 import { PET_TYPES } from '../systems/petState.js'
@@ -107,6 +107,21 @@ export function BossSettings() {
         </>
       )}
     </>
+  )
+}
+
+// A native select brings the arrow keys, type-ahead and screen reader output (spec: language-setting).
+export function LanguageSetting() {
+  const preference = useLanguagePreference()
+  return (
+    <label className="px-2 py-1.5 flex items-center justify-between gap-2 text-gray-700 dark:text-gray-200">
+      <span>{t('settings.language')}</span>
+      <select value={preference} onChange={(e) => setLocale(e.target.value)} data-language-setting
+        className="w-36 px-1 py-0.5 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 focus-visible:outline-2 focus-visible:outline-blue-500">
+        <option value={AUTO}>{t('settings.languageAuto')}</option>
+        {languageChoices().map(({ code, name }) => <option key={code} value={code} lang={code}>{name}</option>)}
+      </select>
+    </label>
   )
 }
 
@@ -245,20 +260,6 @@ export default function ControlPanel({ platform = 'browser', mode = 'full' }) {
     })
   }
 
-  const cycleLang = () => {
-    const locales = availableLocales()
-    const idx = locales.indexOf(lang)
-    setLocale(locales[(idx + 1) % locales.length])
-  }
-
-  const nextLangLabel = (() => {
-    const locales = availableLocales()
-    const idx = locales.indexOf(lang)
-    const next = locales[(idx + 1) % locales.length]
-    const labels = { en: 'EN', 'zh-TW': 'ZH' }
-    return labels[next] || next.toUpperCase()
-  })()
-
   const dismissInfo = () => {
     setShowInfo(false)
     safeSet('office-onboarded', '1')
@@ -334,7 +335,7 @@ export default function ControlPanel({ platform = 'browser', mode = 'full' }) {
               <span className="sr-only">{t('ui.todayMetricsA11y', '{0} completed, {1} blocked today').replace('{0}', String(totalDoneToday)).replace('{1}', String(totalBlockedToday))}</span>
             </div>
             {tokens && (
-              <div title={t('ui.tokensTooltip', 'Context: {0} tokens · last output {1}{2}').replace('{0}', tokens.ctx.toLocaleString()).replace('{1}', tokens.out.toLocaleString()).replace('{2}', tokens.model ? ' · ' + tokens.model : '')}>
+              <div title={t('ui.tokensTooltip', 'Context: {0} tokens · last output {1}{2}').replace('{0}', tokens.ctx.toLocaleString(lang)).replace('{1}', tokens.out.toLocaleString(lang)).replace('{2}', tokens.model ? ' · ' + tokens.model : '')}>
                 <span aria-hidden="true">🪙 {formatTokens(tokens.ctx)}</span>
                 <span className="sr-only">{t('ui.tokensA11y', '{0} context tokens, {1} output tokens').replace('{0}', String(tokens.ctx)).replace('{1}', String(tokens.out))}</span>
               </div>
@@ -392,13 +393,7 @@ export default function ControlPanel({ platform = 'browser', mode = 'full' }) {
             <AppearanceSwitch />
           </div>
           <BossSettings />
-          {/* Language — the (L) shortcut still works globally. */}
-          <button onClick={cycleLang}
-            className="w-full flex items-center justify-between px-2 py-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200"
-            aria-label={t('aria.switchLang', 'Switch language')} title={`${t('aria.switchLang', 'Switch language')} (L)`}>
-            <span>{t('settings.language', 'Language')}</span>
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-300">{nextLangLabel}</span>
-          </button>
+          <LanguageSetting />
           {/* View mode — Office / List. */}
           <button onClick={() => { toggleRosterMode(); closeSettings() }} aria-pressed={rosterMode}
             className="w-full flex items-center justify-between px-2 py-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200"

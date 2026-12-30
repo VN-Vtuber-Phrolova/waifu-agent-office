@@ -136,6 +136,15 @@ const status = {
 ## 🎨 Make it yours
 
 <details>
+<summary><b>🌐 Choose the language</b></summary>
+
+<br>
+
+Open the settings button and pick **Automatic**, **Tiếng Việt** or **English** under **Language**. Automatic follows your browser or system. The `L` key switches to the next language.
+
+</details>
+
+<details>
 <summary><b>🏷️ Choose your own names</b></summary>
 
 <br>
@@ -254,7 +263,7 @@ What changed and when: [CHANGELOG.md](CHANGELOG.md)
 
 ## 💖 Credits
 
-Built on [KbWen/agent-virtual-office](https://github.com/KbWen/agent-virtual-office/tree/e6b05b82). This fork adds the sky theme, chibi characters, Vietnamese role labels and the live desktop roster.
+Built on [KbWen/agent-virtual-office](https://github.com/KbWen/agent-virtual-office/tree/e6b05b82). This fork adds the sky theme, chibi characters, a Vietnamese translation and the live desktop roster.
 
 **Character art:** a big thank-you to the netizens in China who shared the cute anime AI agent art these characters are based on. Codex helped fine-tune the images for this office. Did you make one of the originals? [Open an issue](https://github.com/VN-Vtuber-Phrolova/waifu-agent-office/issues/new/choose), and we will add your name or remove the image, as you prefer.
 

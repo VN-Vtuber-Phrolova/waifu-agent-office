@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { eventBubble } from '../src/i18n'
 import en from '../src/locales/en.json'
+import vi from '../src/locales/vi.json'
 import zh from '../src/locales/zh-TW.json'
 
 /**
@@ -51,7 +52,7 @@ describe('multi-agent reaction bubbles', () => {
     expect(multi).not.toContain('pm-meeting-lead')
   })
 
-  for (const locale of [['en', en], ['zh-TW', zh]]) {
+  for (const locale of [['en', en], ['zh-TW', zh], ['vi', vi]]) {
     it(`[${locale[0]}] every fan-out key holds a pool of distinct lines`, () => {
       for (const key of multi) {
         const val = locale[1].eventBubbles?.[key]
@@ -72,10 +73,11 @@ describe('multi-agent reaction bubbles', () => {
     for (const d of draws) expect(en.eventBubbles['food-react']).toContain(d)
   })
 
-  it('en and zh-TW agree on which eventBubbles keys are pools', () => {
+  it('every language agrees with en on which eventBubbles keys are pools', () => {
     // A locale that keeps a single string where its twin has a pool reintroduces the defect for
     // half the users, and nothing else would notice.
     const shape = (o) => Object.fromEntries(Object.entries(o.eventBubbles).map(([k, v]) => [k, Array.isArray(v)]))
     expect(shape(zh)).toEqual(shape(en))
+    expect(shape(vi)).toEqual(shape(en))
   })
 })

@@ -1,4 +1,25 @@
 {
+  "rooms": {
+    "coffee": "CAFE",
+    "busy": "BUSY",
+    "entry": "Lobby · Welcome",
+    "studio": "Studio · Build together",
+    "meeting": "Meeting · Share ideas",
+    "lounge": "Lounge · Take a break",
+    "research": "Library · Explore",
+    "tasks": "Tasks",
+    "todo": "Next",
+    "doing": "Busy",
+    "done": "Done",
+    "pm": "Plan",
+    "arch": "Architecture",
+    "qa": "Testing",
+    "res": "Research",
+    "dev": "Code",
+    "ops": "Operations",
+    "designer": "Design",
+    "late": "OVERTIME"
+  },
   "characters": {
     "pm": { "name": "PM", "personality": "Color-coded pen obsessive, pour-over enthusiast, fiercely protective of the team; loves off-grid camping, believes breathing room in schedules is an art" },
     "arch": { "name": "Architect", "personality": "Beret-wearing whiteboard thinker, slow speaker lost in metaphysical musings; loves Go and woodworking, knows architecture is the art of timely compromise" },
@@ -11,6 +32,21 @@
     "planner": { "name": "Planner", "personality": "Loves sticky notes, always discussing with others" },
     "worker": { "name": "Worker", "personality": "Wears headphones, focused typing, scratches head sometimes" },
     "checker": { "name": "Checker", "personality": "Wears glasses, compares carefully, always checking off items" }
+  },
+  "roles": {
+    "pm": { "name": "PM", "duty": "Analyzes and plans" },
+    "arch": { "name": "Architect", "duty": "Designs the architecture" },
+    "dev": { "name": "Developer", "duty": "Writes and fixes code" },
+    "qa": { "name": "QA", "duty": "Tests and reviews" },
+    "ops": { "name": "DevOps", "duty": "Runs commands and deploys" },
+    "res": { "name": "Research", "duty": "Reads code and looks things up" },
+    "gate": { "name": "Gatekeeper", "duty": "Checks and approves" },
+    "designer": { "name": "Designer", "duty": "Works on UI and visuals" }
+  },
+  "preview": {
+    "label": "Preview · {0}",
+    "aria": "Preview: {0}. Next scene",
+    "scenes": { "nap": "Going to bed", "walk": "Walking", "code": "Coding", "wave": "Waving", "chat": "Chatting", "meeting": "Meeting", "idle": "Resting" }
   },
   "behaviorLabels": {
     "typing": "Typing",
@@ -310,7 +346,7 @@
     "description": "This office turns your Claude Code session into a readable room — each character moves with real work signals.",
     "shortcuts": "Keyboard shortcuts",
     "shortcutPause": "Space — Pause / Resume",
-    "shortcutLang": "L — Switch language",
+    "shortcutLang": "L — Next language",
     "shortcutClick": "Click agent — Inspector",
     "shortcutBoss": "Boss mode: arrows, WASD or a click on the floor — Walk; E — Talk to an agent",
     "gotIt": "Got it!"
@@ -332,7 +368,6 @@
     "gateWaiting": "{0} waiting on you — click for details",
     "pause": "Pause",
     "resume": "Resume",
-    "switchLang": "Switch language",
     "runWorkflow": "Run workflow animation",
     "toggleTest": "Toggle test controls",
     "weatherOff": "Disable weather animations",
@@ -360,6 +395,7 @@
     "notifications": "Desktop notifications",
     "testPanel": "Test panel",
     "language": "Language",
+    "languageAuto": "Automatic",
     "view": "View",
     "run": "Run workflow",
     "help": "Help & shortcuts",

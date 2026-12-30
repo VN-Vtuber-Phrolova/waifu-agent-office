@@ -370,6 +370,26 @@ describe('bashVibeLabel (AVO-126 — no raw shell in bubbles)', () => {
     expect(bashVibeLabel('git push', 'zh-TW')).toBe('git')
   })
 
+  it('maps to friendly nouns (vi)', () => {
+    expect(bashVibeLabel('npm test', 'vi')).toBe('test')
+    expect(bashVibeLabel('npm run build', 'vi')).toBe('build')
+    expect(bashVibeLabel('npm install', 'vi')).toBe('cài thư viện')
+    expect(bashVibeLabel('git push', 'vi')).toBe('git')
+    expect(bashVibeLabel('node server.mjs', 'vi')).toBe('chạy script')
+    expect(bashVibeLabel('curl http://x', 'vi')).toBe('kết nối')
+    expect(bashVibeLabel('ls -lt /c/Users/wen', 'vi')).toBe('xem file')
+    expect(bashVibeLabel('rm -rf /c/Users/wen/secret', 'vi')).toBe('xử lý file')
+    expect(bashVibeLabel('frobnicate --weird /c/Users/wen/secret', 'vi')).toBe('chạy lệnh')
+    expect(bashVibeLabel(null, 'vi')).toBe('chạy lệnh')
+  })
+
+  it('gives English for a language without texts, prototype keys included', () => {
+    for (const lang of ['xx', 'constructor', '__proto__', 'toString']) {
+      expect(bashVibeLabel('npm test', lang)).toBe('tests')
+      expect(extractContext('TodoWrite', { todos: [1, 2] }, lang)).toBe('2 tasks')
+    }
+  })
+
   it('falls back to a generic noun for unknown commands — never the raw string', () => {
     expect(bashVibeLabel('frobnicate --weird /c/Users/wen/secret', 'en')).toBe('a command')
     expect(bashVibeLabel('zzz', 'zh-TW')).toBe('指令')
@@ -512,7 +532,7 @@ describe('extractContext (hook)', () => {
 
   it('extracts task count from TodoWrite input', () => {
     const result = extractContext('TodoWrite', { todos: [{ content: 'a' }, { content: 'b' }] })
-    // Label is bilingual ('2 tasks' en, '2 個任務' zh-TW) depending on ~/.claude/office-lang
+    // The unit follows ~/.claude/office-lang ('2 tasks' en, '2 個任務' zh-TW, '2 việc' vi)
     expect(result).toMatch(/^2 /)
   })
 

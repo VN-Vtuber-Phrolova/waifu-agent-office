@@ -1,0 +1,5 @@
+[
+  { "code": "vi", "name": "Tiếng Việt", "offered": true },
+  { "code": "en", "name": "English", "offered": true },
+  { "code": "zh-TW", "name": "繁體中文", "offered": false }
+]

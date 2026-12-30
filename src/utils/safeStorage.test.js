@@ -5,6 +5,7 @@ import { afterEach, describe, it, expect, vi } from 'vitest'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { safeGet, safeSet, safeRemove } from './safeStorage.js'
+import { stubLocaleFetch } from '../../tests/helpers/localeFetch.js'
 
 const denied = () => new DOMException('denied', 'SecurityError')
 
@@ -29,7 +30,7 @@ function stubWindow(mode, search = '') {
   Object.defineProperties(win, Object.getOwnPropertyDescriptors(MODES[mode]()))
   vi.stubGlobal('window', win)
   vi.stubGlobal('document', { documentElement: { lang: '' }, getElementById: () => null })
-  vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({})))
+  stubLocaleFetch()
 }
 
 afterEach(() => {
@@ -78,14 +79,15 @@ describe.each(Object.keys(MODES))('office with throwing storage (%s)', (mode) =>
     const i18n = await import('../i18n.js')
     expect(i18n.locale()).toBe('en')
     expect(typeof i18n.t('behaviorLabels.typing')).toBe('string')
-    expect(() => i18n.setLocale('zh-TW')).not.toThrow()
+    await expect(i18n.setLocale('zh-TW')).resolves.toBeUndefined()
     expect(i18n.locale()).toBe('zh-TW')
-    expect(() => i18n.setLocale('en')).not.toThrow()
+    await expect(i18n.setLocale('en')).resolves.toBeUndefined()
   })
 
   it('i18n honours ?lang= even when storage throws', async () => {
     stubWindow(mode, '?lang=zh-TW')
     const i18n = await import('../i18n.js')
+    await i18n.localeReady
     expect(i18n.locale()).toBe('zh-TW')
   })
 

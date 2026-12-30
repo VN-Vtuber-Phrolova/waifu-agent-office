@@ -1,4 +1,25 @@
 {
+  "rooms": {
+    "coffee": "咖啡",
+    "busy": "忙碌",
+    "entry": "大廳 · 歡迎",
+    "studio": "工作室 · 一起開發",
+    "meeting": "會議室 · 交流",
+    "lounge": "休息室 · 放鬆",
+    "research": "圖書館 · 探索",
+    "tasks": "任務",
+    "todo": "待辦",
+    "doing": "進行",
+    "done": "完成",
+    "pm": "規劃",
+    "arch": "架構",
+    "qa": "測試",
+    "res": "研究",
+    "dev": "開發",
+    "ops": "維運",
+    "designer": "設計",
+    "late": "夜班"
+  },
   "characters": {
     "pm": { "name": "PM", "personality": "多色筆強迫症、手沖咖啡狂、害怕冷場但極度保護團隊；熱愛露營遠離通知，深信留白也是時程的藝術" },
     "arch": { "name": "建築師", "personality": "戴帽子愛畫白板、講話極慢、常陷入形上學沉思；愛下圍棋與木工，堅信架構是特定時空的妥協藝術" },
@@ -11,6 +32,21 @@
     "planner": { "name": "規劃師", "personality": "愛寫便利貼、常跟人討論" },
     "worker": { "name": "執行者", "personality": "戴耳機、專注打字、偶爾抓頭" },
     "checker": { "name": "檢查員", "personality": "戴眼鏡、仔細對比、常打勾" }
+  },
+  "roles": {
+    "pm": { "name": "PM", "duty": "分析與規劃" },
+    "arch": { "name": "架構師", "duty": "設計架構" },
+    "dev": { "name": "開發者", "duty": "撰寫與修正程式碼" },
+    "qa": { "name": "QA", "duty": "測試與審查" },
+    "ops": { "name": "DevOps", "duty": "執行指令與部署" },
+    "res": { "name": "研究員", "duty": "閱讀程式碼與查資料" },
+    "gate": { "name": "守門人", "duty": "檢查與核准" },
+    "designer": { "name": "設計師", "duty": "介面與視覺" }
+  },
+  "preview": {
+    "label": "預覽 · {0}",
+    "aria": "預覽：{0}。下一個場景",
+    "scenes": { "nap": "回床睡覺", "walk": "走動", "code": "寫程式", "wave": "打招呼", "chat": "聊天", "meeting": "開會", "idle": "休息" }
   },
   "behaviorLabels": {
     "typing": "打字中",
@@ -310,7 +346,7 @@
     "description": "這間辦公室把 Claude Code 的真實工作訊號變成一個看得懂的房間 — 每個角色都跟著實際進度移動。",
     "shortcuts": "快捷鍵",
     "shortcutPause": "空白鍵 — 暫停 / 繼續",
-    "shortcutLang": "L — 切換語言",
+    "shortcutLang": "L — 下一個語言",
     "shortcutClick": "點擊角色 — 查看詳情",
     "shortcutBoss": "老闆模式：方向鍵、WASD 或點地板 — 走動；E — 和角色對話",
     "gotIt": "了解！"
@@ -332,7 +368,6 @@
     "gateWaiting": "{0} 個在等你處理 — 點擊看詳情",
     "pause": "暫停",
     "resume": "繼續",
-    "switchLang": "切換語言",
     "runWorkflow": "播放工作流動畫",
     "toggleTest": "切換測試面板",
     "weatherOff": "關閉天氣動畫",
@@ -360,6 +395,7 @@
     "notifications": "桌面通知",
     "testPanel": "測試面板",
     "language": "語言",
+    "languageAuto": "自動",
     "view": "檢視",
     "run": "執行流程動畫",
     "help": "說明與快捷鍵",

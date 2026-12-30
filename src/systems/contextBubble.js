@@ -36,6 +36,7 @@ export function extractContext(label) {
     .replace(/^(?:[\p{Extended_Pictographic}\u200d\ufe0f]|[0-9#*]\ufe0f?\u20e3|\s)+/u, '') // leading emoji
     .replace(/^(改|寫|讀|找|搜|跑|派)\s*/u, '')                     // zh verb
     .replace(/^(editing|writing|reading|searching|running)\s*/i, '') // en verb
+    .replace(/^(Sửa|Viết|Đọc|Tìm)\s+/u, '')                       // vi verb
     .trim()
   return stripped || null
 }

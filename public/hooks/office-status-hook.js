@@ -60,17 +60,25 @@ function sessionOwnerMismatch(data, incomingOwnerHash) {
   return !incomingOwnerHash || data._sessionOwnerHash !== incomingOwnerHash
 }
 
-// ─── Bilingual labels ───
+// ─── Label languages ───
+// `setup` copies this file alone, so its texts live here and not in src/locales (ADR-016).
+// tests/hookLanguages.test.js compares this list with src/utils/languages.json.
+const HOOK_LANGS = ['en', 'zh-TW', 'vi']
 function detectHookLang() {
   try {
     const langFile = path.join(os.homedir(), '.claude', 'office-lang')
     const lang = fs.readFileSync(langFile, 'utf-8').trim()
-    if (lang === 'en' || lang === 'zh-TW') return lang
+    if (HOOK_LANGS.includes(lang)) return lang
   } catch {}
   return 'en' // default: English (matches browser-side i18n default)
 }
 
 const LANG = detectHookLang()
+
+// One text per language, picked by `lang`. Own keys only, so "constructor" gives English.
+function text(texts, lang = LANG) {
+  return Object.prototype.hasOwnProperty.call(texts, lang) ? texts[lang] : texts.en
+}
 
 // Read hook event from stdin
 let input = ''
@@ -775,8 +783,7 @@ function shortCommand(cmd) {
 // ("⚡ tests"), done ("✅ tests done") and error ("❌ tests failed") frames all stay
 // in-character. Unknown commands fall back to a generic noun, never the raw string.
 function bashVibeLabel(cmd, lang = LANG) {
-  const zh = lang === 'zh-TW'
-  const fallback = zh ? '指令' : 'a command'
+  const fallback = text({ en: 'a command', 'zh-TW': '指令', vi: 'chạy lệnh' }, lang)
   if (!cmd || typeof cmd !== 'string') return fallback
   // Split the command into sub-commands on &&, ||, ;, |, and newlines, then classify each.
   // The Claude Code harness often wraps a command as `cd "<dir>" && <real cmd>` or
@@ -797,16 +804,16 @@ function bashVibeLabel(cmd, lang = LANG) {
     // rather than the unanchored 'build'/'test' keyword checks below.
     // Invariant: no case below may match before a more-specific ^anchor case above it.
     if (/^git\b/.test(prog)) return 'git'
-    if (/^(curl|wget|http|ping|ssh|scp|rsync)\b/.test(prog)) return zh ? '連線' : 'a fetch'
-    if (/^(docker|kubectl|helm|terraform|pm2|systemctl|nginx|serve)\b/.test(prog)) return zh ? '部署' : 'ops'
-    if (/^(python|python3|node|deno|bun|go|cargo|ruby|php|java|dotnet)\b/.test(prog)) return zh ? '程式' : 'a script'
-    if (/^(ls|dir|find|cat|head|tail|grep|rg|less|more|tree|stat|wc|file)\b/.test(prog)) return zh ? '檔案' : 'files'
-    if (/^(mkdir|rm|mv|cp|touch|chmod|chown|ln|tar|zip|unzip)\b/.test(prog)) return zh ? '檔案' : 'files'
+    if (/^(curl|wget|http|ping|ssh|scp|rsync)\b/.test(prog)) return text({ en: 'a fetch', 'zh-TW': '連線', vi: 'kết nối' }, lang)
+    if (/^(docker|kubectl|helm|terraform|pm2|systemctl|nginx|serve)\b/.test(prog)) return text({ en: 'ops', 'zh-TW': '部署', vi: 'lệnh server' }, lang)
+    if (/^(python|python3|node|deno|bun|go|cargo|ruby|php|java|dotnet)\b/.test(prog)) return text({ en: 'a script', 'zh-TW': '程式', vi: 'chạy script' }, lang)
+    if (/^(ls|dir|find|cat|head|tail|grep|rg|less|more|tree|stat|wc|file)\b/.test(prog)) return text({ en: 'files', 'zh-TW': '檔案', vi: 'xem file' }, lang)
+    if (/^(mkdir|rm|mv|cp|touch|chmod|chown|ln|tar|zip|unzip)\b/.test(prog)) return text({ en: 'files', 'zh-TW': '檔案', vi: 'xử lý file' }, lang)
     // Unanchored keyword checks — only reached when the program is not one of the above
-    if (/(vitest|jest|pytest|mocha|\btest\b)/.test(prog)) return zh ? '測試' : 'tests'
-    if (/(npm run build|vite build|\btsc\b|webpack|rollup|\bcompile\b|\bmake\b|\bbuild\b)/.test(prog)) return zh ? '建置' : 'the build'
-    if (/(npm i\b|npm ci\b|npm install|yarn add|pnpm i\b|pnpm add|pip install|\binstall\b)/.test(prog)) return zh ? '套件' : 'deps'
-    if (/(npm run|npm start|yarn |pnpm |npx )/.test(prog)) return zh ? '腳本' : 'a script'
+    if (/(vitest|jest|pytest|mocha|\btest\b)/.test(prog)) return text({ en: 'tests', 'zh-TW': '測試', vi: 'test' }, lang)
+    if (/(npm run build|vite build|\btsc\b|webpack|rollup|\bcompile\b|\bmake\b|\bbuild\b)/.test(prog)) return text({ en: 'the build', 'zh-TW': '建置', vi: 'build' }, lang)
+    if (/(npm i\b|npm ci\b|npm install|yarn add|pnpm i\b|pnpm add|pip install|\binstall\b)/.test(prog)) return text({ en: 'deps', 'zh-TW': '套件', vi: 'cài thư viện' }, lang)
+    if (/(npm run|npm start|yarn |pnpm |npx )/.test(prog)) return text({ en: 'a script', 'zh-TW': '腳本', vi: 'chạy script' }, lang)
     return null  // trivial glue (cd/echo/sleep/pwd/which) or unknown — skip
   }
   for (const seg of cmd.split(/&&|\|\||;|\n|\|/).map(s => s.trim()).filter(Boolean)) {
@@ -950,7 +957,7 @@ function extractContext(tool, toolInput, lang = LANG) {
         // ('🌐 Searching' / '🌐 搜尋中' etc.) instead of ever showing what was searched for.
         return null
       case 'TodoWrite':
-        return input.todos?.length ? (lang === 'zh-TW' ? `${input.todos.length} 個任務` : `${input.todos.length} tasks`) : null
+        return input.todos?.length ? text({ en: `${input.todos.length} tasks`, 'zh-TW': `${input.todos.length} 個任務`, vi: `${input.todos.length} việc` }, lang) : null
       case 'EnterPlanMode':
       case 'ExitPlanMode':
         return null
@@ -975,33 +982,37 @@ function toolLabel(tool, context, isDone) {
     // The "* 2" multiplier on random was dead code that made labels 2 and 3 unreachable
     // when context was present — removed in favour of this explicit two-array pattern.
     if (context) {
-      return pick(LANG === 'en'
-        ? [`✅${ctx} done`, `✅${ctx} ready`]
-        : [`✅${ctx} 好了`, `✅${ctx} 搞定`])
+      return pick(text({
+        en: [`✅${ctx} done`, `✅${ctx} ready`],
+        'zh-TW': [`✅${ctx} 好了`, `✅${ctx} 搞定`],
+        vi: [`✅${ctx} xong`, `✅${ctx} xong rồi`],
+      }))
     }
-    return pick(LANG === 'en'
-      ? ['✅ Done!', '✅ Next', '✅ All good', '✅ Complete']
-      : ['✅ 完成！', '✅ 下一個', '✅ 搞定了', '✅ OK'])
+    return pick(text({
+      en: ['✅ Done!', '✅ Next', '✅ All good', '✅ Complete'],
+      'zh-TW': ['✅ 完成！', '✅ 下一個', '✅ 搞定了', '✅ OK'],
+      vi: ['✅ Xong!', '✅ Việc tiếp theo', '✅ Ổn rồi', '✅ Hoàn thành'],
+    }))
   }
 
   if (context) {
     const labels = {
-      Edit:   LANG === 'en' ? `✏️ Edit ${context}`   : `✏️ 改 ${context}`,
-      Write:  LANG === 'en' ? `📝 Write ${context}`  : `📝 寫 ${context}`,
-      Read:   LANG === 'en' ? `📖 Read ${context}`   : `📖 讀 ${context}`,
+      Edit:   text({ en: `✏️ Edit ${context}`, 'zh-TW': `✏️ 改 ${context}`, vi: `✏️ Sửa ${context}` }),
+      Write:  text({ en: `📝 Write ${context}`, 'zh-TW': `📝 寫 ${context}`, vi: `📝 Viết ${context}` }),
+      Read:   text({ en: `📖 Read ${context}`, 'zh-TW': `📖 讀 ${context}`, vi: `📖 Đọc ${context}` }),
       Bash:   `⚡ ${context}`,
-      Grep:   LANG === 'en' ? `🔎 Search ${context}` : `🔎 搜 ${context}`,
-      Glob:   LANG === 'en' ? `🔍 Find ${context}`   : `🔍 找 ${context}`,
+      Grep:   text({ en: `🔎 Search ${context}`, 'zh-TW': `🔎 搜 ${context}`, vi: `🔎 Tìm ${context}` }),
+      Glob:   text({ en: `🔍 Find ${context}`, 'zh-TW': `🔍 找 ${context}`, vi: `🔍 Tìm ${context}` }),
       Agent:  `📋 ${context}`,
       TodoWrite:  `📋 ${context}`,
-      AskUserQuestion: LANG === 'en' ? `🚪 Ask: ${context}` : `🚪 確認：${context}`,
+      AskUserQuestion: text({ en: `🚪 Ask: ${context}`, 'zh-TW': `🚪 確認：${context}`, vi: `🚪 Hỏi: ${context}` }),
       WebFetch: `🌐 ${context}`,
       WebSearch: `🌐 ${context}`,
     }
     return labels[tool] || `💻 ${context}`
   }
 
-  const fallback = LANG === 'en' ? {
+  const fallback = text({ en: {
     Edit:         ['✏️ Editing code', '✏️ Making changes'],
     Write:        ['📝 Writing file', '📝 Generating'],
     Read:         ['📖 Reading docs', '📖 Researching'],
@@ -1016,7 +1027,7 @@ function toolLabel(tool, context, isDone) {
     EnterPlanMode:['🏗️ Planning', '🏗️ Thinking it through'],
     ExitPlanMode: ['🏗️ Plan ready!', '🏗️ Got it figured out'],
     AskUserQuestion: ['🚪 Asking user', '🚪 Quick check'],
-  } : {
+  }, 'zh-TW': {
     Edit:         ['✏️ 改 code 中', '✏️ 下刀了'],
     Write:        ['📝 寫新檔案', '📝 生成中'],
     Read:         ['📖 翻資料中', '📖 研究研究'],
@@ -1031,39 +1042,42 @@ function toolLabel(tool, context, isDone) {
     EnterPlanMode:['🏗️ 規劃架構中', '🏗️ 想想怎麼做'],
     ExitPlanMode: ['🏗️ 架構定案！', '🏗️ 計劃好了'],
     AskUserQuestion: ['🚪 問問看', '🚪 確認一下'],
-  }
-  return pick(fallback[tool] || (LANG === 'en' ? ['💻 Working', '💻 Busy'] : ['💻 處理中', '💻 忙著呢']))
+  }, vi: {
+    Edit:         ['✏️ Đang sửa code', '✏️ Chỉnh lại chút'],
+    Write:        ['📝 Đang viết file', '📝 Đang soạn'],
+    Read:         ['📖 Đọc tài liệu', '📖 Đang nghiên cứu'],
+    Glob:         ['🔍 Đang tìm file', '🔍 Lục quanh đây'],
+    Grep:         ['🔎 Tìm trong code', '🔎 Lần manh mối'],
+    Bash:         ['⚡ Chạy lệnh', '⚡ Mở terminal'],
+    Agent:        ['📋 Giao việc', '📋 Chia nhau làm'],
+    WebFetch:     ['🌐 Lấy dữ liệu', '🌐 Lướt web'],
+    WebSearch:    ['🌐 Tìm trên web', '🌐 Đang tra cứu'],
+    NotebookEdit: ['📓 Sửa notebook', '📓 Đang thử nghiệm'],
+    TodoWrite:    ['📋 Sắp xếp việc', '📋 Lên danh sách việc'],
+    EnterPlanMode:['🏗️ Lên kế hoạch', '🏗️ Nghĩ cách làm'],
+    ExitPlanMode: ['🏗️ Có kế hoạch rồi!', '🏗️ Chốt cách làm rồi'],
+    AskUserQuestion: ['🚪 Hỏi bạn chút', '🚪 Xác nhận nhanh'],
+  } })
+  return pick(fallback[tool] || text({ en: ['💻 Working', '💻 Busy'], 'zh-TW': ['💻 處理中', '💻 忙著呢'], vi: ['💻 Đang làm', '💻 Đang bận'] }))
 }
 
 function skillLabel(skill, isDone) {
-  if (isDone) return pick(LANG === 'en'
-    ? ['✅ Report done', '✅ Task complete', '✅ Wrapping up!']
-    : ['✅ 報告完畢', '✅ 任務結束', '✅ 收工！'])
+  if (isDone) return pick(text({
+    en: ['✅ Report done', '✅ Task complete', '✅ Wrapping up!'],
+    'zh-TW': ['✅ 報告完畢', '✅ 任務結束', '✅ 收工！'],
+    vi: ['✅ Báo cáo xong', '✅ Xong việc', '✅ Dọn đồ nghỉ thôi!'],
+  }))
 
-  if (LANG === 'en') {
-    if (/plan/i.test(skill))                return '📊 Planning'
-    if (/spec|bootstrap/i.test(skill))      return '📋 Writing spec'
-    if (/review/i.test(skill))              return '🧐 Reviewing'
-    if (/test/i.test(skill))                return '🧪 Testing'
-    if (/implement|code/i.test(skill))      return '⌨️ Coding'
-    if (/fix|debug/i.test(skill))           return '🔧 Debugging'
-    if (/ship|deploy/i.test(skill))         return '🚀 Deploying'
-    if (/research|explore/i.test(skill))    return '🔬 Researching'
-    if (/architect|design/i.test(skill))    return '🏗️ Designing'
-    if (/security|audit/i.test(skill))      return '🛡️ Security check'
-    return `💼 ${skill}`
-  }
-
-  if (/plan/i.test(skill))                return '📊 規劃中'
-  if (/spec|bootstrap/i.test(skill))      return '📋 寫規格中'
-  if (/review/i.test(skill))              return '🧐 Review 中'
-  if (/test/i.test(skill))                return '🧪 跑測試中'
-  if (/implement|code/i.test(skill))      return '⌨️ 開發中'
-  if (/fix|debug/i.test(skill))           return '🔧 修 bug 中'
-  if (/ship|deploy/i.test(skill))         return '🚀 部署中'
-  if (/research|explore/i.test(skill))    return '🔬 研究中'
-  if (/architect|design/i.test(skill))    return '🏗️ 設計架構中'
-  if (/security|audit/i.test(skill))      return '🛡️ 安全檢查中'
+  if (/plan/i.test(skill))                return text({ en: '📊 Planning', 'zh-TW': '📊 規劃中', vi: '📊 Lên kế hoạch' })
+  if (/spec|bootstrap/i.test(skill))      return text({ en: '📋 Writing spec', 'zh-TW': '📋 寫規格中', vi: '📋 Viết spec' })
+  if (/review/i.test(skill))              return text({ en: '🧐 Reviewing', 'zh-TW': '🧐 Review 中', vi: '🧐 Đang review' })
+  if (/test/i.test(skill))                return text({ en: '🧪 Testing', 'zh-TW': '🧪 跑測試中', vi: '🧪 Đang test' })
+  if (/implement|code/i.test(skill))      return text({ en: '⌨️ Coding', 'zh-TW': '⌨️ 開發中', vi: '⌨️ Đang code' })
+  if (/fix|debug/i.test(skill))           return text({ en: '🔧 Debugging', 'zh-TW': '🔧 修 bug 中', vi: '🔧 Đang sửa bug' })
+  if (/ship|deploy/i.test(skill))         return text({ en: '🚀 Deploying', 'zh-TW': '🚀 部署中', vi: '🚀 Đang deploy' })
+  if (/research|explore/i.test(skill))    return text({ en: '🔬 Researching', 'zh-TW': '🔬 研究中', vi: '🔬 Đang tìm hiểu' })
+  if (/architect|design/i.test(skill))    return text({ en: '🏗️ Designing', 'zh-TW': '🏗️ 設計架構中', vi: '🏗️ Đang thiết kế' })
+  if (/security|audit/i.test(skill))      return text({ en: '🛡️ Security check', 'zh-TW': '🛡️ 安全檢查中', vi: '🛡️ Kiểm tra bảo mật' })
   return `💼 ${skill}`
 }
 
@@ -1354,9 +1368,11 @@ function processEvent(event) {
       newPromptId = nextSeq()  // unique turn token; advances when user submits a new prompt
       newUpstreamPromptHash = upstreamPromptHash
       newSessionOwnerHash = sessionOwnerHash
-      label = pick(LANG === 'en'
-        ? ['🤔 Thinking...', '📊 Got it, planning', '💡 Good question...', '🧠 Analyzing']
-        : ['🤔 想一下...', '📊 收到，規劃中', '💡 好問題...', '🧠 分析中'])
+      label = pick(text({
+        en: ['🤔 Thinking...', '📊 Got it, planning', '💡 Good question...', '🧠 Analyzing'],
+        'zh-TW': ['🤔 想一下...', '📊 收到，規劃中', '💡 好問題...', '🧠 分析中'],
+        vi: ['🤔 Để nghĩ chút...', '📊 Rõ, đang lên kế hoạch', '💡 Câu hỏi hay...', '🧠 Đang phân tích'],
+      }))
       break
     }
     case 'PreToolUse': {
@@ -1419,7 +1435,7 @@ function processEvent(event) {
       status = isError ? 'blocked' : 'done'
       hint = isError ? 'error' : null
       const ctx = extractContext(tool, toolInput)
-      label = isError ? (LANG === 'zh-TW' ? `❌ ${ctx || tool} 失敗` : `❌ ${ctx || tool} failed`) : toolLabel(tool, ctx, true)
+      label = isError ? text({ en: `❌ ${ctx || tool} failed`, 'zh-TW': `❌ ${ctx || tool} 失敗`, vi: `❌ ${ctx || tool} lỗi` }) : toolLabel(tool, ctx, true)
       // AVO-110: on a block, derive the language-neutral reason from the SAME event. A blocked
       // agent always carries a reasonCode (at minimum 'blocked-unknown' — the honest floor);
       // a non-error (done) leaves it null. The trusted explicit boolean (event.is_error===true)
@@ -1458,17 +1474,17 @@ function processEvent(event) {
       task = tool
       if (hookEvent === 'PermissionRequest' || hookEvent === 'Notification') {
         status = 'awaiting-approval'
-        label = LANG === 'zh-TW' ? '⏳ 等待核准' : '⏳ Awaiting approval'
+        label = text({ en: '⏳ Awaiting approval', 'zh-TW': '⏳ 等待核准', vi: '⏳ Chờ bạn duyệt' })
       } else if (event.is_interrupt === true) {
         status = 'idle'
         task = null
         activeFile = null
-        label = LANG === 'zh-TW' ? '⏸️ 已中斷' : '⏸️ Interrupted'
+        label = text({ en: '⏸️ Interrupted', 'zh-TW': '⏸️ 已中斷', vi: '⏸️ Bị ngắt giữa chừng' })
       } else {
         status = 'blocked'
         reasonCode = 'blocked-unknown'
         hint = 'error'
-        label = LANG === 'zh-TW' ? '❌ 工具失敗' : '❌ Tool failed'
+        label = text({ en: '❌ Tool failed', 'zh-TW': '❌ 工具失敗', vi: '❌ Tool lỗi' })
       }
       break
     }
@@ -1506,7 +1522,7 @@ function processEvent(event) {
         task = deniedTool
         status = 'blocked'
         reasonCode = 'permission-denied'
-        label = LANG === 'zh-TW' ? '🚫 權限被拒' : '🚫 Permission denied'
+        label = text({ en: '🚫 Permission denied', 'zh-TW': '🚫 權限被拒', vi: '🚫 Bị từ chối quyền' })
         hint = 'error'
       } catch {
         // Defensive: malformed event → degrade gracefully, no write (role stays undefined)
@@ -1547,10 +1563,10 @@ function processEvent(event) {
           ? sfData.agents.filter(a => a && typeof a === 'object' && VALID_HOOK_ROLES.includes(a.role))
           : []
         const sfLabel = sfReason === 'api-rate-limit'
-          ? (LANG === 'zh-TW' ? '⏳ API 限流中' : '⏳ API rate-limited')
+          ? text({ en: '⏳ API rate-limited', 'zh-TW': '⏳ API 限流中', vi: '⏳ API giới hạn lượt gọi' })
           : sfReason === 'api-auth-failed'
-            ? (LANG === 'zh-TW' ? '🔑 API 認證失敗' : '🔑 API auth failed')
-            : (LANG === 'zh-TW' ? '❌ 卡住' : '❌ Blocked')  // floor = blocked-unknown; label must not narrow beyond the token
+            ? text({ en: '🔑 API auth failed', 'zh-TW': '🔑 API 認證失敗', vi: '🔑 API lỗi xác thực' })
+            : text({ en: '❌ Blocked', 'zh-TW': '❌ 卡住', vi: '❌ Đang bị kẹt' })  // floor = blocked-unknown; label must not narrow beyond the token
 
         const updatedAgents = sfAgents.map(a => {
           // Only stamp agents that are actively working or planning — a done/idle agent was
@@ -1622,7 +1638,7 @@ function processEvent(event) {
             role: a.role,
             task: typeof a.task === 'string' ? a.task.slice(0, 200) : null,
             status: 'idle',
-            label: LANG === 'zh-TW' ? '⏸️ 工作階段結束' : '⏸️ Session ended',
+            label: text({ en: '⏸️ Session ended', 'zh-TW': '⏸️ 工作階段結束', vi: '⏸️ Hết phiên làm việc' }),
             hint: null,
             reasonCode: null,
             activeFile: null,
@@ -1674,9 +1690,11 @@ function processEvent(event) {
                 task: typeof a.task === 'string' ? a.task.slice(0, 200) : null,
                 status,
                 label: wasActive
-                  ? pick(LANG === 'en'
-                    ? ['✅ All done', '✅ Round complete', '✅ Over to you']
-                    : ['✅ 搞定了', '✅ 這輪結束', '✅ 交給你了'])
+                  ? pick(text({
+                    en: ['✅ All done', '✅ Round complete', '✅ Over to you'],
+                    'zh-TW': ['✅ 搞定了', '✅ 這輪結束', '✅ 交給你了'],
+                    vi: ['✅ Xong hết rồi', '✅ Xong lượt này', '✅ Tới lượt bạn'],
+                  }))
                   : (typeof a.label === 'string' ? a.label.slice(0, 200) : null),
                 hint: wasActive ? null : (typeof a.hint === 'string' ? a.hint.slice(0, 200) : null),
                 reasonCode: pickReason(status, a.reasonCode),
@@ -1819,7 +1837,7 @@ function processEvent(event) {
       ...a,
       task: null,
       status: 'idle',
-      label: LANG === 'zh-TW' ? '⏸️ 工作階段變更' : '⏸️ Session changed',
+      label: text({ en: '⏸️ Session changed', 'zh-TW': '⏸️ 工作階段變更', vi: '⏸️ Đổi phiên làm việc' }),
       hint: null,
       reasonCode: null,
       activeFile: null,
@@ -2075,6 +2093,7 @@ function processEvent(event) {
 // Export helpers for testing (CommonJS — this file runs as a Node.js hook)
 if (typeof module !== 'undefined') {
   module.exports = { HOOK_ID, HOOK_VERSION, VALID_HOOK_ROLES, toolToRole, fileToRole, skillToRole,
+    HOOK_LANGS, toolLabel, skillLabel,
     shortFile, shortCommand, bashVibeLabel, deriveBlockedReason, pickReason, extractContext, sanitizeId,
     skillContextPath, saveSkillContext, readSkillContext, clearSkillContext,
     shouldClearWorkflowOnSubagentStop, shouldCarryStoppedSignal, statusForPreToolUse,

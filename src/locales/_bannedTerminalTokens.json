@@ -19,5 +19,16 @@
       "決定囉", "通過囉"
     ],
     "zhNegationPrefixes": ["沒", "未", "不", "還沒", "難", "很難", "快", "差點", "還在"]
+  },
+  "vi": {
+    "_comment": "Case-insensitive whole-word match on phrases that say a result was reached. NOT the bare particle rồi. If the word right before the phrase is a negationPrefix, the match does NOT fire.",
+    "completedPhrases": [
+      "xong rồi", "xong xuôi", "đã xong", "làm xong", "sửa xong", "fix xong", "code xong",
+      "test xong", "review xong", "merge xong", "deploy xong", "xử lý xong", "giải quyết xong",
+      "đã làm", "đã sửa", "đã fix", "đã merge", "đã deploy", "đã xử lý", "đã giải quyết",
+      "đã chốt", "đã quyết", "chốt rồi", "quyết rồi", "sửa được rồi", "chạy được rồi",
+      "lên production rồi", "hoàn thành", "hoàn tất", "thành công"
+    ],
+    "negationPrefixes": ["chưa", "không", "sắp", "gần", "suýt", "khó"]
   }
 }

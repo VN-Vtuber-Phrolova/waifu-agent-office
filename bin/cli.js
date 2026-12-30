@@ -1223,9 +1223,10 @@ if (!/^\d+$/.test(port) || parseInt(port, 10) < 1 || parseInt(port, 10) > 65535)
   console.error('  Invalid port: ' + port + '. Must be 1-65535.')
   process.exit(1)
 }
+const langCodes = require('../src/utils/languages.json').map(l => l.code)
 const lang = args.find(a => a.startsWith('--lang='))?.split('=')[1]
-if (lang && lang !== 'en' && lang !== 'zh-TW') {
-  console.error('  Invalid --lang: ' + lang + '. Use "en" or "zh-TW".')
+if (lang && !langCodes.includes(lang)) {
+  console.error('  Invalid --lang: ' + lang + '. Use one of: ' + langCodes.join(', ') + '.')
   process.exit(1)
 }
 const open = !args.includes('--no-open')
@@ -1251,7 +1252,7 @@ if (help) {
 
   Options:
     --port=PORT    Port number (default: 5174)
-    --lang=LANG    Language: en, zh-TW (default: auto-detect)
+    --lang=LANG    Language: ${langCodes.join(', ')} (default: auto-detect)
     --no-open      Don't open browser automatically
     --no-host      Dev mode only: don't expose to LAN (dev server binds 0.0.0.0 by
                    default; serve mode is loopback-only by default, so --no-host is

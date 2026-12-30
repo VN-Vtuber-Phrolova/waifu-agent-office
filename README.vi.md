@@ -136,6 +136,15 @@ const status = {
 ## 🎨 Tuỳ chỉnh
 
 <details>
+<summary><b>🌐 Chọn ngôn ngữ</b></summary>
+
+<br>
+
+Mở nút cài đặt, rồi chọn **Tự động**, **Tiếng Việt** hoặc **English** ở mục **Ngôn ngữ**. Chế độ tự động theo ngôn ngữ của trình duyệt hoặc hệ thống. Phím `L` chuyển sang ngôn ngữ kế tiếp.
+
+</details>
+
+<details>
 <summary><b>🏷️ Đặt tên nhân vật</b></summary>
 
 <br>
@@ -254,7 +263,7 @@ Các thay đổi qua từng phiên bản: [CHANGELOG.md](CHANGELOG.md)
 
 ## 💖 Ghi công
 
-Dự án phát triển từ [KbWen/agent-virtual-office](https://github.com/KbWen/agent-virtual-office/tree/e6b05b82), bổ sung giao diện nền trời, nhân vật chibi, tên vai trò bằng tiếng Việt và danh sách agent theo thời gian thực trên desktop.
+Dự án phát triển từ [KbWen/agent-virtual-office](https://github.com/KbWen/agent-virtual-office/tree/e6b05b82), bổ sung giao diện nền trời, nhân vật chibi, bản dịch tiếng Việt và danh sách agent theo thời gian thực trên desktop.
 
 **Hình nhân vật:** cảm ơn cộng đồng mạng Trung Quốc đã chia sẻ những hình anime dễ thương về AI agent, là nguồn gốc của các nhân vật này. Codex đã giúp tinh chỉnh hình cho văn phòng. Bạn là tác giả của hình gốc? Hãy [mở một issue](https://github.com/VN-Vtuber-Phrolova/waifu-agent-office/issues/new/choose), chúng tôi sẽ ghi tên bạn hoặc gỡ hình, tuỳ bạn chọn.
 

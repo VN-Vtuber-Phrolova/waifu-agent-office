@@ -221,12 +221,14 @@ export const MeetingTable = React.memo(function MeetingTable({ x, y, w = 90, h =
 // counts from document start and renders already-finished. Reduced motion keeps both signals and
 // drops the movement, like the pet-pop site in PixelOffice.
 export const CoffeeMachine = React.memo(function CoffeeMachine({ x, y, busy = false, busyKey = 0, reducedMotion = false }) {
+  useLocale()
   return (
     <g>
       <rect x={x} y={y} width={18} height={26} rx={2} fill="#47688C" />
       <rect x={x + 2} y={y + 2} width={14} height={10} rx={1} fill="#222" />
       <rect x={x + 3} y={y + 3} width={12} height={8} rx={0.5} fill="#0a2a1a" />
-      <text x={x + 9} y={y + 9} textAnchor="middle" fontSize="4" fill="#0f0" fontFamily="monospace">{busy ? 'BUSY' : 'CAFE'}</text>
+      <rect x={x - 7} y={y + 1} width={32} height={12} rx={2} fill="#0a2a1a" />
+      <text x={x + 9} y={y + 10} textAnchor="middle" fontSize="8.2" fill="#aeffcf" fontFamily="Segoe UI, sans-serif" fontWeight="bold">{t(busy ? 'rooms.busy' : 'rooms.coffee')}</text>
       {busy && (
         <g key={busyKey} opacity="0.85" data-coffee-busy="1">
           {[0, 1, 2].map((i) => (
@@ -265,7 +267,7 @@ export const GateBooth = React.memo(function GateBooth({ x, y }) {
       <rect x={x + 16} y={y - 6} width={28} height={3} rx={1.5} fill="#E24B4A" stroke="#C43" strokeWidth="0.5" />
       <rect x={x - 44} y={y - 6} width={28} height={3} rx={1.5} fill="#E24B4A" stroke="#C43" strokeWidth="0.5" />
       <rect x={x - 16} y={y - 16} width={32} height={7} rx={1} fill="#E24B4A" />
-      <text x={x} y={y - 11} textAnchor="middle" fontSize="4.5" fill="white" fontFamily="monospace" fontWeight="bold">GATE</text>
+      <path d={`M${x-4} ${y-13}h8m-3-3 3 3-3 3`} stroke="white" fill="none" />
     </g>
   )
 })

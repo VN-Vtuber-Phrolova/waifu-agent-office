@@ -6,6 +6,8 @@ import {
   shareOrDownloadCard,
   todayKey,
 } from './dailyCard.js'
+import { loadMessages } from '../locales/index.js'
+import { stubLocaleFetch } from '../../tests/helpers/localeFetch.js'
 
 // These tests cover the PURE model + the feature-detected share fallback. The actual
 // canvas→PNG render (renderDailyCard) needs a DOM and is verified live/Playwright, not here
@@ -73,7 +75,9 @@ describe('buildCardModel — AC-3 honest empty day / AC-6 cozy not stats / AC-4 
     }
   })
 
-  it('renders zh-TW copy when locale is zh-TW (no English leakage)', () => {
+  it('renders zh-TW copy when locale is zh-TW (no English leakage)', async () => {
+    stubLocaleFetch()
+    await loadMessages('zh-TW')
     const m = buildCardModel({ dayKey: '2026-06-14', doneTotal: 4, mood: 'smooth', weather: 'clear', locale: 'zh-TW' })
     expect(m.caption).toContain('件')
     expect(m.caption).toContain('4')

@@ -1787,11 +1787,11 @@ function AgentCharacter({ agent }) {
           the agent above it — that float was what made adjacent active agents' tags collide. At
           labelScale 1 (office ≥ native) this is byte-identical to the prior `scale(1/1.35)`. */}
       <g transform={`scale(${1 / CHAR_SCALE})`}>
-        <g transform={`translate(0, -48) scale(${labelScale})`}>
+        <g transform={`translate(0, ${Math.max(-48, sceneMinY + 15 * labelScale - pos.y)}) scale(${labelScale})`}>
           {/* Always-on two-line tag: tool + role, then what that role does. */}
           <rect x={-42} y={-14} width={84} height={22} rx={7} fill="#fff" opacity="0.95" stroke={tagFill} strokeWidth="1.5" />
           <text x={0} y={-5} textAnchor="middle" fontSize="8" fontWeight="700" fill="#1F3A5F" fontFamily="'Segoe UI', sans-serif">{who.title}</text>
-          <text x={0} y={4} textAnchor="middle" fontSize="7" fill="#52677F" fontFamily="'Segoe UI', sans-serif">{who.duty}</text>
+          <text x={0} y={4} textAnchor="middle" fontSize="8.1" fill="#52677F" fontFamily="'Segoe UI', sans-serif">{who.duty}</text>
           {/* Declutter: the corner status glyph (⚡/✓/✕/◷) was a 3rd redundant status channel — the
               name-pill FILL color (tagFill) and the glow RING already encode status. Removed to de-noise
               every active sprite; status now rides on color + ring (visual) + the group aria-label (a11y). */}

@@ -304,7 +304,7 @@ browser-level `Notification` (`tag: office-blocked-<agentId>` so the
 OS replaces older notifications for the same agent). The
 `ControlPanel` 🔔 button is the user-gesture handler for permission
 request (modern browsers reject auto-requests). i18n: `notify.*`
-keys in en + zh-TW with separate tooltip and aria state maps.
+keys in every language file, with separate tooltip and aria state maps.
 
 ### Status-bar metric pill, 🔔 button, and platform badge — composition
 
@@ -318,7 +318,7 @@ Order, left to right:
 5. **`✓N / ✗M` metric chip** (v1.1.0)
 6. Platform badge (`Browser` / `Claude CLI` / `Antigravity` / ...)
 7. **🔔 notification permission button** (v1.1.0)
-8. Language toggle
+8. Language setting (now in the settings panel, see the [spec](../specs/language-setting.md))
 9. Pause / Run / Test / Info buttons
 
 New pills go between platform badge and the action buttons so they're
