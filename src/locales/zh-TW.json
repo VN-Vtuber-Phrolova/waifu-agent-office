@@ -405,7 +405,7 @@
     "enable": "啟用",
     "theme": "主題",
     "skin": { "cat": "貓", "vacuum": "掃地機器人", "dog": "狗", "rabbit": "兔子", "bird": "鳥", "hamster": "倉鼠" },
-    "themeNames": { "default": "預設", "winter": "冬季", "autumn": "秋季" },
+    "themeNames": { "auto": "跟隨季節", "default": "預設", "winter": "冬季", "autumn": "秋季" },
     "shareCard": "分享今日小卡"
   },
   "boss": {
@@ -553,6 +553,14 @@
   },
   "pairLink": {
     "coediting": "同時在編輯"
+  },
+  "calendar": {
+    "open": "打開月曆",
+    "previous": "上個月",
+    "next": "下個月",
+    "today": "今天",
+    "lunar": "農曆",
+    "holidays": { "newYear": "元旦", "tet": "越南新年", "hungKings": "雄王節", "reunification": "統一日", "labor": "勞動節", "nationalDay": "越南國慶日", "midAutumn": "中秋節", "christmas": "聖誕節" }
   },
   "cozy": {
     "sceneCardHint": "點一下，拿近看看",

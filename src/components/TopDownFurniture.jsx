@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { classifyMood } from '../systems/classify.js'
 import { useOfficeStore } from '../systems/store.js'
 import { t, useLocale } from '../i18n.js'
+import { skyAt } from '../systems/sky.js'
 import { useCozyInteractions } from './useCozyInteractions.js'
 
 // All furniture below is wrapped in React.memo. PixelOffice re-renders on every minute/
@@ -364,9 +365,9 @@ function WeatherOverlay({ x, y, w, h, weather, reducedMotion }) {
 }
 
 // ─── Wall Window ─────────────────────────────────────────────────────────
-export const WallWindow = React.memo(function WallWindow({ x, y, w = 42, h = 26, hour = 12, weather = 'clear', reducedMotion = false, blind = 0 }) {
+export const WallWindow = React.memo(function WallWindow({ x, y, w = 42, h = 26, hour = 12, clock = hour, weather = 'clear', reducedMotion = false, blind = 0 }) {
   const isNight = hour >= 19 || hour < 6
-  const sky = hour >= 20 ? '#0a0a2a' : hour >= 19 ? '#0f1535' : hour >= 17 ? '#FF8844' : hour >= 7 ? '#87CEEB' : '#0a0a2a'
+  const sky = skyAt(clock).glass // same sky as the page background
   return (
     <g>
       <rect x={x} y={y} width={w} height={h} rx={2} fill={sky} stroke="#AAA" strokeWidth="1.5" />

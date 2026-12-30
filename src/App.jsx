@@ -4,6 +4,7 @@ import ControlPanel from './components/ControlPanel'
 import ActivityFeed from './components/ActivityFeed'
 import OfficeChat from './components/OfficeChat'
 import ErrorBoundary from './components/ErrorBoundary'
+import SkyPage from './components/SkyPage.jsx'
 import { detectPlatform, getPlatformConfig } from './systems/platformDetect'
 import { useOfficeStore } from './systems/store'
 import { setLocale, nextLanguage } from './i18n'
@@ -54,24 +55,24 @@ export default function App() {
   if (mode === 'panel') {
     return (
       <ErrorBoundary>
-        <div className="sky-page w-full h-full flex flex-col overflow-hidden">
+        <SkyPage className="w-full h-full flex flex-col overflow-hidden">
           <PixelOffice animationQuality={config.animationQuality} mode="panel" />
           <ControlPanel platform={platform} mode="panel" />
           <OfficeChat />
-        </div>
+        </SkyPage>
       </ErrorBoundary>
     )
   }
 
   return (
     <ErrorBoundary>
-      <div className="sky-page w-screen h-screen flex flex-col items-center justify-center overflow-hidden">
+      <SkyPage className="w-screen h-screen flex flex-col items-center justify-center overflow-hidden">
         <h1 className="sr-only">Vivina Flodiva · Agent Office</h1>
         <PixelOffice animationQuality={config.animationQuality} />
         {config.showControlPanel && <ControlPanel platform={platform} />}
         <ActivityFeed mode={mode} />
         <OfficeChat />
-      </div>
+      </SkyPage>
     </ErrorBoundary>
   )
 }

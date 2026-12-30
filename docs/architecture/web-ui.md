@@ -330,6 +330,15 @@ Detailed acceptance criteria + rollback for each visual addition:
 - [perf-metrics-chip](../specs/perf-metrics-chip.md) · [weather-system](../specs/weather-system.md) · [csp-compatibility](../specs/csp-compatibility.md)
 - [tool-inventory-label](../specs/tool-inventory-label.md) · [workflow-handoff-arrows](../specs/workflow-handoff-arrows.md) · [desktop-notifications](../specs/desktop-notifications.md)
 
+## Sky, seasons and calendar
+
+- `src/systems/sky.js` holds one set of color keyframes for the page background (`SkyPage.jsx`) and the window glass. `lighting.js` tints the room. All three use `skyClock`, the local time in 10-minute steps.
+- `src/systems/calendar.js` computes Vietnamese lunar dates, holidays, festivals and seasons from the store's `dateKey`. It works offline.
+- The theme `auto` ("Follow the season") picks the existing winter or autumn tint and the floor decor. It is the start value until the user picks a theme.
+- `WallCalendar.jsx` is the calendar on the wall. `MonthCard.jsx` is the month view it opens.
+
+Spec: [living-office-time-and-seats](../specs/living-office-time-and-seats.md).
+
 ## Office palette — change the look without breaking legibility
 
 Every colour of the room shell (floors, walls, door openings, outer frame), the team signs and the agent inspector card lives in one pure module, **`src/systems/officePalette.js`** (`SCENE`, `SIGNS`, `CARD`). Components reference the tokens instead of repeating the hex, and the room-shell rects carry no literal fill at all, so a door opening follows the floor token of the room it opens into. Furniture art, sprites, speech bubbles and the day/night + theme overlays keep their own homes (`TopDownFurniture.jsx`, `AgentCharacter.jsx`, `BehaviorBubble.jsx`, `lighting.js`, `theme.js`).

@@ -28,7 +28,7 @@ const NIGHT_OP = 0.38                          // lighting MAX_OPACITY (worst ca
 
 describe('theme module (AVO-123)', () => {
   it('lists the shipped light-tint themes; default is the clear baseline', () => {
-    expect(THEME_IDS).toEqual(['default', 'winter', 'autumn'])
+    expect(THEME_IDS).toEqual(['auto', 'default', 'winter', 'autumn'])
     expect(themeOverlay('default').opacity).toBe(0)
   })
   it('every theme opacity is within the cap', () => {

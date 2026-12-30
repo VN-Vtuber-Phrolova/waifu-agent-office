@@ -197,13 +197,18 @@ html, body, #root {
   --color-gray-800: #1f3a5f;
   --color-gray-900: #132a49;
 }
+/* SkyPage sets the variables from the clock (src/systems/sky.js); these defaults are the day sky. */
 .sky-page {
+  --cloud: var(--sky-cloud, #fff);
+  --star: var(--sky-star, transparent);
   background:
-    radial-gradient(ellipse 22% 14% at 8% 88%, #fff 60%, transparent 62%),
-    radial-gradient(ellipse 18% 18% at 20% 96%, #fff 60%, transparent 62%),
-    radial-gradient(ellipse 26% 16% at 92% 90%, #fff 60%, transparent 62%),
-    radial-gradient(ellipse 16% 12% at 80% 98%, #fff 60%, transparent 62%),
-    linear-gradient(180deg, #169bf4 0%, #7cc9fb 45%, #e8f6ff 100%);
+    radial-gradient(ellipse 22% 14% at 8% 88%, var(--cloud) 60%, transparent 62%),
+    radial-gradient(ellipse 18% 18% at 20% 96%, var(--cloud) 60%, transparent 62%),
+    radial-gradient(ellipse 26% 16% at 92% 90%, var(--cloud) 60%, transparent 62%),
+    radial-gradient(ellipse 16% 12% at 80% 98%, var(--cloud) 60%, transparent 62%),
+    radial-gradient(circle at 20% 30%, var(--star) 1px, transparent 2px) 0 0 / 97px 113px,
+    radial-gradient(circle at 70% 60%, var(--star) 0.7px, transparent 1.6px) 0 0 / 61px 83px,
+    linear-gradient(180deg, var(--sky-top, #169bf4) 0%, var(--sky-mid, #7cc9fb) 45%, var(--sky-bottom, #e8f6ff) 100%);
 }
 .pill {
   padding: 3px 10px;

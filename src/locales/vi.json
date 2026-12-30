@@ -1,4 +1,12 @@
 {
+  "calendar": {
+    "open": "Mở lịch",
+    "previous": "Tháng trước",
+    "next": "Tháng sau",
+    "today": "Hôm nay",
+    "lunar": "âm lịch",
+    "holidays": { "newYear": "Tết Dương lịch", "tet": "Tết Nguyên đán", "hungKings": "Giỗ Tổ Hùng Vương", "reunification": "Ngày Thống nhất đất nước", "labor": "Ngày Quốc tế Lao động", "nationalDay": "Quốc khánh", "midAutumn": "Tết Trung thu", "christmas": "Giáng sinh" }
+  },
   "rooms": {
     "coffee": "Cà phê",
     "busy": "Bận",
@@ -405,7 +413,7 @@
     "enable": "Cho phép",
     "theme": "Chủ đề",
     "skin": { "cat": "Mèo", "vacuum": "Robot hút bụi", "dog": "Chó", "rabbit": "Thỏ", "bird": "Chim", "hamster": "Hamster" },
-    "themeNames": { "default": "Mặc định", "winter": "Mùa đông", "autumn": "Mùa thu" },
+    "themeNames": { "auto": "Theo mùa", "default": "Mặc định", "winter": "Mùa đông", "autumn": "Mùa thu" },
     "shareCard": "Chia sẻ thiệp hôm nay"
   },
   "boss": {

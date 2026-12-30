@@ -19,7 +19,10 @@ const NEUTRAL = /^(…|▾|✕|z|WC|Edit|Bash|\d+s|✏️ [\w.-]+|❌ test|Claud
 mkdirSync(OUT, { recursive: true })
 const strings = (value) => (typeof value === 'object' ? Object.values(value).flatMap(strings) : [value])
 const known = Object.fromEntries(LANGS.map((lang) => [lang,
-  strings(JSON.parse(readFileSync(`src/locales/${lang}.json`, 'utf8')))
+  // Intl produces the wall calendar's localized month and weekday abbreviations.
+  [...strings(JSON.parse(readFileSync(`src/locales/${lang}.json`, 'utf8'))),
+    ...['weekday', 'month'].flatMap(part => Array.from({ length: 12 }, (_, i) =>
+      new Intl.DateTimeFormat(lang, { [part]: 'short' }).format(new Date(2026, i, i + 1)).toUpperCase()))]
     .map((text) => new RegExp(text.split(/\{\w+\}/).map((part) => part.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*'), 'u'))
     .filter((re) => re.source.length > 1 && re.source !== '.*')]))
 

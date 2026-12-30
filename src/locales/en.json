@@ -405,7 +405,7 @@
     "enable": "Enable",
     "theme": "Theme",
     "skin": { "cat": "Cat", "vacuum": "Robot vacuum", "dog": "Dog", "rabbit": "Rabbit", "bird": "Bird", "hamster": "Hamster" },
-    "themeNames": { "default": "Default", "winter": "Winter", "autumn": "Autumn" },
+    "themeNames": { "auto": "Follow the season", "default": "Default", "winter": "Winter", "autumn": "Autumn" },
     "shareCard": "Share today's card"
   },
   "boss": {
@@ -553,6 +553,14 @@
   },
   "pairLink": {
     "coediting": "both editing"
+  },
+  "calendar": {
+    "open": "Open the calendar",
+    "previous": "Previous month",
+    "next": "Next month",
+    "today": "Today",
+    "lunar": "lunar",
+    "holidays": { "newYear": "New Year", "tet": "Tet", "hungKings": "Hung Kings Day", "reunification": "Reunification Day", "labor": "Labor Day", "nationalDay": "National Day", "midAutumn": "Mid-Autumn", "christmas": "Christmas" }
   },
   "cozy": {
     "sceneCardHint": "Pick it up for a closer look",
