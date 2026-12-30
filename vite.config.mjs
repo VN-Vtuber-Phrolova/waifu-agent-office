@@ -9,6 +9,7 @@ import { normalizePost, nextSeq, VALID_ROLES, VALID_STATUSES } from './src/utils
 import { scanAndMerge, getSessionStats, resolveProjectRoot, STALE_MS } from './src/server/scanSessions.mjs'
 import { startAntigravityWatcher } from './src/server/antigravityWatcher.mjs'
 import { parseAllowedHostsEnv } from './src/utils/hostAllowlist.mjs'
+import LANGUAGES from './src/utils/languages.json' with { type: 'json' }
 
 // Middleware: Universal status API
 //   GET  /api/status → read current status (browser polls this)
@@ -528,7 +529,7 @@ function officeStatusPlugin() {
           req.on('end', () => {
             if (langAborted) return
             const lang = body.trim()
-            if (lang === 'en' || lang === 'zh-TW') {
+            if (LANGUAGES.some(l => l.code === lang)) {
               const langFile = path.join(os.homedir(), '.claude', 'office-lang')
               try {
                 const dir = path.dirname(langFile)

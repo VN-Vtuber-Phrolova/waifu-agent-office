@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import React from 'react'
 import fs from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { stubLocaleFetch } from './helpers/localeFetch.js'
 
 const host = vi.hoisted(() => ({ send: vi.fn(), read: vi.fn() }))
 vi.mock('../src/transport/chatHost.js', () => ({ CHAT_BUILT_IN: true, chatHost: host }))
@@ -33,14 +34,27 @@ const office = (ext = {}, over = {}) => {
 }
 const run = async (work) => { work(); await new Promise((done) => setTimeout(done)) }
 
-beforeEach(() => {
-  setLocale('en')
+beforeEach(async () => {
+  stubLocaleFetch()
+  await setLocale('en')
   office()
   if (officeChat.getSnapshot().target) officeChat.choose('leave')
   if (officeChat.getSnapshot().pending) { openChat(ID); officeChat.choose('stop'); officeChat.choose('leave') }
 })
 
 describe('the box', () => {
+  it('translates an open unnamed chat without reopening it', async () => {
+    office({ displayName: undefined })
+    openChat(ID)
+    const title = () => html().match(/role="dialog" aria-modal="true" aria-label="([^"]+)"/)[1]
+    const english = title()
+    await setLocale('vi')
+    expect(title()).toContain('Claude')
+    expect(title()).not.toBe(english)
+    await setLocale('en')
+    expect(title()).toBe(english)
+    officeChat.choose('leave')
+  })
   it('is absent until it is opened', () => expect(html()).toBe(''))
   it('opens on the menu, with narration and no name plate', () => {
     openChat(ID)
@@ -87,7 +101,7 @@ describe('the box', () => {
   })
   it('every result has its own narration, in both languages', async () => {
     for (const lang of ['en', 'zh-TW']) {
-      setLocale(lang)
+      await setLocale(lang)
       const seen = new Set()
       for (const result of ['started', 'accepted', 'blocked', 'closed', 'not_found', 'refused', 'invalid', 'unavailable', 'unknown']) {
         host.read.mockResolvedValue({ ok: false })

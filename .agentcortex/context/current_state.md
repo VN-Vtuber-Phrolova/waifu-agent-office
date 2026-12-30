@@ -12,9 +12,9 @@
   - Task Isolation: `.agentcortex/context/work/<worklog-key>.md`
   - Active Work Log Path: derive <worklog-key> from the raw branch name using filesystem-safe normalization before any gate checks.
   - Workflows & Policies: `.agent/workflows/*.md`, `.agent/rules/*.md`
-- **Last Updated**: 2026-12-22T09:20:37Z
-- **Last Verified**: 2026-12-22
-- **Update Sequence**: 173
+- **Last Updated**: 2026-12-30T16:12:01.935Z
+- **Last Verified**: 2026-12-30
+- **Update Sequence**: 174
 - **ADR Index**:
   - docs/adr/ADR-001-vnext-self-managed-architecture.md — vNext self-managed AI architecture
   - docs/adr/ADR-002-multi-worktree-session-design.md — multi-worktree session isolation design
@@ -64,6 +64,7 @@
     - **Session closure** — final retro at `docs/reviews/2026-05-29-session-retro.md` (snapshot, not authoritative). 27 commits ahead of `origin/main`, 0 behind. `main` branch is the canonical state; `_product-backlog.md` lean (14 items: AVO-101..AVO-115 minus done + #20 deferred); `_shipped-log.md` holds 73 prior shipped rows; vitest 960/960; build 887ms clean. All work-log archives in place + INDEX.jsonl up to date. Push to origin pending human confirmation.
   - **Branch status**: All feature branches closed/merged. main is HEAD.
 - **Spec Index**:
+  - [Shipped] docs/specs/language-setting.md — Language setting and localized office (#40).
   - [hook-integration] docs/specs/any-harness-support.md [Draft] [Updated: 2026-12-26] *(open the office to Muse, DeepSeek, Cline and any other harness; plan docs/plans/any-harness-support.md; ADR-012 proposed; no code yet)*
   - [desktop] docs/specs/live-office.md [Shipped] [Updated: 2026-12-25] *(Office Live desktop roster from Orca and hook files; PRs #8 and #9)*
   - [desktop] docs/specs/desktop/spec.md [Draft] [Updated: 2026-12-25] *(Windows desktop app v1; plan in docs/specs/desktop/plan.md)*
@@ -163,6 +164,10 @@
 
 ## Ship History
 
+### Ship-feat-language-setting-2026-12-30
+- PR #40 integrates language settings, readable room signs, cropped labels, seasonal calendar and test-only Vitest configuration.
+- 224 focused tests and 42 UI captures passed. All 48 failing assertions also failed on built dev.
+
 ### Ship-fix-vite-security-v1.7.5-2026-12-22
 - Hotfix and release v1.7.5 (#284): Vite 8.2.4 to 8.2.6 past the critical dev-server advisory GHSA-p4f5-76q4-ffq7 and Vitest 4.1.11 to 4.1.12 (`npm audit` reports 0), held on the 8.2 line because Vite 8.4 allows one dev server per project folder (AVO-235); the dev server now watches the status dir with a non-recursive `fs.watch` instead of Vite's recursive watcher (AVO-233, a startup stall on a large `~/.claude`, found while verifying the update); version 1.7.5 in package.json and both lockfile fields; the CHANGELOG entry covers this PR and the #283 wave.
 - Verification: 189 files / 3236 tests passed with two workers (four-worker runs on a CPU held at 100% by another process failed one to three timing tests, a different set each run, each green alone: AVO-236); build and bundle budget PASS (+1.87%); render, panel and pack smoke PASS; real status dir probe before and after (listening 25.8 s to 1.3 s, longest event-loop stall 62.8 s to 1.1 s) and 60 SSE pushes in 45 s after; test F-5 fails on the old code. Merge, tag and GitHub Release are recorded externally, not assumed here. No npm publication.
@@ -200,11 +205,6 @@
 ### Ship-chore-upgrade-agentic-os-v1.8.39-2026-11-15
 - Hotfix shipped: governance brain Agentic OS v1.8.25 (f250db1) -> v1.8.39 (21b2a9a, main tip = tag). Deploy 203 updated / 2 skipped / 5 new; git: 75 modified + 5 new, framework paths only; 192 manifest files byte-equal to upstream. Kept team-owned current_state.md, .claude/settings.json and .codex/INSTALL.md (deploy force-overwrite reverted: it removed the AVO native Codex hooks section); product EOL rules re-appended below the new framework-scoped .gitattributes block. Owner request 2026-11-15.
 - Tests: validate fail=0; vitest PASS except the pre-existing Windows tar test (watcher flake passes alone); independent review PASS (no blocking defects).
-
-### Ship-claude-avo-207-walk-roles-batch-2026-11-14
-- Quick-win shipped: AVO-207 increment 2 -- every Pixel role walks with a reviewed side cycle. Arch/Dev from single-frame waves (near/far tone fix on Arch f2 and Dev f2/f3 shoes; Dev hair specks cleared); PM from walk sheet 7b (rounder face) and QA/Ops/Designer/Gate from walk sheet 7c (PM sheet redrawn per role): 50-grid sheets uniformly scaled to the master height plus a near/far tone swap -- owner-approved exceptions, recipe in PROVENANCE. Walking up/down reuses the side cycle on the last left/right side; recipe halo rule (Res byte-identical). Commit 3035711 + the follow-up commit on this branch (stacked on PR #273). Owner approved each look on the live server.
-- Tests: full suite PASS except the pre-existing Windows tar failure (load-sensitive watcher/hook tests pass alone); new state-matrix test (role x status x behavior x motion: one view by fixed priority; mirror, bob and seat clip only where they belong); build + budget PASS (+1.05%); live: every role cycles walk-side-0..3 (mirrored left) and the action poses/back view show on a staged all-working server.
-
 
 ## Spec Index Archive
 

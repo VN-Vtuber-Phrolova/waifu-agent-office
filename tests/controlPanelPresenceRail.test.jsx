@@ -77,24 +77,14 @@ async function renderControlPanelWithMockStore(overrides = {}, { open = true, mo
     STATUS_COLORS: statusColors,
     useOfficeStore: storeHook,
   }))
-  vi.doMock('../src/i18n', () => ({
-    behaviorLabel: (behavior) => behavior,
-    charName: (id) => ({ 's1~dev': 'Casey' }[id] || id),
-    t: (_key, fallback) => fallback,
-    setLocale: () => {},
-    availableLocales: () => ['en', 'zh-TW'],
-    useLocale: () => 'en',
-    eventName: (id) => id,
-  }))
-  vi.doMock('../src/i18n.js', () => ({
-    behaviorLabel: (behavior) => behavior,
-    charName: (id) => ({ 's1~dev': 'Casey' }[id] || id),
-    t: (_key, fallback) => fallback,
-    setLocale: () => {},
-    availableLocales: () => ['en', 'zh-TW'],
-    useLocale: () => 'en',
-    eventName: (id) => id,
-  }))
+  vi.doMock('../src/i18n.js', async (orig) => {
+    const actual = await orig()
+    return {
+      ...actual,
+      charName: (id) => ({ 's1~dev': 'Casey' }[id] || id),
+      t: (key, fallback) => fallback ?? actual.t(key),
+    }
+  })
 
   const { renderToStaticMarkup } = await import('react-dom/server')
   const { default: ControlPanel } = await import('../src/components/ControlPanel.jsx')
@@ -114,7 +104,7 @@ describe('ControlPanel - floating gear and popover', () => {
   it('open: the Boss mode switch is off and sits between Character style and Language', async () => {
     const { html } = await renderControlPanelWithMockStore()
     expect(html).toMatch(/aria-checked="false" data-boss-switch/)
-    const at = ['data-appearance-status', 'data-boss-switch', 'aria-label="Switch language"'].map((part) => html.indexOf(part))
+    const at = ['data-appearance-status', 'data-boss-switch', 'data-language-setting'].map((part) => html.indexOf(part))
     expect(at.every((index) => index > 0)).toBe(true)
     expect(at).toEqual([...at].sort((a, b) => a - b))
   })

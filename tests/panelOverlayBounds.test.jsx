@@ -330,6 +330,18 @@ describe('AgentCharacter render — the bubble flip reads the live sceneBounds (
   const render = () => renderToStaticMarkup(<svg><AgentCharacter agent={{ id: 'qa', color: '#BA7517' }} /></svg>)
   const renderedBubble = (html) => (html.includes('class="speech-bubble"') ? html.match(/<g class="speech-bubble"[^>]*>/)[0] : null)
 
+  it('fits the tag inside the left edge and keeps speech beneath it', () => {
+    fakeState = speaker(42, 180, PANEL_CROPS.wide)
+    const html = render()
+    const [, x, y, width] = html.match(/data-name-tag="" transform="translate\(([-.\d]+), ([-.\d]+)\).*?<rect[^>]+width="(\d+)"/)
+    expect(42 + Number(x) - Number(width) / 2).toBeGreaterThanOrEqual(44)
+    expect(180 + Number(y) - 14).toBeGreaterThanOrEqual(135)
+    expect(Number(y) + 8).toBeLessThan(bubbleOffset(html) + 8)
+  })
+  it('does not pull a cropped actor’s name into the panel', () => {
+    fakeState = speaker(39, 180, PANEL_CROPS.wide)
+    expect(render()).not.toContain('data-name-tag')
+  })
   it('top-aisle speaker in the wide panel crop renders its bubble below', () => {
     fakeState = speaker(300, 180, PANEL_CROPS.wide)
     expect(bubbleOffset(render())).toBe(6)

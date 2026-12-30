@@ -53,7 +53,7 @@ Research.
 2. **Signature**. The existing ENGINEERING label keeps its text, position and middle anchor, and
    gains ink text in the system sans stack plus one short centred `accent` rule beneath it.
    PLANNING and REVIEW take the same ink colour with no rule, at their original faint opacity and
-   font (at a readable opacity PLANNING prints over the sprint board). Room labels (MEETING, RESEARCH,
+   font (at a readable opacity PLANNING prints over the sprint board; since 2026-12-27 it sits between the PM and Arch desks, see [living-office](living-office-time-and-seats.md)). Room labels (MEETING, RESEARCH,
    LOUNGE) and other signs are unchanged.
 3. **Inspector** (`AgentInspector.jsx`, presentation only). Paper background; 1 CSS-px outline in
    `line` (non-scaling stroke); corner radius equivalent to 6 CSS px; the existing subtle

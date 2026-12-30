@@ -4,9 +4,10 @@ import ControlPanel from './components/ControlPanel'
 import ActivityFeed from './components/ActivityFeed'
 import OfficeChat from './components/OfficeChat'
 import ErrorBoundary from './components/ErrorBoundary'
+import SkyPage from './components/SkyPage.jsx'
 import { detectPlatform, getPlatformConfig } from './systems/platformDetect'
 import { useOfficeStore } from './systems/store'
-import { setLocale, locale, availableLocales } from './i18n'
+import { setLocale, nextLanguage } from './i18n'
 
 function getDisplayMode() {
   if (typeof window === 'undefined') return 'full'
@@ -19,25 +20,23 @@ export default function App() {
   const config = useMemo(() => getPlatformConfig(platform), [platform])
   const mode = useMemo(() => getDisplayMode(), [])
 
-  // Global keyboard shortcuts: Space = pause, L = switch language
+  // Global keyboard shortcuts: Space = pause, L = next language
   useEffect(() => {
     const handler = (e) => {
       // An interactive control owns keys it has already handled (e.g. squeeze/pet).
       if (e.defaultPrevented) return
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return
       // Ctrl/Cmd/Alt chords belong to the browser or shell (Ctrl+L focuses the address bar).
       if (e.ctrlKey || e.metaKey || e.altKey) return
       if (e.key === ' ') {
         // Leave native activation to focused controls; Space pauses the background.
-        if (e.target.tagName === 'BUTTON' || e.target.tagName === 'SELECT' ||
+        if (e.target.tagName === 'BUTTON' ||
             e.target.closest?.('button, [role="button"], [role="switch"], a[href], [contenteditable="true"]')) return
         e.preventDefault()
         if (!e.repeat) useOfficeStore.getState().togglePause()
       } else if (e.key === 'l' || e.key === 'L') {
         if (e.repeat) return
-        const locales = availableLocales()
-        const idx = locales.indexOf(locale())
-        setLocale(locales[(idx + 1) % locales.length])
+        setLocale(nextLanguage())
       }
     }
     window.addEventListener('keydown', handler)
@@ -56,24 +55,24 @@ export default function App() {
   if (mode === 'panel') {
     return (
       <ErrorBoundary>
-        <div className="sky-page w-full h-full flex flex-col overflow-hidden">
+        <SkyPage className="w-full h-full flex flex-col overflow-hidden">
           <PixelOffice animationQuality={config.animationQuality} mode="panel" />
           <ControlPanel platform={platform} mode="panel" />
           <OfficeChat />
-        </div>
+        </SkyPage>
       </ErrorBoundary>
     )
   }
 
   return (
     <ErrorBoundary>
-      <div className="sky-page w-screen h-screen flex flex-col items-center justify-center overflow-hidden">
+      <SkyPage className="w-screen h-screen flex flex-col items-center justify-center overflow-hidden">
         <h1 className="sr-only">Vivina Flodiva · Agent Office</h1>
         <PixelOffice animationQuality={config.animationQuality} />
         {config.showControlPanel && <ControlPanel platform={platform} />}
         <ActivityFeed mode={mode} />
         <OfficeChat />
-      </div>
+      </SkyPage>
     </ErrorBoundary>
   )
 }

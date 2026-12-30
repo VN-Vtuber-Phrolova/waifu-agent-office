@@ -2,7 +2,7 @@
  * dialogueS2Lint.test.js — S2 deliverables
  *
  * D1) AC-O2 — open-ended ambient lint guard (T1 machine signal for ADR-007 D2)
- *     Scans gossip + react-colleague-* in both en+zh.
+ *     Scans gossip + react-colleague-* in en, zh and vi.
  *     Status-ack pools (*-working/*-done/*-error) are EXEMPT (licensed status echo).
  *
  * D2) AC-S2a — 8-role → archetype mapping test + blind-attribution fixture
@@ -25,6 +25,7 @@ import { ROLE_ARCHETYPE, ARCHETYPES } from '../src/systems/roleArchetype.js'
 // ─── Load locales ──────────────────────────────────────────────────────────────
 const enLocale = (await import('../src/locales/en.json')).default
 const zhLocale = (await import('../src/locales/zh-TW.json')).default
+const viLocale = (await import('../src/locales/vi.json')).default
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -83,6 +84,19 @@ function zhMatchesCollocation(str) {
       }
     }
     if (!negated) return { colloc, str }
+  }
+  return null
+}
+
+// ─── VI lint: whole-word match on completed-result phrases, with negation lookbehind ──
+
+const VI_NEGATION = denylist.vi.negationPrefixes.join('|')
+
+function viMatchesCompleted(str) {
+  for (const phrase of denylist.vi.completedPhrases) {
+    // \b does not know Vietnamese letters, so the word edges are written out
+    const re = new RegExp(`(?<!\\p{L})(?<!(?<!\\p{L})(?:${VI_NEGATION})\\s+)${phrase}(?!\\p{L})`, 'iu')
+    if (re.test(str.normalize('NFC'))) return { phrase, str }
   }
   return null
 }
@@ -213,6 +227,51 @@ describe('AC-O2 — zh ambient lint: no completion-verb+了 collocations (with n
       // Already covered above; repeated here for 啦/囉 contrast documentation.
       expect(zhMatchesCollocation('快好了')).toBeNull()
     })
+  })
+})
+
+// ─── AC-O2: VI lint ────────────────────────────────────────────────────────────
+
+describe('AC-O2 — vi ambient lint: no completed-result phrases (with negation exemption)', () => {
+  const inScopeKeys = collectInScopeKeys(viLocale)
+
+  it('covers the same pools as en', () => {
+    expect(inScopeKeys).toEqual(collectInScopeKeys(enLocale))
+  })
+
+  for (const key of inScopeKeys) {
+    const lines = gatherStrings(viLocale, key)
+    it(`vi contextBubbles.${key} — no completed-result phrases (${lines.length} lines)`, () => {
+      const hits = lines.map(viMatchesCompleted).filter(Boolean)
+      expect(
+        hits,
+        `Found banned phrase(s) in vi contextBubbles.${key}:\n${hits.map((h) => `  phrase="${h.phrase}" in "${h.str}"`).join('\n')}`
+      ).toHaveLength(0)
+    })
+  }
+
+  it.each([
+    ['xong rồi nha', 'says the work is over'],
+    ['Đã sửa cái bug đó', 'past tense, capital letter'],
+    ['bên kia deploy xong', 'verb + xong'],
+    ['đã deploy sáng nay', 'past tense with an English verb'],
+    ['task đó hoàn thành', 'names a completed task'],
+    ['vụ đó chốt rồi', 'a decision was made'],
+    ['đã sửa'.normalize('NFD'), 'decomposed letters'],
+  ])('%s → FAIL (%s)', (line) => {
+    expect(viMatchesCompleted(line)).not.toBeNull()
+  })
+
+  it.each([
+    ['có người kẹt rồi', 'bare rồi particle'],
+    ['thứ sáu rồi', 'rồi for time'],
+    ['chưa sửa xong', 'negated by chưa'],
+    ['sắp xong rồi', 'sắp means soon, not yet'],
+    ['chưa hoàn thành đâu', 'negated by chưa'],
+    ['cứ sắp deploy là run tay', 'a verb with no result'],
+    ['khi nào mới xong đây', 'bare xong in a question'],
+  ])('%s → PASS (%s)', (line) => {
+    expect(viMatchesCompleted(line)).toBeNull()
   })
 })
 

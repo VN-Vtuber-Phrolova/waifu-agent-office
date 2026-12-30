@@ -16,6 +16,9 @@ export const THEME_OPACITY_CAP = 0.20
 // day/night signal) — the theme tint is scaled down to fit the remaining budget.
 export const THEME_LIGHTING_SUM_CAP = 0.45
 
+// Follows the real season: resolveTheme picks one of the tints below, so it adds no new grade.
+export const AUTO_THEME = 'auto'
+
 // Ordered for the settings radiogroup. Default is the clear baseline (opacity 0 → no rect rendered).
 // LIGHT tints only — they barely lower floor luminance, so the colored status rings keep their
 // contrast (proven by tests/theme.test.js). A "Dark/low-light" tint was DROPPED: any genuinely-dark
@@ -24,6 +27,7 @@ export const THEME_LIGHTING_SUM_CAP = 0.45
 // time-of-day NIGHT lighting. Retro (needs per-sprite palette remap) and Cyberpunk (saturation
 // endangers ring contrast) were likewise deferred — a tint alone can't deliver them safely.
 export const THEMES = Object.freeze([
+  { id: AUTO_THEME, fill: 'rgb(255,255,255)', opacity: 0.0 },
   { id: 'default', fill: 'rgb(255,255,255)', opacity: 0.0 },
   { id: 'winter',  fill: 'rgb(150,180,210)', opacity: 0.14 }, // cool periwinkle
   { id: 'autumn',  fill: 'rgb(214,150,96)',  opacity: 0.14 }, // warm terracotta, off the amber band
@@ -34,6 +38,18 @@ export const DEFAULT_THEME = 'default'
 
 export function isValidTheme(id) {
   return THEME_IDS.includes(id)
+}
+
+// The tint to draw: 'auto' becomes the season's own tint; spring and summer have none.
+export function resolveTheme(themeId, season) {
+  if (themeId !== AUTO_THEME) return themeId
+  return season === 'winter' || season === 'autumn' ? season : DEFAULT_THEME
+}
+
+// The floor decor to draw. A manual theme wins; Default keeps the spring petals it always had.
+export function decorSeason(themeId, season) {
+  if (themeId === AUTO_THEME) return season
+  return themeId === 'winter' || themeId === 'autumn' ? themeId : 'spring'
 }
 
 // The tint grade for a theme id (unknown → default/clear). opacity is already ≤ THEME_OPACITY_CAP.

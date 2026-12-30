@@ -12,7 +12,7 @@ export default function RunningAgents() {
   const heading = t('ui.runningAgents', 'Running agents: {0}').replace('{0}', String(ids.length))
   return (
     <section className="roster" aria-label={heading}>
-      <strong>{heading}</strong>
+      <strong className="text-gray-800 dark:text-gray-100">{heading}</strong>
       {ids.map((id) => {
         const ext = externalStatus[id]
         const { title, duty } = describeAgent(id, ext)

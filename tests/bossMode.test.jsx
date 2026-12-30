@@ -131,13 +131,13 @@ describe('Boss settings (AC12, AC16)', () => {
     expect(on.match(/role="radio"/g)).toHaveLength(3)
     expect(on).toMatch(/aria-checked="true" data-boss-look-option="green"/)
   })
-  it('has every string in both languages', () => {
-    const [en, zh] = ['en', 'zh-TW'].map((file) => JSON.parse(fs.readFileSync(`src/locales/${file}.json`, 'utf8')))
+  it('has every string in every language', () => {
+    const [en, zh, vietnamese] = ['en', 'zh-TW', 'vi'].map((file) => JSON.parse(fs.readFileSync(`src/locales/${file}.json`, 'utf8')))
     const keys = (value, path = '') => (typeof value === 'object'
       ? Object.entries(value).flatMap(([key, child]) => keys(child, `${path}.${key}`)) : [path])
-    expect(keys(zh.boss)).toEqual(keys(en.boss))
+    for (const text of [zh, vietnamese]) expect(keys(text.boss)).toEqual(keys(en.boss))
     const used = fs.readFileSync('src/components/UserBoss.jsx', 'utf8') + fs.readFileSync('src/components/ControlPanel.jsx', 'utf8')
     for (const [, key] of used.matchAll(/t\('boss\.(\w+)'/g)) expect(typeof en.boss[key]).toBe('string')
-    for (const text of [en, zh]) expect(text.onboarding.shortcutBoss).toContain('WASD')
+    for (const text of [en, zh, vietnamese]) expect(text.onboarding.shortcutBoss).toContain('WASD')
   })
 })

@@ -20,6 +20,7 @@ export function openChat(id) {
   officeChat.open({
     id,
     session: id.split('~')[0],
+    identity: { duty: ext?.duty, displayName: ext?.displayName, vendor: ext?.vendor, isSub: ext?.isSub },
     name: ext?.displayName || charName(id),
     title: describeAgent(id, ext).title,
     vendor: ext?.vendor === 'codex' ? 'codex' : 'claude',
@@ -126,7 +127,12 @@ function giveFocusBack(opener, id) {
 function ChatBox({ state }) {
   useLocale()
   useOfficeStore((s) => s.agents[state.target.id]?.status) // keeps the status line current
-  const { target, view, note, lines, turn, drafts } = state
+  const { target: saved, view, note, lines, turn, drafts } = state
+  const target = saved.identity ? {
+    ...saved,
+    name: saved.identity.displayName || charName(saved.id),
+    title: describeAgent(saved.id, saved.identity).title,
+  } : saved
   const boxRef = useRef(null)
   const openerRef = useRef(null)
   const [read, setRead] = useState({ turn, line: 0 })
