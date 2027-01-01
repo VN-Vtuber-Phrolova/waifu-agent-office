@@ -33,6 +33,7 @@ try {
   await page.locator('[data-chibi-preview="walk"]').waitFor({ timeout: 3000 })
   // The language file is fetched under the real CSP, and the choice survives a restart.
   await page.locator('[data-settings-toggle]').click()
+  await page.locator('[data-settings-tab="general"]').click()
   await page.locator('[data-language-setting]').selectOption('vi')
   await page.locator('html[lang="vi"]').waitFor({ state: 'attached', timeout: 3000 })
   await page.reload()

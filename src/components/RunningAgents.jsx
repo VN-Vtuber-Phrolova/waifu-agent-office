@@ -12,7 +12,7 @@ export default function RunningAgents() {
   const heading = t('ui.runningAgents', 'Running agents: {0}').replace('{0}', String(ids.length))
   return (
     <section className="roster" aria-label={heading}>
-      <strong className="text-gray-800 dark:text-gray-100">{heading}</strong>
+      <h3 className="set-heading">{heading}</h3>
       {ids.map((id) => {
         const ext = externalStatus[id]
         const { title, duty } = describeAgent(id, ext)
@@ -21,9 +21,10 @@ export default function RunningAgents() {
         const status = t(`statusLabels.${ext.status}`, ext.status)
         const activity = agentLineLabel(ext, t)
         return (
-          <div key={id} className={`pill ${ext.vendor === 'codex' ? 'pill-lilac' : 'pill-orange'}`} title={detail ? `${session} · ${detail}` : session}>
-            <span className="inline-block w-1.5 h-1.5 rounded-full mr-1.5" style={{ backgroundColor: STATUS_COLORS[ext.status] || '#888' }} aria-hidden="true" />
-            <b>{title}</b> {duty} · {[blockedReasonGlyph(ext), status].filter(Boolean).join(' ')}{activity !== status && ` · ${activity}`}
+          <div key={id} className="pill" title={detail ? `${session} · ${detail}` : session}>
+            <i style={{ backgroundColor: STATUS_COLORS[ext.status] || '#888' }} aria-hidden="true" />
+            <span><b>{title}</b> {duty}</span>
+            <span>{[blockedReasonGlyph(ext), status].filter(Boolean).join(' ')}{activity !== status && ` · ${activity}`}</span>
           </div>
         )
       })}

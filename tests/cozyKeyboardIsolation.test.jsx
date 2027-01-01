@@ -31,6 +31,11 @@ it('global pause ignores consumed and native interactive keys but retains backgr
   env.listeners.keydown({ ...event, defaultPrevented: false })
   expect(env.pause).not.toHaveBeenCalled()
   expect(event.preventDefault).not.toHaveBeenCalled()
+  // Space scrolls the focused Help group of the settings.
+  const help = { tagName: 'DIV', closest: (selector) => (selector.includes('[role="tabpanel"]') ? help : null) }
+  env.listeners.keydown({ ...event, target: help, defaultPrevented: false })
+  expect(env.pause).not.toHaveBeenCalled()
+  expect(event.preventDefault).not.toHaveBeenCalled()
   env.listeners.keydown({ ...event, target: { tagName: 'BODY' }, defaultPrevented: false })
   expect(env.pause).toHaveBeenCalledOnce()
 

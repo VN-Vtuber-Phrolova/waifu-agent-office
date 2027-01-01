@@ -17,7 +17,7 @@ vi.mock('../src/systems/store', async (importOriginal) => {
 const { __realStore } = await import('../src/systems/store')
 const { updateBossPreferences } = await import('../src/systems/bossPreferences.js')
 const { default: PixelOffice } = await import('../src/components/PixelOffice.jsx')
-const { BossSettings } = await import('../src/components/ControlPanel.jsx')
+const { BossSettings } = await import('../src/components/SettingsPanel.jsx')
 
 const scene = (over = {}, props = {}) => {
   fakeState = { ...__realStore.getInitialState(), ...over }
@@ -136,7 +136,7 @@ describe('Boss settings (AC12, AC16)', () => {
     const keys = (value, path = '') => (typeof value === 'object'
       ? Object.entries(value).flatMap(([key, child]) => keys(child, `${path}.${key}`)) : [path])
     for (const text of [zh, vietnamese]) expect(keys(text.boss)).toEqual(keys(en.boss))
-    const used = fs.readFileSync('src/components/UserBoss.jsx', 'utf8') + fs.readFileSync('src/components/ControlPanel.jsx', 'utf8')
+    const used = fs.readFileSync('src/components/UserBoss.jsx', 'utf8') + fs.readFileSync('src/components/SettingsPanel.jsx', 'utf8')
     for (const [, key] of used.matchAll(/t\('boss\.(\w+)'/g)) expect(typeof en.boss[key]).toBe('string')
     for (const text of [en, zh, vietnamese]) expect(text.onboarding.shortcutBoss).toContain('WASD')
   })

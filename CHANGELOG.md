@@ -20,8 +20,13 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com).
 
 ### Changed
 
+- **The settings are easier to find and use.** The gear opens a panel with five groups: Office,
+  Appearance, Characters, General and Help. On/off settings are real switches, and themes show
+  a picture and a name. The office stays visible while you change it. Run workflow and
+  Classic/Pixel are gone from the settings: the first did nothing anymore, and both styles draw the
+  same characters. A saved Pixel style is ignored, so its pictures are no longer downloaded.
 - **The office fills the window.** The top and bottom bars are gone. One settings button holds the
-  running agents, pause, Classic/Pixel and the other controls, with a badge when an agent needs you.
+  running agents, pause and the other controls, with a badge when an agent needs you.
 - **The Tauri window no longer needs Node.** It reads live agents in Rust.
 
 ### Fixed

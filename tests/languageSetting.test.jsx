@@ -185,7 +185,7 @@ describe('the L key', () => {
 
 describe('the setting', () => {
   const setting = async () => {
-    const { LanguageSetting } = await import('../src/components/ControlPanel.jsx')
+    const { LanguageSetting } = await import('../src/components/SettingsPanel.jsx')
     return renderToStaticMarkup(<LanguageSetting />)
   }
   const options = (html) => [...html.matchAll(/<option([^>]*)>([^<]*)</g)].map(([, attributes, text]) => [attributes.trim(), text])

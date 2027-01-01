@@ -135,12 +135,22 @@ const status = {
 
 ## 🎨 Make it yours
 
+The gear in the bottom-right corner opens the settings. Changes show in the office right away, while the panel is open.
+
+| Group | What is in it |
+|---|---|
+| **Office** | Running agents, pause, office or list view |
+| **Appearance** | Theme, weather, lighting |
+| **Characters** | Boss mode, office pet |
+| **General** | Language, notifications, sound, small interactions |
+| **Help** | Shortcuts, today's numbers, test panel |
+
 <details>
 <summary><b>🌐 Choose the language</b></summary>
 
 <br>
 
-Open the settings button and pick **Automatic**, **Tiếng Việt** or **English** under **Language**. Automatic follows your browser or system. The `L` key switches to the next language.
+Open the settings, choose **General**, and pick **Automatic**, **Tiếng Việt** or **English** under **Language**. Automatic follows your browser or system. The `L` key switches to the next language.
 
 </details>
 
@@ -167,7 +177,7 @@ Edit the list, save it, then let the last two commands rebuild and open the offi
 
 <br>
 
-Open the settings button and turn on **Boss mode**, then pick a name and a look. Walk with the arrow keys or WASD, or click the floor. Next to an agent, press **E** to talk to it. Walking around does not affect your agents.
+Open the settings, choose **Characters** and turn on **Boss mode**, then pick a name and a look. Walk with the arrow keys or WASD, or click the floor. Next to an agent, press **E** to talk to it. Walking around does not affect your agents.
 
 </details>
 

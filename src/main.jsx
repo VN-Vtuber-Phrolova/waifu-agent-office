@@ -3,7 +3,6 @@ import ReactDOM from 'react-dom/client'
 import App from './App'
 import { localeReady } from './i18n'
 import './index.css'
-import { initAppearance } from './systems/characterAppearance'
 
 // Global error handlers — catch async errors that escape React ErrorBoundary
 window.addEventListener('unhandledrejection', (e) => {
@@ -17,8 +16,8 @@ window.addEventListener('error', (e) => {
   }
 })
 
-// Honour a stored Pixel appearance preference; Classic renders until the whole pack is ready.
-initAppearance()
+// A saved Pixel style is kept but not loaded: the settings no longer offer the choice, both styles draw
+// the same body, and its 56 images would be downloaded for nothing (docs/specs/settings-panel.md, Left out).
 
 localeReady.then(() => {
   ReactDOM.createRoot(document.getElementById('root')).render(

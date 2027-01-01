@@ -14,6 +14,7 @@ import ScenePostcard from '../src/components/ScenePostcard.jsx'
 import { captureSceneCardInput } from '../src/systems/sceneCozy.js'
 import ControlPanel from '../src/components/ControlPanel.jsx'
 import PixelOffice from '../src/components/PixelOffice.jsx'
+import { SETTINGS_GROUPS, rememberGroup } from '../src/components/settingsPopover.js'
 
 beforeEach(() => { env.calls = 0; env.settings = false })
 describe('postcard belongs in the scene', () => {
@@ -38,7 +39,11 @@ describe('postcard belongs in the scene', () => {
   })
   it('removes both hidden action entries from the real Settings render', () => {
     env.settings = true
-    const html = renderToStaticMarkup(<ControlPanel />)
+    const html = SETTINGS_GROUPS.map((group) => {
+      rememberGroup(group)
+      env.calls = 0
+      return renderToStaticMarkup(<ControlPanel />)
+    }).join('')
     expect(html).toContain('Small interactions')
     expect(html).not.toContain('A small toy')
     expect(html).not.toContain('office postcard')

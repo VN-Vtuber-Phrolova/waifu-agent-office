@@ -133,7 +133,9 @@ try {
       'disabled baseline must change only the calm flag')
     if (view.roster) {
       await page.getByRole('button', { name: 'Settings', exact: true }).click()
-      await page.getByRole('button', { name: 'Show list view', exact: true }).click()
+      await page.locator('[data-settings-tab="office"]').click()
+      await page.locator('[data-settings-group="office"]').getByText('List', { exact: true }).click()
+      await page.keyboard.press('Escape')
     }
     const shot = name => page.screenshot({ path: path.join(OUT, `${view.name}-${name}.png`), animations: 'disabled' })
     await shot('baseline')
@@ -144,6 +146,7 @@ try {
     const audio = view.name === 'full'
     if (audio) {
       await page.getByRole('button', { name: 'Settings', exact: true }).click()
+      await page.locator('[data-settings-tab="general"]').click()
       await page.getByRole('switch', { name: /Ambient soundscape/ }).click()
       await page.keyboard.press('Escape')
       assert.equal((await read()).contexts.length, 1, 'user gesture must create exactly one graph')
@@ -152,8 +155,11 @@ try {
     const c1 = await read()
     if (c1.calm.mode !== 'settling') console.log(JSON.stringify({ view: view.name, c1, networkDiagnostics }))
     assert.equal(c1.calm.mode, 'settling')
-    // Full mode keeps the health status inside the settings popover; panel mode shows it on its bar.
-    if (!view.panel) await page.locator('[data-settings-toggle]').click()
+    // Full mode keeps the health status in the Office group of the settings; panel mode shows it on its bar.
+    if (!view.panel) {
+      await page.locator('[data-settings-toggle]').click()
+      await page.locator('[data-settings-tab="office"]').click()
+    }
     assert.equal(await page.getByRole('button', { name: /Connection status:.*Observed sessions idle/ }).count(), 0)
     await shot('C1-settling')
     // Advance the browser clock in bounded steps, yielding to the real API network.

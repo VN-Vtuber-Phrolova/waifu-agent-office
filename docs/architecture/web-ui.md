@@ -318,7 +318,7 @@ Order, left to right:
 5. **`✓N / ✗M` metric chip** (v1.1.0)
 6. Platform badge (`Browser` / `Claude CLI` / `Antigravity` / ...)
 7. **🔔 notification permission button** (v1.1.0)
-8. Language setting (now in the settings panel, see the [spec](../specs/language-setting.md))
+8. Language setting (now under General in the [settings panel](../design/settings-panel.md))
 9. Pause / Run / Test / Info buttons
 
 New pills go between platform badge and the action buttons so they're

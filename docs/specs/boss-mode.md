@@ -20,7 +20,7 @@ The user plays the Boss: one character with their own name and look, which they 
 
 ## Behavior
 
-**Turning it on.** The gear popover gets a "Boss mode" switch, off by default. When it is on, a name field and three looks appear under it. An empty name shows the localized default ("Boss" in English).
+**Turning it on.** Characters in the settings panel has a "Boss mode" switch, off by default. When it is on, a name field and three looks appear under it. An empty name shows the localized default ("Boss" in English).
 
 **Moving.** Arrow keys or WASD walk the Boss. Clicking the floor walks it there. Speed is constant, about twice `WALK_SPEED`. A key press cancels a click route. Keys are read by physical position (`event.code`), because Vietnamese input methods change `event.key`.
 

@@ -4,18 +4,17 @@ Status: implemented. Spec: [boss-mode](../specs/boss-mode.md). Extends [barless-
 
 ## Settings
 
-The rows sit directly after "Character style".
+The rows are at the top of Characters in the [settings panel](settings-panel.md).
 
 ```
 off                              on
-| Character style  [Classic|..] |  | Character style  [Classic|..] |
-| Boss mode               [Off] |  | Boss mode                [On] |
-| Language                 [EN] |  | Name  [Boss                 ] |
-                                   | Look  (navy) (plum) (green)   |
-                                   | Language                 [EN] |
+| Boss mode              (o  )  |  | Boss mode              (  o)  |
+| Office pet             (  o)  |  |   Name  [Boss               ] |
+                                   |   Look  (navy) (plum) (green) |
+                                   | Office pet             (  o)  |
 ```
 
-- "Boss mode" is a `switch`. "Look" is a `radiogroup` with a text label per color, like "Pet skin".
+- "Boss mode" is a `switch`. "Look" is a `radiogroup` with a text label per color.
 - The name field shows the default name as its placeholder.
 
 ## Scene

@@ -59,6 +59,7 @@ async function main() {
       console.log(expected.mode, expected.agents.length, 'expected,', ids.length, 'characters')
       assert.deepEqual(ids.sort(), expected.agents.map(a => a.agentId).sort())
       await page.locator('[data-settings-toggle]').click()
+      await page.locator('[data-settings-tab="office"]').click()
       const titles = await page.locator('.roster .pill b').allTextContents()
       assert.equal(titles.length, ids.length)
       assert.equal(new Set(titles.map(t => t.split(' \u00b7 ')[0])).size, ids.length)
