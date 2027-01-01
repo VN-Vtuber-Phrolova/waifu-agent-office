@@ -52,7 +52,10 @@ Found while building. The new panel does not offer two controls of the old one, 
 
 Without the control, someone who had saved Pixel could not go back and would still download 56 pictures at every start. The office therefore starts in Classic and ignores the saved style.
 
-The store action, the saved style and the pixel files stay, so either control can come back with its effect. Whether to restore or delete them is the owner's decision.
+The store action, the saved style and the pixel files stay, so either control can come back with its effect.
+
+- **Run workflow:** the owner decided on 2027-01-01 to keep `showWorkflow`, `triggerWorkflow` and `endWorkflow` in `src/systems/store.js` for a later idea. Do not delete them as unused code. The button returns when it has an effect, with new texts in all three languages.
+- **Character style:** to restore or to delete is still open.
 
 ## Non-goals
 
