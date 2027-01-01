@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { SETTINGS_POPOVER_STYLE, isOutsideSettings, focusFirstItem, handleSettingsKey } from '../src/components/settingsPopover.js'
+import { SETTINGS_POPOVER_STYLE, isOutsideSettings, SETTINGS_PANEL_STYLE, focusSelectedTab, handleSettingsKey } from '../src/components/settingsPopover.js'
 
 const node = (inside = []) => ({ contains: (t) => inside.includes(t), focus: vi.fn() })
 
@@ -11,13 +11,14 @@ describe('settings popover (AVO-208/209)', () => {
     expect(isOutsideSettings(item, menu, gear)).toBe(false)
     expect(isOutsideSettings(other, menu, gear)).toBe(true)
   })
-  it('open moves focus to first focusable item in the menu', () => {
-    const first = { focus: vi.fn() }
-    const menu = { querySelector: vi.fn(() => first) }
-    expect(focusFirstItem(menu)).toBe(true)
-    expect(first.focus).toHaveBeenCalledOnce()
-    expect(focusFirstItem({ querySelector: () => null })).toBe(false)
-    expect(focusFirstItem(null)).toBe(false)
+  it('open moves focus to the selected tab', () => {
+    const tab = { focus: vi.fn() }
+    const panel = { querySelector: vi.fn(() => tab) }
+    expect(focusSelectedTab(panel)).toBe(true)
+    expect(panel.querySelector).toHaveBeenCalledWith('[role="tab"][aria-selected="true"]')
+    expect(tab.focus).toHaveBeenCalledOnce()
+    expect(focusSelectedTab({ querySelector: () => null })).toBe(false)
+    expect(focusSelectedTab(null)).toBe(false)
   })
   it('Escape closes and returns focus to gear; other keys do nothing', () => {
     const close = vi.fn(), gear = node()
@@ -29,7 +30,8 @@ describe('settings popover (AVO-208/209)', () => {
     expect(close).toHaveBeenCalledOnce()
     expect(gear.focus).toHaveBeenCalledOnce()
   })
-  it('popover is viewport-bounded and scrolls', () => {
+  it('panel and first-run card are viewport-bounded, and the card scrolls', () => {
+    expect(SETTINGS_PANEL_STYLE.height).toMatch(/100d?vh/)
     expect(SETTINGS_POPOVER_STYLE.maxHeight).toMatch(/100d?vh/)
     expect(SETTINGS_POPOVER_STYLE.overflowY).toBe('auto')
   })

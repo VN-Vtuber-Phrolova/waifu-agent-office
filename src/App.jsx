@@ -29,9 +29,9 @@ export default function App() {
       // Ctrl/Cmd/Alt chords belong to the browser or shell (Ctrl+L focuses the address bar).
       if (e.ctrlKey || e.metaKey || e.altKey) return
       if (e.key === ' ') {
-        // Leave native activation to focused controls; Space pauses the background.
+        // Leave native activation to focused controls, and scrolling to the settings; Space pauses the background.
         if (e.target.tagName === 'BUTTON' ||
-            e.target.closest?.('button, [role="button"], [role="switch"], a[href], [contenteditable="true"]')) return
+            e.target.closest?.('button, [role="button"], [role="switch"], [role="tabpanel"], a[href], [contenteditable="true"]')) return
         e.preventDefault()
         if (!e.repeat) useOfficeStore.getState().togglePause()
       } else if (e.key === 'l' || e.key === 'L') {

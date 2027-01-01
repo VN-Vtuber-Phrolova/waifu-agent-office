@@ -1,7 +1,7 @@
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-// SSR cannot click the gear, so `open` starts the popover open: showSettings is the second useState.
+// SSR cannot click the gear, so `open` starts the panel open: showSettings is the second useState.
 async function renderControlPanelWithMockStore(overrides = {}, { open = true, mode = 'full' } = {}) {
   vi.resetModules()
   vi.doMock('react', async (orig) => {
@@ -49,7 +49,6 @@ async function renderControlPanelWithMockStore(overrides = {}, { open = true, mo
     setTheme: () => {},
     mood: 'normal',
     watchdogRestarts: 0,
-    triggerWorkflow: () => {},
     activeEvent: null,
     hour: 9,
     minute: 5,
@@ -91,22 +90,14 @@ async function renderControlPanelWithMockStore(overrides = {}, { open = true, mo
   return { html: renderToStaticMarkup(<ControlPanel mode={mode} />), statusColors }
 }
 
-describe('ControlPanel - floating gear and popover', () => {
+describe('ControlPanel - floating gear and settings panel', () => {
   it('closed: only the gear is rendered, without badge when nobody needs attention', async () => {
     const { html } = await renderControlPanelWithMockStore({}, { open: false })
     expect(html).toContain('aria-label="Settings"')
     expect(html).toContain('aria-expanded="false"')
     expect(html).not.toContain('data-attention-badge')
     expect(html).not.toContain('class="roster"')
-    expect(html).not.toContain('data-appearance-status')
-  })
-
-  it('open: the Boss mode switch is off and sits between Character style and Language', async () => {
-    const { html } = await renderControlPanelWithMockStore()
-    expect(html).toMatch(/aria-checked="false" data-boss-switch/)
-    const at = ['data-appearance-status', 'data-boss-switch', 'data-language-setting'].map((part) => html.indexOf(part))
-    expect(at.every((index) => index > 0)).toBe(true)
-    expect(at).toEqual([...at].sort((a, b) => a - b))
+    expect(html).not.toContain('data-settings-panel')
   })
 
   it('closed: badge, accessible name and live region report blocked agents and connection trouble', async () => {
@@ -119,12 +110,12 @@ describe('ControlPanel - floating gear and popover', () => {
     expect(html).toContain('aria-live="polite">Waiting on you: Casey<')
   })
 
-  it('open: holds every control and the running agents with name, vendor, duty and status', async () => {
+  it('open: starts on Office with the running agents by name, vendor, duty and status', async () => {
     const { html, statusColors } = await renderControlPanelWithMockStore()
     expect(html).toContain('09:05')
     expect(html).toContain('Connection status: live')
-    expect(html).toContain('<span>Pause</span>')
-    expect(html).toContain('data-appearance-option="pixel"')
+    expect(html).toContain('data-settings-group="office"')
+    expect(html).toContain('>Pause</button>')
     expect(html).toContain('<b>Casey · Codex</b> Developer')
     expect(html).toContain('done')
     expect(html).toContain(`background-color:${statusColors.done}`)
