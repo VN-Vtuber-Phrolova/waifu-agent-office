@@ -338,6 +338,11 @@ describe('AgentCharacter render — the bubble flip reads the live sceneBounds (
     expect(180 + Number(y) - 14).toBeGreaterThanOrEqual(135)
     expect(Number(y) + 8).toBeLessThan(bubbleOffset(html) + 8)
   })
+  it.each([[60, 1], [80, 1], [60, 0.5]])('keeps the full name tag below the top wall near the entrance, y=%i at scene scale %f (#35)', (posY, sceneScale) => {
+    fakeState = { ...speaker(100, posY, FULL), sceneScale }
+    const [, , y, scale] = render().match(/data-name-tag="" transform="translate\(([-.\d]+), ([-.\d]+)\) scale\(([.\d]+)\)/)
+    expect(posY + Number(y) - 14 * Number(scale)).toBeGreaterThanOrEqual(0)
+  })
   it('does not pull a cropped actor’s name into the panel', () => {
     fakeState = speaker(39, 180, PANEL_CROPS.wide)
     expect(render()).not.toContain('data-name-tag')
