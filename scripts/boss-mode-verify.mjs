@@ -77,6 +77,7 @@ async function rest(page) {
   return at(page)
 }
 const walk = async (page, x, y) => { await clickScene(page, x, y); return rest(page) }
+const group = (page, key) => page.locator(`[data-settings-tab="${key}"]`).click()
 const dialogs = (page) => page.locator('[role="dialog"]').count()
 const shot = (page, name) => page.screenshot({ path: path.join(OUT, `${name}.png`) })
 // What an agent shows, without the parts that belong to the office clock.
@@ -136,7 +137,9 @@ async function settings(browser) {
   // ── Settings ──
   const count = () => page.locator('.roster .pill').count()
   await page.locator('[data-settings-toggle]').click()
+  await group(page, 'office')
   const before = await count()
+  await group(page, 'characters')
   await page.locator('[data-boss-switch]').click()
   check('AC2 appears at the entrance', near(await at(page), { x: 115, y: 115 }), await at(page))
   await page.locator('[data-boss-name]').click()
@@ -144,12 +147,14 @@ async function settings(browser) {
   await page.keyboard.press('ArrowRight')
   await page.locator('[data-boss-look-option="plum"]').click()
   await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowLeft') // the keys choose a look: back to plum
   await page.waitForTimeout(200)
   check('AC6 typing a name and keys in the open settings do not move the Boss', near(await at(page), { x: 115, y: 115 }))
   check('AC6 Space in the name field does not pause or resume', await page.evaluate(() => store.getState().isPaused) === true)
   check('AC12 name is trimmed, look applies', await page.locator('[data-boss="user"]').evaluate((g) => g.getAttribute('aria-label') + '|' + g.dataset.bossLook) === 'Sep we sad|plum')
-  check('AC2 the running list does not count the Boss', before === 4 && await count() === 4, { before, after: await count() })
   await shot(page, '2-settings')
+  await group(page, 'office')
+  check('AC2 the running list does not count the Boss', before === 4 && await count() === 4, { before, after: await count() })
   await clickScene(page, 300, 60)
   await page.waitForTimeout(300)
   check('AC5 a click that closes the settings does not walk', await dialogs(page) === 0 && near(await at(page), { x: 115, y: 115 }))
@@ -357,8 +362,8 @@ async function reducedMotion(browser) {
   // ── Reduced motion and an empty office ──
   const page = await open(browser, { reducedMotion: 'reduce' }, '?lang=en', false)
   await page.locator('[data-settings-toggle]').click()
-  await page.getByText('Help & shortcuts').click()
-  check('AC16 the help lists the Boss keys', await page.getByText('Boss mode: arrows, WASD').isVisible())
+  await group(page, 'help')
+  check('AC16 the help lists the Boss keys', await page.getByText('Walk in Boss mode').isVisible() && await page.getByText('Talk to an agent in Boss mode').isVisible())
   await shot(page, '8-help')
   await page.reload()
   await load(page, '?lang=en', false)

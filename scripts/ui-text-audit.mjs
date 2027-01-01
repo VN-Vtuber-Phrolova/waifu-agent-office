@@ -13,8 +13,8 @@ const URL_BASE = arg('--url', 'http://127.0.0.1:5391/')
 const OUT = arg('--out', '.pet-shots/ui-text')
 const LANGS = ['en', 'vi']
 const SIZES = [[1280, 860], [1920, 1080], [900, 640]]
-// Product names, file names and symbols, which stay the same in every language.
-const NEUTRAL = /^(…|▾|✕|z|WC|Edit|Bash|\d+s|✏️ [\w.-]+|❌ test|Claude|Codex|Vivina Flodiva.*|npx .*|[\d\s:/.,%·×+✓✗▶⏸⚙?☰■▼›–-]*|\p{Extended_Pictographic}+)$/u
+// Product names, file names, key caps and symbols, which stay the same in every language.
+const NEUTRAL = /^(…|▾|✕|z|WC|Edit|Bash|\d+s|✏️ [\w.-]+|❌ test|[WASDLE↑↓←→]|Claude|Codex|Vivina Flodiva.*|npx .*|[\d\s:/.,%·×+✓✗▶⏸⚙?☰■▼›–-]*|\p{Extended_Pictographic}+)$/u
 
 mkdirSync(OUT, { recursive: true })
 const strings = (value) => (typeof value === 'object' ? Object.values(value).flatMap(strings) : [value])
@@ -46,13 +46,17 @@ async function stage(page) {
   })
   await page.waitForTimeout(700)
 }
-const openSettings = (page) => page.locator('[data-settings-toggle]').click()
+// One screen per group of the settings panel, with the Boss on so that his name and look are there too.
+const settingsScreen = (group) => async (page) => {
+  await page.evaluate(() => localStorage.setItem('avo.boss', '{"enabled":true,"name":"","look":"navy"}'))
+  await page.reload()
+  await page.locator('[data-settings-toggle]').click()
+  await page.locator(`[data-settings-tab="${group}"]`).click()
+  await page.locator(`[data-settings-group="${group}"]`).waitFor()
+}
 const SCREENS = {
   empty: async () => {},
-  settings: async (page) => {
-    await page.evaluate(() => localStorage.setItem('avo.boss', '{"enabled":true,"name":"","look":"navy"}'))
-    await openSettings(page)
-  },
+  ...Object.fromEntries(['office', 'look', 'characters', 'general', 'help'].map((group) => [`settings-${group}`, settingsScreen(group)])),
   help: async (page) => { await page.evaluate(() => localStorage.removeItem('office-onboarded')); await page.reload(); await page.locator("[data-settings-toggle]").waitFor() },
   agents: stage,
   inspector: async (page) => { await stage(page); await page.locator('[data-agent-id="web~qa"]').first().dispatchEvent('click') },
