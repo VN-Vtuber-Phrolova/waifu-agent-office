@@ -6,6 +6,8 @@ reference: external standalone simulation (phased-handoff/index.html, preview-ph
 
 # Design — Phased Pixel character refresh
 
+> Since 2027-01-01 the office always starts in Classic and has no Classic/Pixel control. See "Left out" in [settings-panel](../specs/settings-panel.md).
+
 ## Geometry contract (one world, two appearances)
 
 - Actor group: unchanged `translate(world x, y) scale(1.35)`; local origin = world feet.

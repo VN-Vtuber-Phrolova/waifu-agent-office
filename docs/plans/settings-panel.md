@@ -4,7 +4,7 @@
 - **Design:** [settings-panel](../design/settings-panel.md)
 - **ADR:** none, it changes one component tree. Stores, stored keys and the locale system stay as they are.
 - **Classification:** feature
-- **Status:** in progress
+- **Status:** implemented, waiting for the owner's review
 
 ## Steps
 
@@ -12,9 +12,9 @@
 |---|---|---|
 | 1. Rows, switch, cards, icons | `src/components/settingsControls.jsx` | `tests/settingsPanel.test.jsx` |
 | 2. Panel, groups and keys (design: Layout, Groups, Keys) | `src/components/SettingsPanel.jsx`, `settingsPopover.js` | same, `tests/settingsPopover.test.jsx` |
-| 3. Gear opens the new panel, old popover removed | `src/components/ControlPanel.jsx` | `tests/controlPanelPresenceRail.test.jsx`, `tests/bossMode.test.jsx`, `tests/languageSetting.test.jsx` |
+| 3. Gear opens the new panel, old popover removed, saved Pixel style ignored | `src/components/ControlPanel.jsx`, `src/App.jsx`, `src/main.jsx` | `tests/controlPanelPresenceRail.test.jsx`, `tests/bossMode.test.jsx`, `tests/languageSetting.test.jsx` |
 | 4. Strings | `src/locales/en.json`, `vi.json`, `zh-TW.json` | `tests/localeParity.test.js` |
-| 5. Browser scripts open the right group | `scripts/ui-text-audit.mjs`, `pixel-appearance-verify.mjs`, `boss-mode-verify.mjs`, `desktop-smoke.mjs` and others that open the gear | Run each one that works on Linux |
+| 5. Browser scripts open the right group | `scripts/ui-text-audit.mjs`, `boss-mode-verify.mjs`, `verify-office-calm.mjs`, `desktop-smoke.mjs`, `office-window.mjs` | Run each one that works on Linux. `pixel-appearance-verify.mjs` already stopped before its first check on `dev` and needs the style control, so it stays as it is |
 | 6. Browser check of the criteria | `scripts/settings-panel-verify.mjs` | Passes, with screenshots |
 | 7. Documents | README, `docs/README.md`, `docs/architecture/overview.md`, older design pages, `CHANGELOG.md` | Links resolve |
 | 8. Independent review | all | Findings fixed or answered |

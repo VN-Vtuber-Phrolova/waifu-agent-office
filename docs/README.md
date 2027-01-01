@@ -28,6 +28,7 @@ Start here before you change code. The rule that says which documents a change n
 | Windows desktop app | [spec](specs/desktop/spec.md) | [plan](specs/desktop/plan.md) | |
 | Tray, single instance and window restore | [spec](specs/desktop/spec.md), scenario 3 | [plan](plans/desktop-tray-lifecycle.md) | |
 | Windows installer | [spec](specs/desktop/spec.md), scenario 1 | [plan](plans/desktop-installer.md) | |
+| Settings panel | [spec](specs/settings-panel.md) | [plan](plans/settings-panel.md) | |
 | App language | [spec](specs/language-setting.md) | [plan](plans/language-setting.md) | [ADR-016](adr/ADR-016-fetch-one-language-file.md) |
 | Open contribution and issue rules | [spec](specs/open-contribution.md) | [plan](plans/open-contribution.md) | |
 

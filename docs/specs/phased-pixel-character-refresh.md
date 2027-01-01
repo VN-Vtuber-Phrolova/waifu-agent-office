@@ -10,6 +10,8 @@ source_brief: external owner/Codex handoff 2026-11-07 (CLAUDE-START.md, ACCEPTAN
 
 # Phased Pixel character refresh
 
+> Since 2027-01-01 the office always starts in Classic and has no Classic/Pixel control. See "Left out" in [settings-panel](../specs/settings-panel.md).
+
 ## Goal
 
 Give the eight office employees an optional hand-drawn Pixel appearance that users can

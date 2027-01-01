@@ -1,6 +1,6 @@
 # Barless office
 
-Status: implemented. Supersedes the resting bar in `docs/specs/control-bar-reduction.md`.
+Status: implemented. Since 2027-01-01 the content of the popover follows [settings-panel](settings-panel.md); the gear and the rest of this page still apply. Supersedes the resting bar in `docs/specs/control-bar-reduction.md`.
 
 ## Problem
 
@@ -27,7 +27,7 @@ closed                                  open
 - One 40 px round gear, bottom-right. The activity-feed button stays top-right.
 - Red count badge: agents that are blocked or awaiting approval. Small dot: connection trouble.
   Both are also part of the gear's accessible name; new attention is announced by a live region.
-- Popover order: clock, event and connection; attention; running agents; pause; character style;
+- Popover order, replaced by [groups](settings-panel.md#groups): clock, event and connection; attention; running agents; pause; character style;
   then the existing settings.
 - The popover is limited to the space between the two buttons and scrolls inside.
 - Opening moves focus into the popover. Escape closes it and returns focus to the gear. An outside

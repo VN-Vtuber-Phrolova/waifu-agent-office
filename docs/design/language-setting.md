@@ -1,14 +1,10 @@
 # Language setting
 
-Spec: [language-setting](../specs/language-setting.md). Extends the settings panel of [barless-office](barless-office.md).
-
-The row stays where the `EN`/`ZH` button was, after the Boss mode rows and before View.
+Spec: [language-setting](../specs/language-setting.md). It is the first row under General in the [settings panel](settings-panel.md).
 
 ```
-| Character style  [Classic|Pixel] |
-| Boss mode                  [Off] |
 | Language         [Automatic   v] |
-| View                        [..] |
+| Desktop notifications   [Enable] |
 
 open:
                    +---------------+
